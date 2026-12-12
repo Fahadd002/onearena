@@ -5,7 +5,7 @@ import { auth } from '../../lib/auth';
 import AppError from '../../../config/errorHelpers/AppError';
 import prisma from '../../../shared/prisma';
 import { tokenUtils } from '../../utils/token';
-import { UserRole, UserStatus } from '../../../generated/prisma/enums';
+import { UserRole, UserStatus, Gender } from '../../../generated/prisma/enums';
 import { jwtUtils } from '../../utils/jwt';
 import config from '../../../config/index';
 import { IRequestUser } from '../../interfaces/requestUser.interface';
@@ -128,15 +128,39 @@ export class AuthService {
       throw new AppError(status.NOT_FOUND, 'User Not Found');
     }
 
+    const createdUser = await prisma.user.findUnique({
+      where: { id: data.user.id },
+      select: { id: true },
+    });
+    if (!createdUser) {
+      await auth.api.sendVerificationOTP({
+        body: { email: data.user.email, type: 'email-verification' },
+      });
+      throw new AppError(
+        status.CONFLICT,
+        'Unable to complete registration. If you already have an account, verify your email or sign in.',
+      );
+    }
+
+    let result;
     try {
       const userRole = role === 'owner' ? UserRole.ADMIN : UserRole.USER;
 
-      await prisma.user.update({
+      const updatedUser = await prisma.user.update({
         where: { id: data.user.id },
         data: {
           role: userRole,
           status: UserStatus.ACTIVE,
           needPasswordChange: false,
+        },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          status: true,
+          isDeleted: true,
+          emailVerified: true,
+          needPasswordChange: true,
         },
       });
 
@@ -149,11 +173,13 @@ export class AuthService {
             verificationStatus: 'CREATED',
           },
         });
+
         profileVerified = ownerProfile.verificationStatus === 'APPROVED';
       }
 
       const registeredUser = {
         ...data.user,
+        ...updatedUser,
         role: userRole,
       };
 
@@ -166,6 +192,7 @@ export class AuthService {
         isDeleted: registeredUser.isDeleted,
         emailVerified: registeredUser.emailVerified,
         profileVerified,
+        needPasswordChange: registeredUser.needPasswordChange,
       });
 
       const refreshToken = tokenUtils.getRefreshToken({
@@ -177,9 +204,10 @@ export class AuthService {
         isDeleted: registeredUser.isDeleted,
         emailVerified: registeredUser.emailVerified,
         profileVerified,
+        needPasswordChange: registeredUser.needPasswordChange,
       });
 
-      return {
+      result = {
         ...data,
         user: registeredUser,
         accessToken,
@@ -195,6 +223,12 @@ export class AuthService {
       }
       throw error;
     }
+
+    await auth.api.sendVerificationOTP({
+      body: { email: data.user.email, type: 'email-verification' },
+    });
+
+    return result;
   }
 
   async loginUser(payload: ILoginUserPayload) {
@@ -266,6 +300,7 @@ export class AuthService {
       isDeleted: data.user.isDeleted,
       emailVerified: data.user.emailVerified,
       profileVerified,
+      needPasswordChange: data.user.needPasswordChange,
     });
 
     const refreshToken = tokenUtils.getRefreshToken({
@@ -277,6 +312,7 @@ export class AuthService {
       isDeleted: data.user.isDeleted,
       emailVerified: data.user.emailVerified,
       profileVerified,
+      needPasswordChange: data.user.needPasswordChange,
     });
 
     return {
@@ -328,6 +364,7 @@ export class AuthService {
       isDeleted: data.isDeleted,
       emailVerified: data.emailVerified,
       profileVerified,
+      needPasswordChange: data.needPasswordChange,
     });
 
     const newRefreshToken = tokenUtils.getRefreshToken({
@@ -339,6 +376,7 @@ export class AuthService {
       isDeleted: data.isDeleted,
       emailVerified: data.emailVerified,
       profileVerified,
+      needPasswordChange: data.needPasswordChange,
     });
 
     const { token } = await prisma.session.update({
@@ -454,13 +492,22 @@ export class AuthService {
         email: true,
         image: true,
         phoneNumber: true,
+        address: true,
+        dateOfBirth: true,
+        gender: true,
         role: true,
         status: true,
         emailVerified: true,
+        needPasswordChange: true,
         createdAt:true,
         ownerProfile: {
           select: {
             verificationStatus: true,
+          },
+        },
+        managedTurfs: {
+          select: {
+            permissions: { select: { permission: true } },
           },
         },
       },
@@ -478,10 +525,15 @@ export class AuthService {
       email: userExist.email,
       image: userExist.image,
       phoneNumber: userExist.phoneNumber,
+      address: userExist.address,
+      dateOfBirth: userExist.dateOfBirth,
+      gender: userExist.gender,
       role: userExist.role,
       status: userExist.status,
       emailVerified: userExist.emailVerified,
+      needPasswordChange: userExist.needPasswordChange,
       profileVerified,
+      managerPermissions: userExist.managedTurfs?.flatMap((turf) => turf.permissions.map(({ permission }) => permission)) ?? [],
       createdAt: userExist.createdAt
     };
   }
@@ -524,9 +576,20 @@ export class AuthService {
       });
     }
 
+    const dbUser = await prisma.user.findUniqueOrThrow({
+      where: { id: session.user.id },
+      select: {
+        role: true,
+        status: true,
+        isDeleted: true,
+        emailVerified: true,
+        needPasswordChange: true,
+      },
+    });
+
     let profileVerified = true;
 
-    if (session.user.role === UserRole.ADMIN) {
+    if (dbUser.role === UserRole.ADMIN) {
       const ownerProfile = await prisma.ownerProfile.findUnique({
         where: { userId: session.user.id },
       });
@@ -535,24 +598,26 @@ export class AuthService {
 
     const accessToken = tokenUtils.getAccessToken({
       userId: session.user.id,
-      role: session.user.role,
+      role: dbUser.role,
       name: session.user.name,
       email: session.user.email,
-      status: session.user.status,
-      isDeleted: session.user.isDeleted,
-      emailVerified: session.user.emailVerified,
+      status: dbUser.status,
+      isDeleted: dbUser.isDeleted,
+      emailVerified: dbUser.emailVerified,
       profileVerified,
+      needPasswordChange: dbUser.needPasswordChange,
     });
 
     const refreshToken = tokenUtils.getRefreshToken({
       userId: session.user.id,
-      role: session.user.role,
+      role: dbUser.role,
       name: session.user.name,
       email: session.user.email,
-      status: session.user.status,
-      isDeleted: session.user.isDeleted,
-      emailVerified: session.user.emailVerified,
+      status: dbUser.status,
+      isDeleted: dbUser.isDeleted,
+      emailVerified: dbUser.emailVerified,
       profileVerified,
+      needPasswordChange: dbUser.needPasswordChange,
     });
 
     return {
@@ -675,14 +740,17 @@ export class AuthService {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   async googleLoginSuccess(session: Record<string, any>) {
     const profilePhoto = session.user.image || null;
+
     const existingUser = await prisma.user.findUnique({
       where: {
         id: session.user.id,
       },
     });
 
-    if (!existingUser) {
-      await prisma.user.create({
+    let dbUser = existingUser;
+
+    if (!dbUser) {
+      dbUser = await prisma.user.create({
         data: {
           id: session.user.id,
           name: session.user.name,
@@ -695,8 +763,8 @@ export class AuthService {
           isDeleted: false,
         },
       });
-    } else if (profilePhoto && existingUser.image !== profilePhoto) {
-      await prisma.user.update({
+    } else if (profilePhoto && dbUser.image !== profilePhoto) {
+      dbUser = await prisma.user.update({
         where: {
           id: session.user.id,
         },
@@ -706,24 +774,39 @@ export class AuthService {
       });
     }
 
+    let profileVerified = true;
+
+    if (dbUser.role === UserRole.ADMIN) {
+      const ownerProfile = await prisma.ownerProfile.findUnique({
+        where: { userId: dbUser.id },
+      });
+      profileVerified = ownerProfile
+        ? ownerProfile.verificationStatus === 'APPROVED'
+        : false;
+    }
+
     const accessToken = tokenUtils.getAccessToken({
-      userId: session.user.id,
-      role: session.user.role,
-      name: session.user.name,
-      email: session.user.email,
-      status: session.user.status ?? UserStatus.ACTIVE,
-      isDeleted: false,
-      emailVerified: true,
+      userId: dbUser.id,
+      role: dbUser.role,
+      name: dbUser.name,
+      email: dbUser.email,
+      status: dbUser.status,
+      isDeleted: dbUser.isDeleted,
+      emailVerified: dbUser.emailVerified,
+      profileVerified,
+      needPasswordChange: dbUser.needPasswordChange,
     });
 
     const refreshToken = tokenUtils.getRefreshToken({
-      userId: session.user.id,
-      role: session.user.role,
-      name: session.user.name,
-      email: session.user.email,
-      status: session.user.status ?? UserStatus.ACTIVE,
-      isDeleted: false,
-      emailVerified: true,
+      userId: dbUser.id,
+      role: dbUser.role,
+      name: dbUser.name,
+      email: dbUser.email,
+      status: dbUser.status,
+      isDeleted: dbUser.isDeleted,
+      emailVerified: dbUser.emailVerified,
+      profileVerified,
+      needPasswordChange: dbUser.needPasswordChange,
     });
 
     return {
@@ -742,15 +825,49 @@ export class AuthService {
     return user;
   }
 
-  async updateUserProfile(userId: string, body: { name?: string; phoneNumber?: string }) {
-    const user = await prisma.user.update({
-      where: { id: userId },
-      data: {
-        name: body.name,
-        phoneNumber: body.phoneNumber,
-      },
-      select: { id: true, name: true, email: true, image: true, phoneNumber: true, role: true },
-    });
-    return user;
+  async updateUserProfile(
+    userId: string,
+    body: {
+      name?: string;
+      phoneNumber?: string | null;
+      address?: string | null;
+      dateOfBirth?: string | null;
+      gender?: Gender | null;
+    },
+  ) {
+    if (body.phoneNumber) {
+      const existing = await prisma.user.findFirst({
+        where: { phoneNumber: body.phoneNumber, NOT: { id: userId } },
+      });
+      if (existing) {
+        throw new AppError(status.CONFLICT, 'Phone number already in use');
+      }
+    }
+    try {
+      const user = await prisma.user.update({
+        where: { id: userId },
+        data: {
+          name: body.name,
+          phoneNumber: body.phoneNumber,
+          address: body.address,
+          dateOfBirth: body.dateOfBirth ? new Date(body.dateOfBirth) : null,
+          gender: body.gender,
+        },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          image: true,
+          phoneNumber: true,
+          address: true,
+          dateOfBirth: true,
+          gender: true,
+          role: true,
+        },
+      });
+      return user;
+    } catch (error: any) {
+      throw error;
+    }
   }
 }

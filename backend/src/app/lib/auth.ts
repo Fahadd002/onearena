@@ -11,6 +11,7 @@ export const auth = betterAuth({
     secret: config.betterAuthtSecret,
     database: prismaAdapter(prisma, {
         provider: "postgresql", // or "mysql", "postgresql", ...etc
+        transaction: true,
     }),
 
     emailAndPassword: {
@@ -35,7 +36,8 @@ export const auth = betterAuth({
     },
 
     emailVerification: {
-        sendOnSignUp: true,
+        // Registration sends the OTP after the account and owner profile are saved.
+        sendOnSignUp: false,
         sendOnSignIn: true,
         autoSignInAfterVerification: true,
     },
@@ -82,7 +84,7 @@ export const auth = betterAuth({
                 if (type === "email-verification") {
                     const user = await prisma.user.findUnique({ where: { email } });
                     if (user && !user.emailVerified) {
-                        sendEmail({
+                        await sendEmail({
                             to: email,
                             subject: "Verify your email",
                             templateName: "otp",
@@ -101,7 +103,7 @@ export const auth = betterAuth({
                     })
 
                     if (user) {
-                        sendEmail({
+                        await sendEmail({
                             to: email,
                             subject: "Password Reset OTP",
                             templateName: "forgetPassword",
@@ -128,7 +130,7 @@ export const auth = betterAuth({
     },
     
     redirectURLs: {
-        signIn: `${config.betterAuthUrl}/api/v1/auth/google/success`,
+        signIn: `${config.betterAuthUrl}/${config.apiPrefix}/auth/google/success`,
     },
 
     trustedOrigins: [...new Set([new URL(config.betterAuthUrl).origin, ...config.frontendOrigins])],

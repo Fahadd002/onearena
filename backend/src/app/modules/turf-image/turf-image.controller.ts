@@ -10,7 +10,9 @@ import sendResponse from '../../../shared/sendResponse';
 import { IRequestUser } from '../../interfaces/requestUser.interface'; 
 import { TurfImageService } from './turf-image.service';
 import { diskStorage } from '../../helpers/file';
-@Controller('api/v1')
+import config from '../../../config/index';
+
+@Controller(config.apiPrefix)
 export class TurfImageController {
   constructor(private readonly service: TurfImageService) {}
 

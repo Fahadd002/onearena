@@ -21,6 +21,7 @@ import {
   handlerPrismaClientRustPanicError,
 } from '../../config/errorHelpers/handlePrismaErrors';
 import { handleZodError } from '../../config/errorHelpers/handleZodError';
+import logger from '../../app/utils/logger';
 
 const isPrismaKnownRequestError = (
   error: unknown,
@@ -49,7 +50,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     }
 
     if (config.env === 'development') {
-      console.log('Error from Global Error Handler', err);
+      logger.error('Error from Global Error Handler', err, 'GlobalExceptionFilter');
     }
 
     await deleteUploadedFilesFromGlobalErrorHandler(req);

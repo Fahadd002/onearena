@@ -1,7 +1,7 @@
 {
   "name": "backend",
   "version": "1.0.0",
-  "description": "OneArena NestJS API",
+  "description": "TurfBook NestJS API",
   "main": "dist/main.js",
   "scripts": {
     "build": "nest build",
@@ -11,7 +11,8 @@
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
     "lint": "eslint ./src/**/*",
-    "seed": "node dist/app/helpers/seed.js",
+    "test": "tsx --test test/offer-subscription.test.ts",
+    "seed": "tsx src/app/helpers/seed.ts",
     "db:generate": "prisma generate --schema=./prisma/schema",
     "db:migrate": "prisma migrate dev",
     "db:push": "prisma db push --schema=./prisma/schema",
@@ -41,12 +42,14 @@
     "express": "^5.2.1",
     "express-rate-limit": "^8.6.2",
     "http-status": "^2.1.0",
+    "jsbarcode": "^3.12.3",
     "jsonwebtoken": "^9.0.3",
     "multer": "^2.2.0",
     "multer-storage-cloudinary": "^2.2.1",
     "node-cron": "^4.6.0",
     "nodemailer": "^10.2.1",
     "pg": "^8.23.0",
+    "puppeteer": "^25.16.0",
     "qs": "^6.16.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
@@ -55,7 +58,7 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
-    "@nestjs/cli": "^11.0.24",
+    "@nestjs/cli": "^12.0.13",
     "@nestjs/schematics": "^11.1.0",
     "@types/cookie-parser": "^1.4.10",
     "@types/cors": "^2.8.19",

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import status from 'http-status';
 import { Prisma } from '../../../generated/prisma/client';
-import { TurfStatus, UserRole, SlotSatus } from '../../../generated/prisma/enums';
+import { ManagerPermission, TurfStatus, UserRole, SlotSatus } from '../../../generated/prisma/enums';
 
 import AppError from '../../../config/errorHelpers/AppError';
 import prisma from '../../../shared/prisma';
@@ -25,51 +25,40 @@ type PriceRuleLite = {
 export class TurfSlotService {
   private static readonly ROLLING_DAYS = 90;
 
-  // =========================
-  // Cron helpers
-  // =========================
+  async UpdateExpireSlots() {
+    const slots = await prisma.turfSlot.findMany({
+      where: { slotStatus: SlotSatus.AVAILABLE },
+      include: { turf: { select: { timezone: true } } },
+    });
 
-  async cleanupPrebookedSlots() {
-    const cutoff = new Date(Date.now() - 2 * 60 * 60 * 1000);
+    const now = new Date();
+    const expiredIds = slots
+      .filter((slot) => {
+        const tz = slot.turf.timezone || 'UTC';
+        const todayStart = startOfDayInTimezone(now, tz);
+        const slotDate = new Date(slot.slotDate);
+        if (slotDate < todayStart) return true;
+        if (slotDate > todayStart) return false;
+        const currentMinute = getMinuteOfDayInTimezone(now, tz);
+        return slot.endMinute <= currentMinute;
+      })
+      .map((slot) => slot.id);
+
+    if (expiredIds.length === 0) return { count: 0 };
     const result = await prisma.turfSlot.updateMany({
-      where: {
-        slotStatus: SlotSatus.WAITLIST,
-        updatedAt: { lte: cutoff },
-      },
-      data: { slotStatus: SlotSatus.AVAILABLE },
+      where: { id: { in: expiredIds } },
+      data: { slotStatus: SlotSatus.EXPIRED },
     });
     return { count: result.count };
   }
-
-  // async UpdateExpireSlots() {
-  //   const now = new Date();
-    
-  //   const slots = await prisma.turfSlot.findMany({
-  //     where: { slotStatus: SlotSatus.AVAILABLE },
-  //     select: { id: true, slotDate: true, endMinute: true },
-  //   });
-
-  //   const expiredIds = slots
-  //     .filter((s) => {
-  //       const end = new Date(s.slotDate);
-  //       end.setHours(Math.floor(s.endMinute / 60), s.endMinute % 60, 0, 0);
-  //       return end <= now;
-  //     })
-  //     .map((s) => s.id);
-  //   if (expiredIds.length === 0) return { count: 0 };
-  //   const result = await prisma.turfSlot.updateMany({
-  //     where: { id: { in: expiredIds } },
-  //     data: { slotStatus: SlotSatus.EXPIRED },
-  //   });
-  //   return { count: result.count };
-  // }
-
 
   private buildSlotsForDate(
     turf: {
       id: string;
       defaultSlotDuration: number;
       defaultSlotPrice: Prisma.Decimal;
+      openingTime: number;
+      closingTime: number;
       priceRules: PriceRuleLite[];
     },
     slotDate: Date,
@@ -88,10 +77,10 @@ export class TurfSlotService {
       price: number,
       isPeakTime: boolean,
     ) => {
-      for (let start = startMinute; start < endMinute; start += slotDuration) {
+      for (let start = startMinute + 1; start < endMinute; start += slotDuration) {
         out.push({
           startMinute: start,
-          endMinute: Math.min(start + slotDuration, endMinute),
+          endMinute: Math.min(start + slotDuration - 1, endMinute),
           price,
           isPeakTime,
         });
@@ -123,7 +112,14 @@ export class TurfSlotService {
       false,
     );
 
-    return out;
+    const overnight = turf.closingTime < turf.openingTime;
+    const filtered = out.filter((slot) => {
+      if (overnight) {
+        return slot.startMinute >= turf.openingTime || slot.endMinute <= turf.closingTime;
+      }
+      return slot.startMinute >= turf.openingTime && slot.endMinute <= turf.closingTime;
+    });
+    return filtered;
   }
 
   /**
@@ -176,17 +172,32 @@ export class TurfSlotService {
     for (let d = 0; d < days; d++) {
       const slotDate = addCalendarDays(today, d);
 
-      const desired = this.buildSlotsForDate(turf, slotDate);
-      if (desired.length === 0) continue;
+       const desired = this.buildSlotsForDate(turf, slotDate);
+       if (desired.length === 0) continue;
 
-      const toCreate = desired.map((slot) => ({
-        turfId,
-        slotDate,
-        startMinute: slot.startMinute,
-        endMinute: slot.endMinute,
-        price: slot.price,
-        isPeakTime: slot.isPeakTime,
-      }));
+       const existing = await prisma.turfSlot.findMany({
+         where: { turfId, slotDate },
+         select: { startMinute: true, endMinute: true },
+       });
+       const existingKeys = new Set(
+         existing.map((s) => `${s.startMinute}-${s.endMinute}`),
+       );
+
+       const toCreate = desired
+         .filter((slot) =>
+           !existing.some(
+             (e) => slot.startMinute < e.endMinute && e.startMinute < slot.endMinute,
+           ),
+         )
+         .filter((s) => !existingKeys.has(`${s.startMinute}-${s.endMinute}`))
+         .map((slot) => ({
+           turfId,
+           slotDate,
+           startMinute: slot.startMinute,
+           endMinute: slot.endMinute,
+           price: slot.price,
+           isPeakTime: slot.isPeakTime,
+         }));
 
       if (toCreate.length > 0) {
         await prisma.turfSlot.createMany({ data: toCreate });
@@ -213,7 +224,7 @@ export class TurfSlotService {
     turfId: string,
     options: { date?: string; activeOnly?: boolean },
   ) {
-    await this.assertOwner(owner, turfId);
+    await this.assertOwner(owner, turfId, ManagerPermission.SLOT_MANAGE);
 
     const where: Prisma.TurfSlotWhereInput = { turfId };
     if (options.date) {
@@ -305,10 +316,16 @@ export class TurfSlotService {
     });
     if (!slot) throw new AppError(status.NOT_FOUND, 'Slot not found');
 
-    await this.assertOwner(owner, slot.turfId);
+    await this.assertOwner(owner, slot.turfId, ManagerPermission.SLOT_MANAGE);
 
     if (payload.price !== undefined && payload.price < 0) {
       throw new AppError(status.BAD_REQUEST, 'Price cannot be negative');
+    }
+    if (
+      owner.role === UserRole.MANAGER &&
+      slot.slotStatus !== SlotSatus.AVAILABLE
+    ) {
+      throw new AppError(status.CONFLICT, 'Only available slots can be updated');
     }
 
     return prisma.turfSlot.update({
@@ -350,8 +367,6 @@ export class TurfSlotService {
   }
 
   // Runs daily. Only creates missing days in the rolling window.
-  // Never deletes anything.
-  //
   async generateRollingSlots() {
     const turfs = await prisma.turf.findMany({
       where: { status: TurfStatus.ACTIVE },
@@ -399,9 +414,14 @@ export class TurfSlotService {
             existing.map((s) => `${s.startMinute}-${s.endMinute}`),
           );
 
-          const toCreate = desired
-            .filter((s) => !existingKeys.has(`${s.startMinute}-${s.endMinute}`))
-            .map((s) => ({
+           const toCreate = desired
+             .filter((s) =>
+               !existing.some(
+                 (e) => s.startMinute < e.endMinute && e.startMinute < s.endMinute,
+               ),
+             )
+             .filter((s) => !existingKeys.has(`${s.startMinute}-${s.endMinute}`))
+             .map((s) => ({
               turfId: turf.id,
               slotDate,
               startMinute: s.startMinute,
@@ -433,13 +453,23 @@ export class TurfSlotService {
   // Ownership assertion
   // =========================
 
-  private async assertOwner(owner: IRequestUser, turfId: string) {
+  private async assertOwner(owner: IRequestUser, turfId: string, managerPermission?: ManagerPermission) {
     const turf = await prisma.turf.findFirst({ where: { id: turfId } });
     if (!turf) {
       throw new AppError(status.NOT_FOUND, 'Turf not found');
     }
-    if (owner.role !== UserRole.ADMIN && turf.ownerId !== owner.userId) {
-      throw new AppError(status.FORBIDDEN, 'Turf access denied');
+    if (owner.role === UserRole.ADMIN && turf.ownerId === owner.userId) return;
+    if (owner.role === UserRole.MANAGER && managerPermission) {
+      const assignment = await prisma.turfManager.findFirst({
+        where: {
+          turfId,
+          managerId: owner.userId,
+          permissions: { some: { permission: managerPermission } },
+        },
+        select: { id: true },
+      });
+      if (assignment) return;
     }
+    throw new AppError(status.FORBIDDEN, 'Turf access denied');
   }
 }

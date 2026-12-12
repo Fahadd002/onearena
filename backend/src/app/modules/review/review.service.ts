@@ -3,6 +3,7 @@ import status from 'http-status';
 
 import {
   UserRole,
+  ManagerPermission,
   BookingStatus,
   SlotSatus,
 } from '../../../generated/prisma/enums';
@@ -123,6 +124,34 @@ export class ReviewService {
     return data;
   }
 
+  async listTestimonials() {
+    return prisma.review.findMany({
+      where: {
+        isHidden: false,
+        comment: { not: null },
+      },
+      include: {
+        user: {
+          select: {
+            id: true,
+            name: true,
+            image: true,
+          },
+        },
+        turf: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+      take: 12,
+    });
+  }
+
   async listByTurf(turfId: string) {
     return prisma.review.findMany({
       where: {
@@ -163,7 +192,10 @@ export class ReviewService {
       where = { turf: { ownerId: user.userId } };
     } else if (user?.role === UserRole.MANAGER) {
       const assignments = await prisma.turfManager.findMany({
-        where: { managerId: user.userId },
+        where: {
+          managerId: user.userId,
+          permissions: { some: { permission: ManagerPermission.REVIEW_MANAGE } },
+        },
         select: { turfId: true },
       });
       where = { turfId: { in: assignments.map((a) => a.turfId) } };
@@ -182,6 +214,7 @@ export class ReviewService {
             select: {
               id: true,
               name: true,
+              image: true,
             },
           },
           turf: {
@@ -286,9 +319,10 @@ export class ReviewService {
     return { eligible: true, turfId: booking.bookingSlots[0]?.slot?.turfId };
   }
 
-  async hide(reviewId: string) {
+  async hide(actor: IRequestUser, reviewId: string) {
     const review = await prisma.review.findFirst({ where: { id: reviewId } });
     if (!review) throw new AppError(status.NOT_FOUND, 'Review not found');
+    await this.assertReviewManagerAccess(actor, review.turfId);
 
     return prisma.review.update({
       where: { id: reviewId },
@@ -296,9 +330,10 @@ export class ReviewService {
     });
   }
 
-  async unhide(reviewId: string) {
+  async unhide(actor: IRequestUser, reviewId: string) {
     const review = await prisma.review.findFirst({ where: { id: reviewId } });
     if (!review) throw new AppError(status.NOT_FOUND, 'Review not found');
+    await this.assertReviewManagerAccess(actor, review.turfId);
 
     return prisma.review.update({
       where: { id: reviewId },
@@ -310,9 +345,10 @@ export class ReviewService {
     const review = await prisma.review.findFirst({ where: { id: reviewId } });
     if (!review) throw new AppError(status.NOT_FOUND, 'Review not found');
 
-    if (actor.role !== UserRole.ADMIN && actor.role !== UserRole.SUPER_ADMIN) {
+    if (actor.role !== UserRole.ADMIN && actor.role !== UserRole.SUPER_ADMIN && actor.role !== UserRole.MANAGER) {
       throw new AppError(status.FORBIDDEN, 'Only admin or super admin can reply to reviews');
     }
+    await this.assertReviewManagerAccess(actor, review.turfId);
 
     return prisma.reviewReply.create({
       data: {
@@ -336,5 +372,18 @@ export class ReviewService {
     if (!review) throw new AppError(status.NOT_FOUND, 'Review not found');
 
     return prisma.review.delete({ where: { id: reviewId } });
+  }
+
+  private async assertReviewManagerAccess(actor: IRequestUser, turfId: string) {
+    if (actor.role !== UserRole.MANAGER) return;
+    const assignment = await prisma.turfManager.findFirst({
+      where: {
+        turfId,
+        managerId: actor.userId,
+        permissions: { some: { permission: ManagerPermission.REVIEW_MANAGE } },
+      },
+      select: { id: true },
+    });
+    if (!assignment) throw new AppError(status.FORBIDDEN, 'Not allowed to manage reviews for this turf');
   }
 }

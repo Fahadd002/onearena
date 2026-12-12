@@ -6,7 +6,9 @@ import status from 'http-status';
 import sendResponse from '../../../shared/sendResponse';
 import { OwnerLandingPageService } from './owner-landing-page.service';
 
-@Controller('api/v1/owners')
+import config from '../../../config/index';
+
+@Controller(`${config.apiPrefix}/owners`)
 export class OwnerLandingPageController {
   constructor(private readonly service: OwnerLandingPageService) {}
 

@@ -51,19 +51,35 @@ export const AnyNull = runtime.AnyNull
 
 
 export const ModelName = {
+  AccountsGroup: 'AccountsGroup',
+  AccountsSubGroup: 'AccountsSubGroup',
+  AccountsControl: 'AccountsControl',
+  AccountsSubsidiary: 'AccountsSubsidiary',
+  SetupAccounts: 'SetupAccounts',
   Booking: 'Booking',
   BookingSlot: 'BookingSlot',
   TurfCategory: 'TurfCategory',
+  NumberingCounter: 'NumberingCounter',
+  TurfNumberingCounter: 'TurfNumberingCounter',
   Facility: 'Facility',
   PackageFacility: 'PackageFacility',
   TurfFacility: 'TurfFacility',
+  Feature: 'Feature',
   Invoice: 'Invoice',
   Payment: 'Payment',
-  NumberingCounter: 'NumberingCounter',
   Refund: 'Refund',
-  ManagerProfile: 'ManagerProfile',
+  GatewayCharge: 'GatewayCharge',
+  SSLCommerzTransaction: 'SSLCommerzTransaction',
+  Division: 'Division',
+  District: 'District',
+  Thana: 'Thana',
+  Area: 'Area',
   TurfManager: 'TurfManager',
   ManagerPermissionGrant: 'ManagerPermissionGrant',
+  Offer: 'Offer',
+  OfferDetail: 'OfferDetail',
+  InvoiceOffer: 'InvoiceOffer',
+  OfferReward: 'OfferReward',
   OwnerProfile: 'OwnerProfile',
   OwnerGalleryItem: 'OwnerGalleryItem',
   OwnerBlog: 'OwnerBlog',
@@ -75,7 +91,6 @@ export const ModelName = {
   OwnerFaqItem: 'OwnerFaqItem',
   Review: 'Review',
   ReviewReply: 'ReviewReply',
-  Feature: 'Feature',
   SubscriptionPlan: 'SubscriptionPlan',
   SubscriptionPrice: 'SubscriptionPrice',
   Subscription: 'Subscription',
@@ -109,10 +124,79 @@ export const TransactionIsolationLevel = runtime.makeStrictEnum({
 export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof typeof TransactionIsolationLevel]
 
 
+export const AccountsGroupScalarFieldEnum = {
+  accountsGroupId: 'accountsGroupId',
+  code: 'code',
+  name: 'name',
+  balanceType: 'balanceType',
+  isDefault: 'isDefault'
+} as const
+
+export type AccountsGroupScalarFieldEnum = (typeof AccountsGroupScalarFieldEnum)[keyof typeof AccountsGroupScalarFieldEnum]
+
+
+export const AccountsSubGroupScalarFieldEnum = {
+  accountsSubGroupId: 'accountsSubGroupId',
+  accountsGroupId: 'accountsGroupId',
+  code: 'code',
+  name: 'name',
+  turfId: 'turfId',
+  entryBy: 'entryBy'
+} as const
+
+export type AccountsSubGroupScalarFieldEnum = (typeof AccountsSubGroupScalarFieldEnum)[keyof typeof AccountsSubGroupScalarFieldEnum]
+
+
+export const AccountsControlScalarFieldEnum = {
+  accountsControlId: 'accountsControlId',
+  accountsSubGroupId: 'accountsSubGroupId',
+  code: 'code',
+  name: 'name',
+  turfId: 'turfId',
+  entryBy: 'entryBy'
+} as const
+
+export type AccountsControlScalarFieldEnum = (typeof AccountsControlScalarFieldEnum)[keyof typeof AccountsControlScalarFieldEnum]
+
+
+export const AccountsSubsidiaryScalarFieldEnum = {
+  accountsSubsidiaryId: 'accountsSubsidiaryId',
+  accountsControlId: 'accountsControlId',
+  code: 'code',
+  name: 'name',
+  turfId: 'turfId',
+  entryBy: 'entryBy'
+} as const
+
+export type AccountsSubsidiaryScalarFieldEnum = (typeof AccountsSubsidiaryScalarFieldEnum)[keyof typeof AccountsSubsidiaryScalarFieldEnum]
+
+
+export const SetupAccountsScalarFieldEnum = {
+  accountsId: 'accountsId',
+  accountsSubsidiaryId: 'accountsSubsidiaryId',
+  code: 'code',
+  fullCode: 'fullCode',
+  name: 'name',
+  openingDate: 'openingDate',
+  openingBalance: 'openingBalance',
+  balanceType: 'balanceType',
+  turfId: 'turfId',
+  turfOwnerId: 'turfOwnerId',
+  entryBy: 'entryBy',
+  entryDate: 'entryDate',
+  categorizationId: 'categorizationId',
+  editedBy: 'editedBy',
+  editedDate: 'editedDate'
+} as const
+
+export type SetupAccountsScalarFieldEnum = (typeof SetupAccountsScalarFieldEnum)[keyof typeof SetupAccountsScalarFieldEnum]
+
+
 export const BookingScalarFieldEnum = {
   id: 'id',
   bookingNumber: 'bookingNumber',
-  mobile: 'mobile',
+  bookingName: 'bookingName',
+  bookingPhone: 'bookingPhone',
   status: 'status',
   baseAmount: 'baseAmount',
   packageAmount: 'packageAmount',
@@ -125,7 +209,8 @@ export const BookingScalarFieldEnum = {
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   userId: 'userId',
-  bookedById: 'bookedById'
+  bookedById: 'bookedById',
+  offerId: 'offerId'
 } as const
 
 export type BookingScalarFieldEnum = (typeof BookingScalarFieldEnum)[keyof typeof BookingScalarFieldEnum]
@@ -149,6 +234,25 @@ export const TurfCategoryScalarFieldEnum = {
 } as const
 
 export type TurfCategoryScalarFieldEnum = (typeof TurfCategoryScalarFieldEnum)[keyof typeof TurfCategoryScalarFieldEnum]
+
+
+export const NumberingCounterScalarFieldEnum = {
+  key: 'key',
+  currentValue: 'currentValue',
+  updatedAt: 'updatedAt'
+} as const
+
+export type NumberingCounterScalarFieldEnum = (typeof NumberingCounterScalarFieldEnum)[keyof typeof NumberingCounterScalarFieldEnum]
+
+
+export const TurfNumberingCounterScalarFieldEnum = {
+  key: 'key',
+  turfId: 'turfId',
+  currentValue: 'currentValue',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TurfNumberingCounterScalarFieldEnum = (typeof TurfNumberingCounterScalarFieldEnum)[keyof typeof TurfNumberingCounterScalarFieldEnum]
 
 
 export const FacilityScalarFieldEnum = {
@@ -177,6 +281,20 @@ export const TurfFacilityScalarFieldEnum = {
 export type TurfFacilityScalarFieldEnum = (typeof TurfFacilityScalarFieldEnum)[keyof typeof TurfFacilityScalarFieldEnum]
 
 
+export const FeatureScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  description: 'description',
+  type: 'type',
+  key: 'key',
+  planId: 'planId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FeatureScalarFieldEnum = (typeof FeatureScalarFieldEnum)[keyof typeof FeatureScalarFieldEnum]
+
+
 export const InvoiceScalarFieldEnum = {
   id: 'id',
   invoiceNumber: 'invoiceNumber',
@@ -186,13 +304,18 @@ export const InvoiceScalarFieldEnum = {
   discount: 'discount',
   totalAmount: 'totalAmount',
   paidAmount: 'paidAmount',
+  gatewayCharge: 'gatewayCharge',
+  totalPaid: 'totalPaid',
   isFullPaid: 'isFullPaid',
   status: 'status',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   userId: 'userId',
   bookingId: 'bookingId',
-  subscriptionLogId: 'subscriptionLogId'
+  subscriptionLogId: 'subscriptionLogId',
+  gatewayChargeConfigId: 'gatewayChargeConfigId',
+  chargeMode: 'chargeMode',
+  chargeValue: 'chargeValue'
 } as const
 
 export type InvoiceScalarFieldEnum = (typeof InvoiceScalarFieldEnum)[keyof typeof InvoiceScalarFieldEnum]
@@ -206,6 +329,9 @@ export const PaymentScalarFieldEnum = {
   method: 'method',
   amount: 'amount',
   status: 'status',
+  gatewayCharge: 'gatewayCharge',
+  totalPayableAmount: 'totalPayableAmount',
+  totalPaid: 'totalPaid',
   providerTransactionId: 'providerTransactionId',
   paymentIntentId: 'paymentIntentId',
   checkoutSessionId: 'checkoutSessionId',
@@ -219,19 +345,13 @@ export const PaymentScalarFieldEnum = {
   failureCode: 'failureCode',
   failureMessage: 'failureMessage',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  gatewayChargeConfigId: 'gatewayChargeConfigId',
+  chargeMode: 'chargeMode',
+  chargeValue: 'chargeValue'
 } as const
 
 export type PaymentScalarFieldEnum = (typeof PaymentScalarFieldEnum)[keyof typeof PaymentScalarFieldEnum]
-
-
-export const NumberingCounterScalarFieldEnum = {
-  key: 'key',
-  currentValue: 'currentValue',
-  updatedAt: 'updatedAt'
-} as const
-
-export type NumberingCounterScalarFieldEnum = (typeof NumberingCounterScalarFieldEnum)[keyof typeof NumberingCounterScalarFieldEnum]
 
 
 export const RefundScalarFieldEnum = {
@@ -251,23 +371,111 @@ export const RefundScalarFieldEnum = {
 export type RefundScalarFieldEnum = (typeof RefundScalarFieldEnum)[keyof typeof RefundScalarFieldEnum]
 
 
-export const ManagerProfileScalarFieldEnum = {
+export const GatewayChargeScalarFieldEnum = {
   id: 'id',
-  userId: 'userId',
-  contactNumber: 'contactNumber',
-  address: 'address',
+  paymentMethod: 'paymentMethod',
+  chargeValue: 'chargeValue',
+  chargeMode: 'chargeMode'
+} as const
+
+export type GatewayChargeScalarFieldEnum = (typeof GatewayChargeScalarFieldEnum)[keyof typeof GatewayChargeScalarFieldEnum]
+
+
+export const SSLCommerzTransactionScalarFieldEnum = {
+  id: 'id',
+  paymentId: 'paymentId',
+  tranId: 'tranId',
+  valId: 'valId',
+  amount: 'amount',
+  storeAmount: 'storeAmount',
+  currency: 'currency',
+  status: 'status',
+  cardType: 'cardType',
+  bankTranId: 'bankTranId',
+  rawResponse: 'rawResponse',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
-export type ManagerProfileScalarFieldEnum = (typeof ManagerProfileScalarFieldEnum)[keyof typeof ManagerProfileScalarFieldEnum]
+export type SSLCommerzTransactionScalarFieldEnum = (typeof SSLCommerzTransactionScalarFieldEnum)[keyof typeof SSLCommerzTransactionScalarFieldEnum]
+
+
+export const DivisionScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  name: 'name',
+  bnName: 'bnName',
+  slug: 'slug',
+  isActive: 'isActive'
+} as const
+
+export type DivisionScalarFieldEnum = (typeof DivisionScalarFieldEnum)[keyof typeof DivisionScalarFieldEnum]
+
+
+export const DistrictScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  name: 'name',
+  bnName: 'bnName',
+  slug: 'slug',
+  postalCode: 'postalCode',
+  latitude: 'latitude',
+  longitude: 'longitude',
+  isActive: 'isActive',
+  divisionId: 'divisionId'
+} as const
+
+export type DistrictScalarFieldEnum = (typeof DistrictScalarFieldEnum)[keyof typeof DistrictScalarFieldEnum]
+
+
+export const ThanaScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  name: 'name',
+  bnName: 'bnName',
+  slug: 'slug',
+  postalCode: 'postalCode',
+  latitude: 'latitude',
+  longitude: 'longitude',
+  isActive: 'isActive',
+  type: 'type',
+  parentUpazilaId: 'parentUpazilaId',
+  districtId: 'districtId'
+} as const
+
+export type ThanaScalarFieldEnum = (typeof ThanaScalarFieldEnum)[keyof typeof ThanaScalarFieldEnum]
+
+
+export const AreaScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  name: 'name',
+  bnName: 'bnName',
+  slug: 'slug',
+  postalCode: 'postalCode',
+  latitude: 'latitude',
+  longitude: 'longitude',
+  isActive: 'isActive',
+  thanaId: 'thanaId',
+  turfId: 'turfId'
+} as const
+
+export type AreaScalarFieldEnum = (typeof AreaScalarFieldEnum)[keyof typeof AreaScalarFieldEnum]
 
 
 export const TurfManagerScalarFieldEnum = {
   id: 'id',
   turfId: 'turfId',
-  managerId: 'managerId',
-  createdAt: 'createdAt'
+  alternativeNumber: 'alternativeNumber',
+  presentAddress: 'presentAddress',
+  permanentAddress: 'permanentAddress',
+  emergencyContactName: 'emergencyContactName',
+  emergencyContactRelation: 'emergencyContactRelation',
+  emergencyContactNumber: 'emergencyContactNumber',
+  nidNumber: 'nidNumber',
+  nidImage: 'nidImage',
+  createdAt: 'createdAt',
+  managerId: 'managerId'
 } as const
 
 export type TurfManagerScalarFieldEnum = (typeof TurfManagerScalarFieldEnum)[keyof typeof TurfManagerScalarFieldEnum]
@@ -281,6 +489,101 @@ export const ManagerPermissionGrantScalarFieldEnum = {
 } as const
 
 export type ManagerPermissionGrantScalarFieldEnum = (typeof ManagerPermissionGrantScalarFieldEnum)[keyof typeof ManagerPermissionGrantScalarFieldEnum]
+
+
+export const OfferScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  code: 'code',
+  description: 'description',
+  cardImage: 'cardImage',
+  declaredBy: 'declaredBy',
+  declaredById: 'declaredById',
+  offerOn: 'offerOn',
+  audience: 'audience',
+  eligibilityType: 'eligibilityType',
+  campaignStarts: 'campaignStarts',
+  campaignEnds: 'campaignEnds',
+  couponApplicableDateFrom: 'couponApplicableDateFrom',
+  couponApplicableDateTo: 'couponApplicableDateTo',
+  usageLimit: 'usageLimit',
+  usageLimitPerUser: 'usageLimitPerUser',
+  usedCount: 'usedCount',
+  status: 'status',
+  termsAndCondition: 'termsAndCondition',
+  minimumBookings: 'minimumBookings',
+  minimumFixedPeriod: 'minimumFixedPeriod',
+  benefitType: 'benefitType',
+  giftName: 'giftName',
+  giftQuantity: 'giftQuantity',
+  freeSlotQuantity: 'freeSlotQuantity',
+  freeSubscriptionMonths: 'freeSubscriptionMonths',
+  discountType: 'discountType',
+  discountValue: 'discountValue',
+  allowAllTurf: 'allowAllTurf',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OfferScalarFieldEnum = (typeof OfferScalarFieldEnum)[keyof typeof OfferScalarFieldEnum]
+
+
+export const OfferDetailScalarFieldEnum = {
+  id: 'id',
+  offerId: 'offerId',
+  discountType: 'discountType',
+  discountValue: 'discountValue',
+  turfId: 'turfId',
+  subscriptionPriceId: 'subscriptionPriceId'
+} as const
+
+export type OfferDetailScalarFieldEnum = (typeof OfferDetailScalarFieldEnum)[keyof typeof OfferDetailScalarFieldEnum]
+
+
+export const InvoiceOfferScalarFieldEnum = {
+  id: 'id',
+  invoiceId: 'invoiceId',
+  offerId: 'offerId',
+  userId: 'userId',
+  status: 'status',
+  reservedUntil: 'reservedUntil',
+  redeemedAt: 'redeemedAt',
+  offerName: 'offerName',
+  offerCode: 'offerCode',
+  declaredBy: 'declaredBy',
+  declaredById: 'declaredById',
+  benefitType: 'benefitType',
+  discountType: 'discountType',
+  discountValue: 'discountValue',
+  discountAmount: 'discountAmount',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InvoiceOfferScalarFieldEnum = (typeof InvoiceOfferScalarFieldEnum)[keyof typeof InvoiceOfferScalarFieldEnum]
+
+
+export const OfferRewardScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  offerId: 'offerId',
+  bookingId: 'bookingId',
+  subscriptionLogId: 'subscriptionLogId',
+  monthKey: 'monthKey',
+  quantity: 'quantity',
+  status: 'status',
+  benefitType: 'benefitType',
+  giftName: 'giftName',
+  giftQuantity: 'giftQuantity',
+  claimedAt: 'claimedAt',
+  fulfilledAt: 'fulfilledAt',
+  earnedAt: 'earnedAt',
+  cancelledAt: 'cancelledAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OfferRewardScalarFieldEnum = (typeof OfferRewardScalarFieldEnum)[keyof typeof OfferRewardScalarFieldEnum]
 
 
 export const OwnerProfileScalarFieldEnum = {
@@ -460,20 +763,6 @@ export const ReviewReplyScalarFieldEnum = {
 export type ReviewReplyScalarFieldEnum = (typeof ReviewReplyScalarFieldEnum)[keyof typeof ReviewReplyScalarFieldEnum]
 
 
-export const FeatureScalarFieldEnum = {
-  id: 'id',
-  name: 'name',
-  description: 'description',
-  type: 'type',
-  key: 'key',
-  planId: 'planId',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
-} as const
-
-export type FeatureScalarFieldEnum = (typeof FeatureScalarFieldEnum)[keyof typeof FeatureScalarFieldEnum]
-
-
 export const SubscriptionPlanScalarFieldEnum = {
   id: 'id',
   name: 'name',
@@ -494,6 +783,7 @@ export const SubscriptionPriceScalarFieldEnum = {
   planId: 'planId',
   period: 'period',
   price: 'price',
+  allowGatewayCharge: 'allowGatewayCharge',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -522,6 +812,7 @@ export type SubscriptionScalarFieldEnum = (typeof SubscriptionScalarFieldEnum)[k
 export const SubscriptionLogScalarFieldEnum = {
   id: 'id',
   subscriptionId: 'subscriptionId',
+  purchasedPlanId: 'purchasedPlanId',
   action: 'action',
   status: 'status',
   period: 'period',
@@ -541,6 +832,7 @@ export const TurfScalarFieldEnum = {
   name: 'name',
   description: 'description',
   address: 'address',
+  playingFormat: 'playingFormat',
   allowAdvancePayment: 'allowAdvancePayment',
   advancePaymentAmount: 'advancePaymentAmount',
   latitude: 'latitude',
@@ -553,7 +845,8 @@ export const TurfScalarFieldEnum = {
   openingTime: 'openingTime',
   closingTime: 'closingTime',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  areaId: 'areaId'
 } as const
 
 export type TurfScalarFieldEnum = (typeof TurfScalarFieldEnum)[keyof typeof TurfScalarFieldEnum]
@@ -649,6 +942,10 @@ export const UserScalarFieldEnum = {
   name: 'name',
   image: 'image',
   phoneNumber: 'phoneNumber',
+  address: 'address',
+  dateOfBirth: 'dateOfBirth',
+  gender: 'gender',
+  erpCustomerId: 'erpCustomerId',
   role: 'role',
   status: 'status',
   emailVerified: 'emailVerified',

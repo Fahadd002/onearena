@@ -24,12 +24,12 @@ import { auth } from '../../lib/auth';
 import { CheckAuthGuard } from '../../../common/guards/check-auth.guard';
 import { AuthRoles } from '../../../common/decorators/auth-roles.decorator';
 import { CurrentUser } from '../../../common/decorators/current-user.decorator';
-import { UserRole } from '../../../generated/prisma/enums';
+import { UserRole, Gender } from '../../../generated/prisma/enums';
 import { fileUploader } from '../../helpers/file';
 import { IRequestUser } from '../../interfaces/requestUser.interface';
 import prisma from '../../../shared/prisma';
 
-@Controller('api/v1/auth')
+@Controller(`${config.apiPrefix}/auth`)
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
@@ -51,7 +51,9 @@ export class AuthController {
 
     tokenUtils.setAccessTokenCookie(res, accessToken);
     tokenUtils.setRefreshTokenCookie(res, refreshToken);
-    tokenUtils.setBetterAuthSessionCookie(res, token as string);
+    if (token) {
+      tokenUtils.setBetterAuthSessionCookie(res, token);
+    }
 
     sendResponse(res, {
       statusCode: status.CREATED,
@@ -316,7 +318,7 @@ export class AuthController {
 
     const encodedRedirectPath = encodeURIComponent(redirectPath as string);
 
-    const callbackURL = `${config.betterAuthUrl}/api/v1/auth/google/success?redirect=${encodedRedirectPath}`;
+    const callbackURL = `${config.betterAuthUrl}/${config.apiPrefix}/auth/google/success?redirect=${encodedRedirectPath}`;
 
     res.render('googleRedirect', {
       callbackURL: callbackURL,
@@ -414,7 +416,14 @@ export class AuthController {
   @UseGuards(CheckAuthGuard)
   async updateProfile(
     @CurrentUser() user: IRequestUser,
-    @Body() body: { name?: string; phoneNumber?: string },
+    @Body()
+    body: {
+      name?: string;
+      phoneNumber?: string | null;
+      address?: string | null;
+      dateOfBirth?: string | null;
+      gender?: Gender | null;
+    },
     @Res() res: Response,
   ) {
     const result = await this.authService.updateUserProfile(user.userId, body);

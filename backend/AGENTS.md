@@ -1,6 +1,6 @@
-# OneArena — Backend
+# TurfBook — Backend
 
-This directory is the NestJS + Prisma API of the OneArena turf booking platform.
+This directory is the NestJS + Prisma API of the TurfBook turf booking platform.
 
 **Read `../AGENTS.md` first.** It contains the repository-wide rules, the shared API response
 contract, and the frontend conventions.

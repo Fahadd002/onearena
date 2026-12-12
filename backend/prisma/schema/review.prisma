@@ -5,7 +5,7 @@ model Review {
   turfId    String
   rating    Int
   comment   String?
-  isHidden  Boolean       @default(false)
+  isHidden  Boolean       @default(true)
   createdAt DateTime      @default(now())
   updatedAt DateTime      @updatedAt
   turf      Turf          @relation(fields: [turfId], references: [id], onDelete: Cascade)

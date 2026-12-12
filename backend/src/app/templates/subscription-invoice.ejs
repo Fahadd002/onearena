@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Subscription invoice <%= invoiceNumber %>
+  </title>
+  <style>
+    @page {
+      size: A4;
+      margin: 8mm 8mm 18mm 8mm;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    table {
+      border-collapse: collapse;
+    }
+
+    tr,
+    td,
+    th {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+  </style>
+</head>
+
+<body
+  style="margin:0;padding:0;background:#ffffff;font-family:Calibri,'Calibri','Segoe UI',sans-serif;color:#0f172a;font-size:12px;line-height:1.45;">
+  <table role="presentation" width="100%" style="max-width:720px;margin:0 auto;">
+
+    <tr>
+      <td style="padding:22px 18px;border-bottom:1px solid #e5ebe7;">
+        <table role="presentation" width="100%">
+          <tr>
+            <td valign="top" style="width:35%;">
+              <div style="font-size:12px;font-weight:bold;text-transform:uppercase;color:#2d8a4e;letter-spacing:0.5px;">
+
+                <img src="<%= brandLogoUrl %>" alt="TurfBook" height="44"
+                  style="display:block;height:44px;width:auto;border:0;margin:6px 0 10px;" />
+                <div style="margin-top:6px;font-size:15px;color:#1e293b;">Invoice: <strong style="color:#0f172a;">
+                    <%= invoiceNumber %>
+                  </strong></div>
+                <div style="font-size:15px;color:#1e293b;">Date: <%= invoiceDate %>
+                </div>
+            </td>
+            <td valign="middle" align="center" style="width:30%;padding:0 8px;">
+              <img src="<%= paidStampUrl %>" alt="Paid" width="150"
+                style="display:inline-block;width:150px;height:auto;border:0;opacity:0.92;" />
+            </td>
+            <td align="right" valign="top" style="width:35%;">
+              <div style="font-size:12px;font-weight:bold;text-transform:uppercase;color:#1e293b;letter-spacing:0.5px;">
+                Billed to</div>
+              <% if (companyName) { %>
+                <div style="margin-top:6px;font-size:16px;font-weight:bold;color:#0f172a;">
+                  <%= companyName %>
+                </div>
+                <% } else { %>
+                  <div style="margin-top:6px;font-size:16px;font-weight:bold;color:#0f172a;">
+                    <%= customerName %>
+                  </div>
+                  <% } %>
+                    <% if (companyEmail) { %>
+                      <div style="font-size:14px;color:#1e293b;">
+                        <%= companyEmail %>
+                      </div>
+                      <% } else { %>
+                        <div style="font-size:14px;color:#1e293b;">
+                          <%= customerEmail %>
+                        </div>
+                        <% } %>
+                          <% if (companyPhone) { %>
+                            <div style="font-size:14px;color:#1e293b;">
+                              <%= companyPhone %>
+                            </div>
+                            <% } else { %>
+                              <div style="font-size:14px;color:#1e293b;">
+                                <%= customerPhone %>
+                              </div>
+                              <% } %>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+
+    <!-- Body -->
+    <tr>
+      <td style="padding:10px 18px 16px;">
+        <% if (subscriptionActive || subscriptionScheduled) { %>
+          <div
+            style="margin:4px 0 10px;padding:6px 10px;background:#e7f4ec;border:1px solid #bfe3cd;border-radius:6px;color:#1f6b3b;font-weight:bold;">
+            ✔ Payment confirmed — your plan is <%= subscriptionScheduled ? 'scheduled' : 'active' %>.
+          </div>
+          <% } %>
+
+            <!-- Two-column: details + amounts -->
+            <table role="presentation" width="100%" style="margin-top:6px;">
+              <tr>
+                <td valign="top" style="width:52%;padding-right:12px;">
+                  <h2
+                    style="font-size:11px;color:#2d8a4e;text-transform:uppercase;letter-spacing:0.5px;margin:0 0 6px;padding:4px 8px;background:#f3f7f4;border-left:3px solid #2d8a4e;">
+                    Subscription</h2>
+                  <table role="presentation" width="100%" style="border:1px solid #e5ebe7;">
+                    <tr>
+                      <td style="padding:5px 8px;color:#64748b;width:42%;">Plan</td>
+                      <td style="padding:5px 8px;font-weight:bold;">
+                        <%= planName %>
+                      </td>
+                    </tr>
+                    <tr style="background:#f9fbfa;">
+                      <td style="padding:5px 8px;color:#64748b;">Action</td>
+                      <td style="padding:5px 8px;">
+                        <%= action %>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td style="padding:5px 8px;color:#64748b;">Billing period</td>
+                      <td style="padding:5px 8px;">
+                        <%= billingPeriod %>
+                      </td>
+                    </tr>
+                    <% if (subscriptionActive || subscriptionScheduled) { %>
+                      <tr style="background:#f9fbfa;">
+                        <td style="padding:5px 8px;color:#64748b;">Start</td>
+                        <td style="padding:5px 8px;">
+                          <%= startDate %>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding:5px 8px;color:#64748b;">End</td>
+                        <td style="padding:5px 8px;">
+                          <%= endDate %>
+                        </td>
+                      </tr>
+                      <% } %>
+                  </table>
+                </td>
+                <td valign="top" style="width:48%;">
+                  <h2
+                    style="font-size:11px;color:#2d8a4e;text-transform:uppercase;letter-spacing:0.5px;margin:0 0 6px;padding:4px 8px;background:#f3f7f4;border-left:3px solid #2d8a4e;">
+                    Amount</h2>
+                  <table role="presentation" width="100%" style="border:1px solid #e5ebe7;">
+                    <tr>
+                      <td style="padding:5px 8px;color:#64748b;">Subtotal</td>
+                      <td align="right" style="padding:5px 8px;">৳ <%= subtotal %>
+                      </td>
+                    </tr>
+                    <% if (Number(discount)> 0) { %>
+                      <tr style="background:#f9fbfa;">
+                        <td style="padding:5px 8px;color:#64748b;">Coupon discount</td>
+                        <td align="right" style="padding:5px 8px;color:#1f6b3b;">- ৳ <%= discount %>
+                        </td>
+                      </tr>
+                      <% } %>
+                        <% if (Number(gatewayCharge)> 0) { %>
+                          <tr>
+                            <td style="padding:5px 8px;color:#64748b;">Payment charge</td>
+                            <td align="right" style="padding:5px 8px;">৳ <%= gatewayCharge %>
+                            </td>
+                          </tr>
+                          <% } %>
+                            <tr style="background:#e7f4ec;">
+                              <td
+                                style="padding:8px;color:#14532d;font-weight:bold;border-top:2px solid #2d8a4e;font-size:13px;">
+                                Total payable</td>
+                              <td align="right"
+                                style="padding:8px;color:#14532d;font-weight:bold;border-top:2px solid #2d8a4e;font-size:13px;">
+                                ৳ <%= totalPayable %>
+                              </td>
+                            </tr>
+                            <tr>
+                              <td style="padding:5px 8px;color:#1f6b3b;font-weight:bold;">Total paid</td>
+                              <td align="right" style="padding:5px 8px;color:#1f6b3b;font-weight:bold;">৳ <%= totalPaid
+                                  %>
+                              </td>
+                            </tr>
+                  </table>
+                </td>
+              </tr>
+            </table>
+
+            <!-- Offers applied -->
+            <% if (offers && offers.length> 0) { %>
+              <h2
+                style="font-size:11px;color:#2d8a4e;text-transform:uppercase;letter-spacing:0.5px;margin:12px 0 6px;padding:4px 8px;background:#f3f7f4;border-left:3px solid #2d8a4e;">
+                Offer applied</h2>
+              <table role="presentation" width="100%" style="border:1px solid #e5ebe7;">
+                <tr style="background:#e7f4ec;">
+                  <th align="left" style="padding:5px 8px;color:#14532d;border-bottom:1px solid #bfe3cd;">Offer</th>
+                  <th align="left" style="padding:5px 8px;color:#14532d;border-bottom:1px solid #bfe3cd;">Benefit</th>
+                  <th align="left" style="padding:5px 8px;color:#14532d;border-bottom:1px solid #bfe3cd;">Details</th>
+                  <th align="left" style="padding:5px 8px;color:#14532d;border-bottom:1px solid #bfe3cd;">Status</th>
+                </tr>
+                <% offers.forEach(function(offer, index) { %>
+                  <tr style="background:<%= index % 2 === 0 ? '#ffffff' : '#f9fbfa' %>;">
+                    <td style="padding:5px 8px;">
+                      <div style="font-weight:bold;color:#0f172a;">
+                        <%= offer.name %>
+                      </div>
+                      <% if (offer.code && offer.code !=='-' ) { %>
+                        <div style="color:#64748b;font-size:11px;">Code: <%= offer.code %>
+                        </div>
+                        <% } %>
+                    </td>
+                    <td style="padding:5px 8px;">
+                      <%= offer.benefitType %>
+                    </td>
+                    <td style="padding:5px 8px;">
+                      <% if (offer.benefitTypeRaw==='DISCOUNT' ) { %>
+                        <div>
+                          <%= offer.discountType %>
+                            <%= offer.discountValue !=null ? ' ' + offer.discountValue : '' %>
+                        </div>
+                        <% if (Number(offer.discountAmount)> 0) { %>
+                          <div style="color:#1f6b3b;font-weight:bold;">- ৳ <%= offer.discountAmount %>
+                          </div>
+                          <% } %>
+                            <% } else if (offer.benefitTypeRaw==='FREE_SUBSCRIPTION' ) { %>
+                              <div>
+                                <%= offer.freeSubscriptionMonths %> free month(s)
+                              </div>
+                              <% } else if (offer.benefitTypeRaw==='GIFT' ) { %>
+                                <div>
+                                  <%= offer.giftName %>
+                                    <%= offer.giftQuantity ? ' × ' + offer.giftQuantity : '' %>
+                                </div>
+                                <% } else if (offer.benefitTypeRaw==='FREE_BOOKING' ) { %>
+                                  <div>
+                                    <%= offer.freeSlotQuantity %> free slot(s)
+                                  </div>
+                                  <% } %>
+                    </td>
+                    <td style="padding:5px 8px;">
+                      <div>
+                        <%= offer.status %>
+                      </div>
+                      <% if (offer.redeemedAt && offer.redeemedAt !=='-' ) { %>
+                        <div style="color:#64748b;font-size:11px;">
+                          <%= offer.redeemedAt %>
+                        </div>
+                        <% } %>
+                    </td>
+                  </tr>
+                  <% }); %>
+              </table>
+              <% } %>
+
+                <!-- Payments -->
+                <% if (payments.length> 0) { %>
+                  <h2
+                    style="font-size:11px;color:#2d8a4e;text-transform:uppercase;letter-spacing:0.5px;margin:12px 0 6px;padding:4px 8px;background:#f3f7f4;border-left:3px solid #2d8a4e;">
+                    Payment details</h2>
+                  <table role="presentation" width="100%" style="border:1px solid #e5ebe7;">
+                    <tr style="background:#e7f4ec;">
+                      <th align="left" style="padding:5px 8px;color:#14532d;border-bottom:1px solid #bfe3cd;">Payment
+                      </th>
+                      <th align="left" style="padding:5px 8px;color:#14532d;border-bottom:1px solid #bfe3cd;">Paid at
+                      </th>
+                      <th align="left" style="padding:5px 8px;color:#14532d;border-bottom:1px solid #bfe3cd;">Method
+                      </th>
+                      <th align="left" style="padding:5px 8px;color:#14532d;border-bottom:1px solid #bfe3cd;">Status
+                      </th>
+                      <th align="right" style="padding:5px 8px;color:#14532d;border-bottom:1px solid #bfe3cd;">Amount
+                      </th>
+                      <th align="right" style="padding:5px 8px;color:#14532d;border-bottom:1px solid #bfe3cd;">Charge
+                      </th>
+                      <th align="right" style="padding:5px 8px;color:#14532d;border-bottom:1px solid #bfe3cd;">Total
+                        payable
+                      </th>
+                      <th align="right" style="padding:5px 8px;color:#14532d;border-bottom:1px solid #bfe3cd;">Total
+                        paid
+                      </th>
+                    </tr>
+                    <% payments.forEach(function(payment, index) { %>
+                      <tr style="background:<%= index % 2 === 0 ? '#ffffff' : '#f9fbfa' %>;">
+                        <td style="padding:5px 8px;">
+                          <%= payment.number %>
+                        </td>
+                        <td style="padding:5px 8px;">
+                          <%= payment.paidAt %>
+                        </td>
+                        <td style="padding:5px 8px;">
+                          <%= payment.method %>
+                        </td>
+                        <td style="padding:5px 8px;">
+                          <%= payment.status %>
+                        </td>
+                        <td align="right" style="padding:5px 8px;">৳ <%= payment.amount %>
+                        </td>
+                        <td align="right" style="padding:5px 8px;">৳ <%= payment.gatewayCharge %>
+                        </td>
+                        <td align="right" style="padding:5px 8px;font-weight:bold;">৳ <%= payment.totalPayable %>
+                        </td>
+                        <td align="right" style="padding:5px 8px;font-weight:bold;color:#1f6b3b;">৳ <%=
+                            payment.totalPaid %>
+                        </td>
+                      </tr>
+                      <% }); %>
+                  </table>
+                  <% } %>
+      </td>
+    </tr>
+  </table>
+</body>
+
+</html>

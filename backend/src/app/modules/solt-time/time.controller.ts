@@ -35,7 +35,9 @@ export interface UpdateTimeDto {
   endMinute?: number;
 }
 
-@Controller('api/v1/owner/slot-times')
+import config from '../../../config/index';
+
+@Controller(`${config.apiPrefix}/owner/slot-times`)
 export class TimeController {
   constructor(private readonly timeService: TimeService) {}
 

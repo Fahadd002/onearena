@@ -13,9 +13,13 @@ import { AppModule } from './app.module';
 import { auth } from './app/lib/auth';
 import { BookingService } from './app/modules/booking/booking.service';
 import { SubscriptionService } from './app/modules/subscription/subscription.service';
+import { activateDueSubscriptions } from './app/modules/subscription/scheduled-subscription';
 import { TurfService } from './app/modules/turf/turf.service';
 import { TurfSlotService } from './app/modules/turf-slots/turf-slot.service';
+import { SubscriptionPaymentService } from './app/modules/payment/subscription-payment.service';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
+import { registerRateLimiters } from './app/middlewares/rateLimiter';
+import logger from './app/utils/logger';
 
 // Every scheduled job in the app is registered here
 function registerCronJobs(app: NestExpressApplication) {
@@ -23,12 +27,29 @@ function registerCronJobs(app: NestExpressApplication) {
   const subscriptionService = app.get(SubscriptionService, { strict: false });
   const turfService = app.get(TurfService, { strict: false });
   const turfSlotService = app.get(TurfSlotService, { strict: false });
+  const sslCommerzPaymentService = app.get(SubscriptionPaymentService, { strict: false });
   const cronTimezone = config.timezone || 'Asia/Dhaka';
 
-  // Every 15 minutes: expire unpaid bookings, then release stale WAITLIST slots
+  // Every 15 minutes: expire unpaid bookings (hold = 15 minutes)
   cron.schedule('*/15 * * * *', async () => {
-    await bookingService.expireUnpaid().catch(() => undefined);
-    await turfSlotService.cleanupPrebookedSlots().catch(() => undefined);
+    await bookingService.deleteExpireBooking().catch(() => undefined);
+    try {
+      await activateDueSubscriptions();
+    } catch (error) {
+      logger.error('Failed to activate scheduled subscriptions', error, 'Cron');
+    }
+  });
+
+  cron.schedule('*/5 * * * *', async () => {
+    try {
+      await sslCommerzPaymentService.reconcilePendingSubscriptionPayments();
+    } catch (error) {
+      logger.error(
+        'Failed to reconcile pending SSLCommerz subscription payments',
+        error,
+        'Cron',
+      );
+    }
   });
 
   // Expire subscriptions and deactivate their turfs at 6:00 a.m. after their end date.
@@ -36,21 +57,23 @@ function registerCronJobs(app: NestExpressApplication) {
     '0 6 * * *',
     async () => {
       try {
+        await activateDueSubscriptions();
         await subscriptionService.expireEndedSubscriptions(cronTimezone);
-         await turfService.deactivateTurfsForInactiveSubscriptions(cronTimezone);
-      
+        await turfService.deactivateTurfsForInactiveSubscriptions(cronTimezone);
+
       } catch (error) {
-        console.error('Failed to expire subscriptions and deactivate their turfs:', error);
+        logger.error(
+          'Failed to expire subscriptions and deactivate their turfs',
+          error,
+          'Cron',
+        );
       }
     },
     { timezone: cronTimezone },
   );
 
-  // Hourly: expire AVAILABLE slots whose end time has passed (Dhaka)
-  // cron.schedule('0 * * * *', () => turfSlotService.UpdateExpireSlots().catch(() => undefined), {
-  //   timezone: CRON_TZ,
-  // });
-
+  // Hourly: expire AVAILABLE slots whose end time has passed (per turf timezone)
+  cron.schedule('0 * * * *', () => turfSlotService.UpdateExpireSlots().catch(() => undefined));
   // Daily rolling slot generation; each turf's calendar date is resolved in its timezone.
   cron.schedule('0 0 * * *', () => turfSlotService.generateRollingSlots().catch(() => undefined));
 }
@@ -60,7 +83,7 @@ async function bootstrap() {
     bodyParser: false,
   });
 
-  app.set('trust proxy', true);
+  app.set('trust proxy', 1);
 
   const expressApp = app.getHttpAdapter().getInstance();
 
@@ -75,7 +98,17 @@ async function bootstrap() {
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'Cookie'],
+    exposedHeaders: ['Retry-After'],
   });
+
+  // cookieParser must run before the rate limiters so they can key by the
+  // access-token userId claim. It is harmless for the better-auth mount below.
+  expressApp.use(cookieParser());
+
+  // Rate limiters run after cookieParser (so the limiter can key by the
+  // access-token userId claim) but before NestJS routes/guards, so they
+  // shed abusive traffic cheaply.
+  registerRateLimiters(expressApp, config.apiPrefix);
 
   // better-auth must be mounted before JSON body parsing (same as Express app.ts)
   expressApp.use('/api/auth', (req: Request, res: Response, next: NextFunction) => {
@@ -97,9 +130,7 @@ async function bootstrap() {
   expressApp.use('/api/auth', toNodeHandler(auth));
 
   expressApp.use(express.urlencoded({ extended: true }));
-  // expressApp.use('/api/v1/payments/stripe/webhook', express.raw({ type: 'application/json' }));
   expressApp.use(express.json());
-  expressApp.use(cookieParser());
   expressApp.use(express.urlencoded({ extended: true }));
 
   // Serve uploaded files
@@ -127,25 +158,39 @@ async function bootstrap() {
         console.log('Server closed gracefully.');
         process.exit(1);
       })
-      .catch(() => process.exit(1));
+      .catch((error) => {
+        logger.error('Failed to close the server gracefully', error, 'Shutdown');
+        process.exit(1);
+      });
   };
 
   process.on('SIGTERM', exitHandler);
   process.on('SIGINT', exitHandler);
 
   process.on('unhandledRejection', (error) => {
-    console.log('Unhandled Rejection is detected, we are closing our server...');
+    logger.error('Unhandled Rejection is detected, closing the server...', error, 'UnhandledRejection');
     app
       .close()
-      .then(() => {
-        console.log(error);
+      .then(() => process.exit(1))
+      .catch((closeError) => {
+        logger.error('Failed to close the server after an unhandled rejection', closeError, 'UnhandledRejection');
         process.exit(1);
-      })
-      .catch(() => process.exit(1));
+      });
+  });
+
+  process.on('uncaughtException', (error) => {
+    logger.error('Uncaught Exception is detected, closing the server...', error, 'UncaughtException');
+    app
+      .close()
+      .then(() => process.exit(1))
+      .catch((closeError) => {
+        logger.error('Failed to close the server after an uncaught exception', closeError, 'UncaughtException');
+        process.exit(1);
+      });
   });
 }
 
 bootstrap().catch((error) => {
-  console.error('Error during server startup:', error);
+  logger.error('Error during server startup', error, 'Bootstrap');
   process.exit(1);
 });

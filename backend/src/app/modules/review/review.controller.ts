@@ -3,16 +3,26 @@ import { Request, Response } from 'express';
 import status from 'http-status';
 import { AuthRoles } from '../../../common/decorators/auth-roles.decorator';
 import { CurrentUser } from '../../../common/decorators/current-user.decorator';
+import { RequireManagerPermission } from '../../../common/decorators/manager-permission.decorator';
 import { CheckAuthGuard } from '../../../common/guards/check-auth.guard';
-import { UserRole } from '../../../generated/prisma/enums';
+import { ManagerPermission, UserRole } from '../../../generated/prisma/enums';
+import { ManagerPermissionGuard } from '../../../common/guards/manager-permission.guard';
 import sendResponse from '../../../shared/sendResponse';
 import AppError from '../../../config/errorHelpers/AppError';
 import { IRequestUser } from '../../interfaces/requestUser.interface';
 import { ReviewService } from './review.service';
 
-@Controller('api/v1')
+import config from '../../../config/index';
+
+@Controller(config.apiPrefix)
 export class ReviewController {
   constructor(private readonly service: ReviewService) {}
+
+  @Get('reviews/testimonials')
+  async listTestimonials(@Res() res: Response) {
+    const data = await this.service.listTestimonials();
+    sendResponse(res, { statusCode: status.OK, success: true, message: 'Testimonials fetched successfully', data });
+  }
 
   @Get('reviews')
   async list(@Res() res: Response, @Query('page') page?: string, @Query('limit') limit?: string) {
@@ -22,7 +32,8 @@ export class ReviewController {
 
   @Get('manager/reviews')
   @AuthRoles(UserRole.MANAGER)
-  @UseGuards(CheckAuthGuard)
+  @RequireManagerPermission(ManagerPermission.REVIEW_MANAGE)
+  @UseGuards(CheckAuthGuard, ManagerPermissionGuard)
   async listForManager(@CurrentUser() user: IRequestUser, @Res() res: Response, @Query('page') page?: string, @Query('limit') limit?: string) {
     const data = await this.service.list(user, Number(page) || 1, Number(limit) || 10);
     sendResponse(res, { statusCode: status.OK, success: true, message: 'Reviews fetched successfully', data });
@@ -45,7 +56,8 @@ export class ReviewController {
 
   @Get('bookings/:bookingId/reviews')
   @AuthRoles(UserRole.USER, UserRole.ADMIN, UserRole.MANAGER, UserRole.SUPER_ADMIN)
-  @UseGuards(CheckAuthGuard)
+  @RequireManagerPermission(ManagerPermission.REVIEW_MANAGE)
+  @UseGuards(CheckAuthGuard, ManagerPermissionGuard)
   async findByBooking(@Param('bookingId') bookingId: string, @Res() res: Response) {
     const data = await this.service.findByBooking(bookingId);
     sendResponse(res, { statusCode: status.OK, success: true, message: 'Review fetched successfully', data });
@@ -53,31 +65,35 @@ export class ReviewController {
 
   @Get('bookings/:bookingId/reviews/eligibility')
   @AuthRoles(UserRole.USER, UserRole.ADMIN, UserRole.MANAGER, UserRole.SUPER_ADMIN)
-  @UseGuards(CheckAuthGuard)
+  @RequireManagerPermission(ManagerPermission.REVIEW_MANAGE)
+  @UseGuards(CheckAuthGuard, ManagerPermissionGuard)
   async checkEligibility(@Param('bookingId') bookingId: string, @Res() res: Response) {
     const data = await this.service.checkReviewEligibility(bookingId);
     sendResponse(res, { statusCode: status.OK, success: true, message: 'Eligibility checked', data });
   }
 
   @Patch('reviews/:reviewId/hide')
-  @AuthRoles(UserRole.ADMIN, UserRole.SUPER_ADMIN)
-  @UseGuards(CheckAuthGuard)
-  async hide(@CurrentUser() _user: IRequestUser, @Param('reviewId') reviewId: string, @Res() res: Response) {
-    const data = await this.service.hide(reviewId);
+  @AuthRoles(UserRole.ADMIN, UserRole.MANAGER, UserRole.SUPER_ADMIN)
+  @RequireManagerPermission(ManagerPermission.REVIEW_MANAGE)
+  @UseGuards(CheckAuthGuard, ManagerPermissionGuard)
+  async hide(@CurrentUser() user: IRequestUser, @Param('reviewId') reviewId: string, @Res() res: Response) {
+    const data = await this.service.hide(user, reviewId);
     sendResponse(res, { statusCode: status.OK, success: true, message: 'Review hidden successfully', data });
   }
 
   @Patch('reviews/:reviewId/unhide')
-  @AuthRoles(UserRole.ADMIN, UserRole.SUPER_ADMIN)
-  @UseGuards(CheckAuthGuard)
-  async unhide(@CurrentUser() _user: IRequestUser, @Param('reviewId') reviewId: string, @Res() res: Response) {
-    const data = await this.service.unhide(reviewId);
+  @AuthRoles(UserRole.ADMIN, UserRole.MANAGER, UserRole.SUPER_ADMIN)
+  @RequireManagerPermission(ManagerPermission.REVIEW_MANAGE)
+  @UseGuards(CheckAuthGuard, ManagerPermissionGuard)
+  async unhide(@CurrentUser() user: IRequestUser, @Param('reviewId') reviewId: string, @Res() res: Response) {
+    const data = await this.service.unhide(user, reviewId);
     sendResponse(res, { statusCode: status.OK, success: true, message: 'Review unhidden successfully', data });
   }
 
   @Patch('reviews/:reviewId/reply')
-  @AuthRoles(UserRole.ADMIN, UserRole.SUPER_ADMIN)
-  @UseGuards(CheckAuthGuard)
+  @AuthRoles(UserRole.ADMIN, UserRole.MANAGER, UserRole.SUPER_ADMIN)
+  @RequireManagerPermission(ManagerPermission.REVIEW_MANAGE)
+  @UseGuards(CheckAuthGuard, ManagerPermissionGuard)
   async reply(@CurrentUser() user: IRequestUser, @Param('reviewId') reviewId: string, @Body('comment') comment: string, @Res() res: Response) {
     if (!comment || !comment.trim()) {
       throw new AppError(status.BAD_REQUEST, 'Reply comment is required');

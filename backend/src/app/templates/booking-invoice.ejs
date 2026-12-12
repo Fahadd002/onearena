@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Invoice <%= invoiceNumber %>
+  </title>
+  <style>
+    @page {
+      size: A4;
+      margin: 8mm 8mm 18mm 8mm;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    table {
+      border-collapse: separate;
+    }
+
+    tr,
+    td,
+    th,
+    .avoid-break {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+  </style>
+</head>
+
+<body
+  style="margin:0;padding:0;background-color:#ffffff;font-family:Calibri,'Calibri','Segoe UI',sans-serif;color:#0f172a;font-size:12px;line-height:1.45;-webkit-font-smoothing:antialiased;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:760px;margin:0 auto;">
+    <tr>
+      <td style="padding:0;">
+        <!-- BRAND STRIP + HEADER -->
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0"
+          style="border-bottom:1px solid #e5ebe7;">
+          <tr>
+            <td valign="top" style="width:58%;padding:14px 14px 12px 14px;">
+              <% if (companyLogoUrl) { %>
+                <div style="margin-bottom:6px;">
+                  <img src="<%= companyLogoUrl %>" alt="<%= companyName %>" width="130"
+                    style="display:block;width:auto;max-width:130px;height:auto;max-height:40px;border:0;" />
+                </div>
+                <% } %>
+                  <div style="font-size:18px;font-weight:700;color:#0f172a;line-height:1.2;">
+                    <%= companyName %>
+                  </div>
+                  <div style="margin-top:3px;font-size:12px;color:#1e293b;">
+                    <%= companyPhone %>
+                  </div>
+                  <div style="font-size:12px;color:#1e293b;word-break:break-word;">
+                    <%= companyEmail %>
+                  </div>
+                  <div style="font-size:12px;color:#1e293b;word-break:break-word;">
+                    <%= companyAddress %>
+                  </div>
+            </td>
+            <td valign="top" align="right" style="width:42%;padding:14px 14px 12px 14px;">
+              <div
+                style="display:inline-block;padding:3px 10px;border-radius:999px;background-color:#e8f5ec;color:#1f6b3b;font-size:11px;font-weight:600;line-height:1.4;">
+                <%= invoiceStatus %>
+              </div>
+              <div
+                style="margin-top:10px;font-size:10px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#1e293b;">
+                Billed To</div>
+              <div style="margin-top:3px;font-size:13px;font-weight:600;color:#0f172a;">
+                <%= customerName %>
+              </div>
+              <div style="margin-top:2px;font-size:12px;color:#1e293b;">
+                <%= customerPhone %>
+              </div>
+              <div style="font-size:12px;color:#1e293b;word-break:break-word;">
+                <%= customerEmail %>
+              </div>
+            </td>
+          </tr>
+        </table>
+
+        <!-- GREETING -->
+        <div style="padding:10px 14px 8px;">
+          <p style="margin:0;font-size:12px;color:#334155;">Hello <strong style="color:#0f172a;">
+              <%= customerName %>
+            </strong>, here is your booking invoice with slot, amount, and payment details.</p>
+        </div>
+
+        <!-- INVOICE INFO / BOOKING DETAILS -->
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="padding:0 14px;">
+          <tr>
+            <td valign="top" style="width:50%;padding-right:5px;" class="avoid-break">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0"
+                style="border:1px solid #e5ebe7;border-radius:8px;background-color:#ffffff;">
+                <tr>
+                  <td style="padding:9px 11px;">
+                    <div
+                      style="font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#2d8a4e;">
+                      Invoice Info</div>
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0"
+                      style="margin-top:5px;font-size:12px;">
+                      <tr>
+                        <td style="padding:1px 0;color:#1e293b;width:90px;">Invoice</td>
+                        <td style="padding:1px 0;color:#0f172a;font-weight:600;">
+                          <%= invoiceNumber %>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding:1px 0;color:#1e293b;">Invoice date</td>
+                        <td style="padding:1px 0;color:#334155;">
+                          <%= invoiceDate %>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding:1px 0;color:#1e293b;">Status</td>
+                        <td style="padding:1px 0;color:#334155;">
+                          <%= invoiceStatus %>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+            <td valign="top" style="width:50%;padding-left:5px;" class="avoid-break">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0"
+                style="border:1px solid #e5ebe7;border-radius:8px;background-color:#ffffff;">
+                <tr>
+                  <td style="padding:9px 11px;">
+                    <div
+                      style="font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#2d8a4e;">
+                      Booking Details</div>
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0"
+                      style="margin-top:5px;font-size:12px;">
+                      <tr>
+                        <td style="padding:1px 0;color:#1e293b;width:95px;">Booking</td>
+                        <td style="padding:1px 0;color:#0f172a;font-weight:600;">
+                          <%= bookingNumber %>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding:1px 0;color:#1e293b;">Status</td>
+                        <td style="padding:1px 0;color:#334155;">
+                          <%= bookingStatus %>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding:1px 0;color:#1e293b;">Created</td>
+                        <td style="padding:1px 0;color:#334155;">
+                          <%= bookingCreatedAt %>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+
+        <!-- SLOT DETAILS -->
+        <div style="padding:10px 14px 0;">
+          <div
+            style="font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#334155;margin-bottom:5px;">
+            Slot Details <span style="color:#1e293b;font-weight:600;">(<%= numberOfSlots %>)</span></div>
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0"
+            style="border:1px solid #e5ebe7;border-radius:8px;overflow:hidden;font-size:12px;">
+            <tr style="background-color:#f3f7f4;">
+              <th align="left"
+                style="padding:6px 10px;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#4b5563;border-bottom:1px solid #e5ebe7;">
+                Turf</th>
+              <th align="left"
+                style="padding:6px 10px;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#4b5563;border-bottom:1px solid #e5ebe7;">
+                Date</th>
+              <th align="left"
+                style="padding:6px 10px;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#4b5563;border-bottom:1px solid #e5ebe7;">
+                Time</th>
+            </tr>
+            <% slots.forEach(function(slot, idx) { var border=idx===slots.length - 1 ? '0' : '1px solid #eef2ef' ; %>
+              <tr>
+                <td
+                  style="padding:6px 10px;color:#0f172a;font-weight:500;border-bottom:<%- border %>;word-break:break-word;">
+                  <%= slot.turfName %>
+                </td>
+                <td style="padding:6px 10px;color:#334155;border-bottom:<%- border %>;white-space:nowrap;">
+                  <%= slot.date %>
+                </td>
+                <td style="padding:6px 10px;color:#334155;border-bottom:<%- border %>;white-space:nowrap;">
+                  <%= slot.time %>
+                </td>
+              </tr>
+              <% }); %>
+          </table>
+        </div>
+
+        <!-- AMOUNT SUMMARY -->
+        <div style="padding:10px 14px 0;">
+          <div
+            style="font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#334155;margin-bottom:5px;">
+            Amount Summary</div>
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0"
+            style="border:1px solid #e5ebe7;border-radius:8px;background-color:#ffffff;">
+            <tr>
+              <td style="padding:8px 11px;">
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="font-size:12px;">
+                  <tr>
+                    <td style="padding:2px 0;color:#1e293b;">Base / Slot</td>
+                    <td align="right" style="padding:2px 0;color:#334155;">৳ <%= baseAmount %>
+                    </td>
+                  </tr>
+                  <% if (packageAmount !=='0.00' ) { %>
+                    <tr>
+                      <td style="padding:2px 0;color:#1e293b;">Package</td>
+                      <td align="right" style="padding:2px 0;color:#334155;">৳ <%= packageAmount %>
+                      </td>
+                    </tr>
+                    <% } %>
+                      <tr>
+                        <td style="padding:2px 0;color:#1e293b;">Subtotal</td>
+                        <td align="right" style="padding:2px 0;color:#334155;">৳ <%= subtotal %>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding:2px 0;color:#1e293b;">Discount</td>
+                        <td align="right"
+                          style="padding:2px 0;color:<%- discount !== '0.00' ? '#059669' : '#334155' %>;font-weight:<%- discount !== '0.00' ? '600' : '400' %>;">
+                          <%= discount !=='0.00' ? ('- ৳ ' + discount) : (' ৳ ' + discount) %></td></tr>
+                <tr><td colspan="2" style="padding-top:5px;"><div style="height:1px;background-color:#e5ebe7;line-height:1px;font-size:1px;">&nbsp;</div></td></tr>
+                <tr><td style="padding:5px 0 1px;color:#0f172a;font-weight:700;">Total</td><td align="right" style="padding:5px 0 1px;color:#0f172a;font-weight:700;font-size:13px;">৳ <%= total %></td></tr>
+                <tr><td style="padding:1px 0;color:#059669;font-weight:600;">Paid</td><td align="right" style="padding:1px 0;color:#059669;font-weight:600;">৳ <%= paid %></td></tr>
+                <tr><td style="padding:1px 0;color:<%- due !== ' 0.00' ? '#dc2626' : '#059669' %>;font-weight:600;">Due
+                        </td>
+                        <td align="right"
+                          style="padding:1px 0;color:<%- due !== '0.00' ? '#dc2626' : '#059669' %>;font-weight:700;">৳
+                          <%= due %>
+                        </td>
+                      </tr>
+                </table>
+              </td>
+            </tr>
+          </table>
+        </div>
+
+        <!-- OFFERS APPLIED -->
+        <% if (offers && offers.length > 0) { %>
+          <div style="padding:10px 14px 0;">
+            <div
+              style="font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#334155;margin-bottom:5px;">
+              Offer Applied</div>
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0"
+              style="border:1px solid #e5ebe7;border-radius:8px;overflow:hidden;font-size:11px;">
+              <thead>
+                <tr style="background-color:#f3f7f4;">
+                  <th align="left"
+                    style="padding:6px 8px;font-size:10px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#4b5563;border-bottom:1px solid #e5ebe7;">
+                    Offer</th>
+                  <th align="left"
+                    style="padding:6px 8px;font-size:10px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#4b5563;border-bottom:1px solid #e5ebe7;">
+                    Benefit</th>
+                  <th align="left"
+                    style="padding:6px 8px;font-size:10px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#4b5563;border-bottom:1px solid #e5ebe7;">
+                    Details</th>
+                  <th align="left"
+                    style="padding:6px 8px;font-size:10px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#4b5563;border-bottom:1px solid #e5ebe7;">
+                    Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% offers.forEach(function(offer, idx) { var border=idx===offers.length - 1 ? '0' : '1px solid #eef2ef' ; var rowBg=idx % 2===0 ? '#ffffff' : '#fbfcfb' ; %>
+                  <tr style="background-color:<%- rowBg %>;">
+                    <td style="padding:6px 8px;border-bottom:<%- border %>;">
+                      <div style="font-weight:600;color:#0f172a;"><%= offer.name %></div>
+                      <% if (offer.code && offer.code !== '-') { %>
+                        <div style="color:#64748b;font-size:10px;">Code: <%= offer.code %></div>
+                      <% } %>
+                    </td>
+                    <td style="padding:6px 8px;border-bottom:<%- border %>;color:#334155;">
+                      <%= offer.benefitType %>
+                    </td>
+                    <td style="padding:6px 8px;border-bottom:<%- border %>;color:#334155;">
+                      <% if (offer.benefitTypeRaw === 'DISCOUNT') { %>
+                        <div><%= offer.discountType %><%= offer.discountValue != null ? ' ' + offer.discountValue : '' %></div>
+                        <% if (Number(offer.discountAmount) > 0) { %>
+                          <div style="color:#1f6b3b;font-weight:600;">- ৳ <%= offer.discountAmount %></div>
+                        <% } %>
+                      <% } else if (offer.benefitTypeRaw === 'FREE_SUBSCRIPTION') { %>
+                        <div><%= offer.freeSubscriptionMonths %> free month(s)</div>
+                      <% } else if (offer.benefitTypeRaw === 'GIFT') { %>
+                        <div><%= offer.giftName %><%= offer.giftQuantity ? ' × ' + offer.giftQuantity : '' %></div>
+                      <% } else if (offer.benefitTypeRaw === 'FREE_BOOKING') { %>
+                        <div><%= offer.freeSlotQuantity %> free slot(s)</div>
+                      <% } %>
+                    </td>
+                    <td style="padding:6px 8px;border-bottom:<%- border %>;color:#334155;">
+                      <div><%= offer.status %></div>
+                      <% if (offer.redeemedAt && offer.redeemedAt !== '-') { %>
+                        <div style="color:#64748b;font-size:10px;"><%= offer.redeemedAt %></div>
+                      <% } %>
+                    </td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+
+        <!-- PAYMENTS -->
+        <div style="padding:10px 14px 0;">
+          <div
+            style="font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#334155;margin-bottom:5px;">
+            Payments <span style="color:#1e293b;font-weight:600;">(<%= payments.length %>)</span></div>
+          <% if (hasPayments) { %>
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0"
+              style="border:1px solid #e5ebe7;border-radius:8px;overflow:hidden;font-size:11px;">
+              <thead>
+                <tr style="background-color:#f3f7f4;">
+                  <th align="left"
+                    style="padding:6px 8px;font-size:10px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#4b5563;border-bottom:1px solid #e5ebe7;">
+                    Payment No.</th>
+                  <th align="right"
+                    style="padding:6px 8px;font-size:10px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#4b5563;border-bottom:1px solid #e5ebe7;">
+                    Amount</th>
+                  <th align="left"
+                    style="padding:6px 8px;font-size:10px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#4b5563;border-bottom:1px solid #e5ebe7;">
+                    Method</th>
+                  <th align="left"
+                    style="padding:6px 8px;font-size:10px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#4b5563;border-bottom:1px solid #e5ebe7;">
+                    Status</th>
+                  <th align="left"
+                    style="padding:6px 8px;font-size:10px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#4b5563;border-bottom:1px solid #e5ebe7;">
+                    Paid At</th>
+                  <th align="left"
+                    style="padding:6px 8px;font-size:10px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#4b5563;border-bottom:1px solid #e5ebe7;">
+                    Sender Mobile</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% payments.forEach(function(payment, idx) { var border=idx===payments.length - 1 ? '0'
+                  : '1px solid #eef2ef' ; var rowBg=idx % 2===0 ? '#ffffff' : '#fbfcfb' ; %>
+                  <tr style="background-color:<%- rowBg %>;">
+                    <td style="padding:6px 8px;border-bottom:<%- border %>;color:#334155;white-space:nowrap;">
+                      <%= payment.number %>
+                    </td>
+                    <td align="right"
+                      style="padding:6px 8px;border-bottom:<%- border %>;font-weight:700;color:#0f172a;white-space:nowrap;">
+                      ৳ <%= payment.amount %>
+                    </td>
+                    <td style="padding:6px 8px;border-bottom:<%- border %>;color:#334155;">
+                      <%= payment.method %>
+                    </td>
+                    <td style="padding:6px 8px;border-bottom:<%- border %>;"><span
+                        style="display:inline-block;padding:1px 7px;border-radius:999px;background-color:#e8f5ec;color:#1f6b3b;font-size:10px;font-weight:600;">
+                        <%= payment.status %>
+                      </span></td>
+                    <td style="padding:6px 8px;border-bottom:<%- border %>;color:#1e293b;white-space:nowrap;">
+                      <%= payment.paidAt %>
+                    </td>
+                    <td style="padding:6px 8px;border-bottom:<%- border %>;color:#1e293b;white-space:nowrap;">
+                      <%= payment.payerMobile %>
+                    </td>
+                  </tr>
+                  <% }); %>
+              </tbody>
+            </table>
+            <% } else { %>
+              <div
+                style="padding:10px;border:1px dashed #d1ddd5;border-radius:8px;font-size:11px;color:#1e293b;text-align:center;background-color:#fbfcfb;">
+                No payments recorded yet.</div>
+              <% } %>
+        </div>
+
+        <!-- FOOTER -->
+        <div style="padding:10px 14px 14px;">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-top:1px solid #e5ebe7;">
+            <tr>
+              <td style="padding-top:8px;font-size:11px;color:#1e293b;text-align:center;line-height:1.5;">
+                Thank you for booking with <a href="https://www.turfbook.com.bd"
+                  style="color:#2d8a4e;font-weight:600;text-decoration:none;">turfbook.com.bd</a>. Please keep your
+                invoice/booking number for support.
+              </td>
+            </tr>
+          </table>
+        </div>
+
+      </td>
+    </tr>
+  </table>
+</body>
+
+</html>

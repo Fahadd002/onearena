@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import multer from 'multer';
+import { randomBytes } from 'crypto';
 
 const UPLOADS_ROOT = process.cwd();
 
@@ -56,9 +57,8 @@ export function diskStorage(
   filename?: FileNameCallback,
 ): multer.StorageEngine {
   const defaultFilename: FileNameCallback = (_req, file, cb) => {
-    const timestamp = Date.now();
     const ext = path.extname(file.originalname);
-    const uniqueName = `${timestamp}-${Math.round(Math.random() * 1e9)}${ext}`;
+    const uniqueName = `${randomBytes(10).toString('base64url')}${ext}`;
     cb(null, uniqueName);
   };
 

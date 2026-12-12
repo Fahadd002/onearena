@@ -131,6 +131,7 @@ export class OwnerLandingPageService {
                 longitude: true,
                 defaultSlotPrice: true,
                 defaultSlotDuration: true,
+                playingFormat: true,
                 category: { select: { name: true } },
                 images: {
                   orderBy: { sortOrder: 'asc' },
@@ -184,7 +185,8 @@ export class OwnerLandingPageService {
         longitude: Number(turf.longitude) || 0,
         defaultSlotPrice: Number(turf.defaultSlotPrice) || 0,
         defaultSlotDuration: turf.defaultSlotDuration,
-        categoryName: turf.category?.name ?? null,
+        playingFormat: turf.playingFormat,
+        categoryName: turf.category.name,
         images: turf.images.map((img) => ({ url: img.url, altText: img.altText })),
         facilities: turf.facilities.map((f) => ({ name: f.facility.name })),
         rating: {

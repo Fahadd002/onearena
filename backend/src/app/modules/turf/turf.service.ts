@@ -13,10 +13,12 @@ export interface TurfPayload {
   categoryId: string;
   description?: string;
   address: string;
+  playingFormat: string;
   timezone?: string;
   establishedSince?: string;
   latitude: number;
   longitude: number;
+  areaId: string;
   defaultSlotPrice: number;
   openingTime: number;
   closingTime: number;
@@ -113,7 +115,7 @@ function validateOperatingHours(openingTime?: number, closingTime?: number, requ
     !Number.isInteger(closingTime) ||
     closingTime < 0 ||
     closingTime >= 1440 ||
-    closingTime <= openingTime
+    closingTime === openingTime
   ) {
     throw new AppError(status.BAD_REQUEST, 'Choose valid opening and closing times; closing time must be later than opening time');
   }
@@ -123,36 +125,34 @@ function validateOperatingHours(openingTime?: number, closingTime?: number, requ
 export class TurfService {
   async deactivateTurfsForInactiveSubscriptions(timezone: string) {
     const today = startOfDayInTimezone(new Date(), timezone);
-    const result = await prisma.turf.updateMany({
+    const inactiveStatuses: SubscriptionStatus[] = [
+      SubscriptionStatus.EXPIRED,
+      SubscriptionStatus.CANCELLED,
+      SubscriptionStatus.INACTIVE,
+    ];
+    const subscriptions = await prisma.subscription.findMany({
       where: {
-        status: TurfStatus.ACTIVE,
-        owner: {
-          OR: [
-            {
-              subscriptions: {
-                is: {
-                  OR: [
-                    {
-                      status: {
-                        in: [
-                          SubscriptionStatus.EXPIRED,
-                          SubscriptionStatus.CANCELLED,
-                          SubscriptionStatus.INACTIVE,
-                        ],
-                      },
-                    },
-                    { endDate: { lt: today } },
-                  ],
-                },
-              },
-            },
-          ],
-        },
+        OR: [{ status: { in: inactiveStatuses } }, { endDate: { lt: today } }],
       },
-      data: { status: TurfStatus.INACTIVE },
+      select: { id: true },
     });
-
-    return { count: result.count };
+    let count = 0;
+    for (const subscription of subscriptions) {
+      count += await prisma.$transaction(async (tx) => {
+        await tx.$queryRaw`SELECT id FROM "subscription" WHERE id = ${subscription.id} FOR UPDATE`;
+        const current = await tx.subscription.findUnique({
+          where: { id: subscription.id },
+          select: { userId: true, status: true, endDate: true },
+        });
+        if (!current || (!inactiveStatuses.includes(current.status) && current.endDate >= today)) return 0;
+        const result = await tx.turf.updateMany({
+          where: { ownerId: current.userId, status: TurfStatus.ACTIVE },
+          data: { status: TurfStatus.INACTIVE },
+        });
+        return result.count;
+      });
+    }
+    return { count };
   }
 
   private validateCoordinates(payload: TurfPayload) {
@@ -210,6 +210,7 @@ export class TurfService {
           category: true,
           owner: { select: { id: true, name: true, email: true } },
           images: { orderBy: { sortOrder: 'asc' }, take: 1 },
+          area: true,
         },
         orderBy: { [sortField]: sortOrder },
         skip: (page - 1) * limit,
@@ -232,6 +233,7 @@ export class TurfService {
         priceRules: { orderBy: [{ dayOfWeek: 'asc' }] },
         paymentPhoneNumbers: true,
         packages: { include: { facilities: { include: { facility: true } } } },
+        area: true,
       },
     });
     if (!turf) throw new AppError(status.NOT_FOUND, 'Turf not found');
@@ -242,7 +244,7 @@ export class TurfService {
     if (!Object.values(TurfStatus).includes(nextStatus as TurfStatus)) {
       throw new AppError(status.BAD_REQUEST, 'Invalid turf status');
     }
-    const approvalStatuses: TurfStatus[] = [TurfStatus.ACTIVE, TurfStatus.REJECTED, TurfStatus.INACTIVE];
+    const approvalStatuses: TurfStatus[] = [TurfStatus.ACTIVE, TurfStatus.INACTIVE];
     if (!approvalStatuses.includes(nextStatus as TurfStatus)) {
       throw new AppError(status.BAD_REQUEST, 'Invalid approval status');
     }
@@ -257,6 +259,10 @@ export class TurfService {
     user: IRequestUser,
     query: {
       area?: string;
+      divisionId?: string;
+      districtId?: string;
+      thanaId?: string;
+      areaId?: string;
       categoryId?: string;
       minPrice?: number;
       maxPrice?: number;
@@ -268,6 +274,8 @@ export class TurfService {
       sortBy?: string;
       sortOrder?: "asc" | "desc";
       date?: string;
+      available?: boolean;
+      turfId?: string;
     }) {
     const page = Math.max(1, query.page ?? 1);
     const limit = Math.min(50, Math.max(1, query.limit ?? 10));
@@ -282,17 +290,44 @@ export class TurfService {
     const targetDate = query.date ? new Date(query.date + 'T00:00:00.000Z') : new Date();
     targetDate.setUTCHours(0, 0, 0, 0);
 
+    const slotWhere: Prisma.TurfSlotWhereInput = {
+      slotDate: { equals: targetDate },
+      active: true,
+      ...(query.available ? { slotStatus: SlotSatus.AVAILABLE } : {}),
+    };
+
     const where: Prisma.TurfWhereInput = {
       status: TurfStatus.ACTIVE,
       categoryId: query.categoryId,
-      slots: { some: { slotDate: { equals: targetDate }, active: true } },
-      ...(user?.role === UserRole.ADMIN ? { ownerId: user.userId } : { ownerId: { in: subs.map((s) => s.userId) } }),
+      ...(query.turfId ? { id: query.turfId } : {}),
+      slots: { some: slotWhere },
+      ...(user?.role === UserRole.ADMIN
+        ? { ownerId: user.userId }
+        : user?.role === UserRole.MANAGER
+          ? { managers: { some: { managerId: user.userId } } }
+          : { ownerId: { in: subs.map((s) => s.userId) } }),
       ...(query.area?.trim()
         ? {
           OR: [
             { name: { contains: query.area.trim(), mode: Prisma.QueryMode.insensitive } },
             { address: { contains: query.area.trim(), mode: Prisma.QueryMode.insensitive } },
           ],
+        }
+        : {}),
+      ...(query.divisionId || query.districtId || query.thanaId || query.areaId
+        ? {
+          area: {
+            is: {
+              ...(query.areaId ? { id: query.areaId } : {}),
+              ...(query.thanaId ? { thanaId: query.thanaId } : {}),
+              ...(query.districtId || query.divisionId
+                ? { thana: { is: {
+                  ...(query.districtId ? { districtId: query.districtId } : {}),
+                  ...(query.divisionId ? { district: { is: { divisionId: query.divisionId } } } : {}),
+                } } }
+                : {}),
+            },
+          },
         }
         : {}),
       defaultSlotPrice: {
@@ -307,6 +342,7 @@ export class TurfService {
       owner: { select: { id: true, name: true, image: true } },
       images: { orderBy: { sortOrder: "asc" as const } },
       facilities: { select: { facility: { select: { name: true } } } },
+      area: true,
       slots: {
         where: { slotDate: { equals: targetDate }, slotStatus: { not: SlotSatus.EXPIRED }, active: true },
         orderBy: { startMinute: "asc" as const },
@@ -359,6 +395,91 @@ export class TurfService {
     ]);
 
     return { data, meta: { page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)) } };
+  }
+
+  async listSlotsCalendar(
+    user: IRequestUser,
+    query: { from?: string; to?: string; turfId?: string },
+  ) {
+    const parseBoundary = (value: string | undefined, fallback: Date) => {
+      if (!value) return fallback;
+      const d = new Date(value + 'T00:00:00.000Z');
+      if (isNaN(d.getTime())) return fallback;
+      d.setUTCHours(0, 0, 0, 0);
+      return d;
+    };
+
+    const todayUtc = new Date();
+    todayUtc.setUTCHours(0, 0, 0, 0);
+
+    const from = parseBoundary(query.from, todayUtc);
+
+    const fallbackTo = new Date(from);
+    fallbackTo.setUTCDate(fallbackTo.getUTCDate() + 90);
+    const to = parseBoundary(query.to, fallbackTo);
+    to.setUTCHours(23, 59, 59, 999);
+
+    const subs = await prisma.subscription.findMany({
+      where: { status: { in: [SubscriptionStatus.ACTIVE, SubscriptionStatus.FREE_TRIAL] } },
+      select: { userId: true },
+    });
+
+    const roleScope: Prisma.TurfWhereInput =
+      user?.role === UserRole.ADMIN
+        ? { ownerId: user.userId }
+        : user?.role === UserRole.MANAGER
+          ? { managers: { some: { managerId: user.userId } } }
+          : { ownerId: { in: subs.map((s) => s.userId) } };
+
+    const turfs = await prisma.turf.findMany({
+      where: {
+        status: TurfStatus.ACTIVE,
+        ...roleScope,
+        ...(query.turfId ? { id: query.turfId } : {}),
+        slots: {
+          some: {
+            slotDate: { gte: from, lte: to },
+            active: true,
+            slotStatus: { not: SlotSatus.EXPIRED },
+          },
+        },
+      },
+      select: {
+        id: true,
+        name: true,
+        allowAdvancePayment: true,
+        advancePaymentAmount: true,
+        paymentPhoneNumbers: { select: { method: true, number: true } },
+        slots: {
+          where: {
+            slotDate: { gte: from, lte: to },
+            active: true,
+            slotStatus: { not: SlotSatus.EXPIRED },
+          },
+          orderBy: [{ slotDate: 'asc' }, { startMinute: 'asc' }],
+          select: {
+            id: true,
+            slotDate: true,
+            startMinute: true,
+            endMinute: true,
+            price: true,
+            active: true,
+            slotStatus: true,
+            isPeakTime: true,
+          },
+        },
+      },
+      orderBy: { name: 'asc' },
+    });
+
+    return {
+      data: turfs,
+      meta: {
+        from: from.toISOString().slice(0, 10),
+        to: to.toISOString().slice(0, 10),
+        totalTurfs: turfs.length,
+      },
+    };
   }
 
   async listMine(
@@ -418,6 +539,7 @@ export class TurfService {
         priceRules: { orderBy: [{ dayOfWeek: 'asc' }] },
         paymentPhoneNumbers: true,
         packages: { include: { facilities: { include: { facility: true } } } },
+        area: { include: { thana: { include: { district: { include: { division: true } } } } } },
       },
     });
 
@@ -442,7 +564,8 @@ export class TurfService {
         packages: {
           where: { active: true },
           include: { facilities: { include: { facility: true } } },
-        }
+        },
+        area: true,
       },
     });
 
@@ -486,6 +609,12 @@ export class TurfService {
     }
 
     this.validateCoordinates(payload);
+    if (typeof payload.areaId !== 'string' || !payload.areaId.trim()) {
+      throw new AppError(status.BAD_REQUEST, 'Area is required');
+    }
+    if (typeof payload.categoryId !== 'string' || !payload.categoryId.trim()) {
+      throw new AppError(status.BAD_REQUEST, 'Sport is required');
+    }
     validateSlotDefaults(payload.defaultSlotPrice, payload.defaultSlotDuration);
     validateTimezone(payload.timezone);
     validateOperatingHours(payload.openingTime, payload.closingTime, true);
@@ -502,12 +631,14 @@ export class TurfService {
         name: payload.name,
         description: payload.description,
         address: payload.address,
+        playingFormat: payload.playingFormat,
         timezone: payload.timezone ?? 'Asia/Dhaka',
         establishedSince: parseEstablishedSince(payload.establishedSince),
         allowAdvancePayment: payload.allowAdvancePayment ?? false,
         advancePaymentAmount: new Prisma.Decimal(payload.advancePaymentAmount ?? 0),
         latitude: new Prisma.Decimal(payload.latitude),
         longitude: new Prisma.Decimal(payload.longitude),
+        areaId: payload.areaId,
         defaultSlotDuration: payload.defaultSlotDuration ?? 90,
         defaultSlotPrice: new Prisma.Decimal(payload.defaultSlotPrice),
         openingTime: payload.openingTime,
@@ -527,6 +658,19 @@ export class TurfService {
     if (!turf) {
       throw new AppError(status.NOT_FOUND, 'Turf not found');
     }
+
+    if (payload.latitude === undefined || payload.longitude === undefined || typeof payload.areaId !== 'string' || !payload.areaId.trim()) {
+      throw new AppError(status.BAD_REQUEST, 'Latitude, longitude, and area are required');
+    }
+    if (
+      !Number.isFinite(payload.latitude) || payload.latitude < -90 || payload.latitude > 90 ||
+      !Number.isFinite(payload.longitude) || payload.longitude < -180 || payload.longitude > 180
+    ) {
+      throw new AppError(status.BAD_REQUEST, 'Valid latitude and longitude are required');
+    }
+    const latitude = payload.latitude;
+    const longitude = payload.longitude;
+    const areaId = payload.areaId;
 
     validateSlotDefaults(payload.defaultSlotPrice, payload.defaultSlotDuration);
     validateTimezone(payload.timezone);
@@ -549,18 +693,20 @@ export class TurfService {
           categoryId: payload.categoryId,
           description: payload.description,
           address: payload.address,
+          playingFormat: payload.playingFormat,
           timezone: payload.timezone,
           ...(payload.establishedSince === undefined
             ? {}
             : { establishedSince: parseEstablishedSince(payload.establishedSince) }),
-          allowAdvancePayment: payload.allowAdvancePayment,
+          allowAdvancePayment: payload.allowAdvancePayment ?? false,
           advancePaymentAmount: payload.advancePaymentAmount !== undefined ? new Prisma.Decimal(payload.advancePaymentAmount) : undefined,
           defaultSlotDuration: payload.defaultSlotDuration,
           defaultSlotPrice: payload.defaultSlotPrice !== undefined ? new Prisma.Decimal(payload.defaultSlotPrice) : undefined,
           openingTime: payload.openingTime,
           closingTime: payload.closingTime,
-          ...(payload.latitude === undefined ? {} : { latitude: new Prisma.Decimal(payload.latitude) }),
-          ...(payload.longitude === undefined ? {} : { longitude: new Prisma.Decimal(payload.longitude) }),
+          latitude: new Prisma.Decimal(latitude),
+          longitude: new Prisma.Decimal(longitude),
+          areaId,
         },
         include: { paymentPhoneNumbers: true },
       });

@@ -34,6 +34,18 @@ export function sumPayments(
   );
 }
 
+export function sumTotalPaid(
+  payments: { totalPaid?: Prisma.Decimal | number | null; amount: Prisma.Decimal | number; gatewayCharge?: Prisma.Decimal | number | null }[]
+): Prisma.Decimal {
+  return payments.reduce((sum, p) => {
+    const totalPaid =
+      p.totalPaid !== undefined && p.totalPaid !== null && Number(p.totalPaid) > 0
+        ? Number(p.totalPaid)
+        : Number(p.amount) + Number(p.gatewayCharge ?? 0);
+    return sum.add(new Prisma.Decimal(totalPaid));
+  }, new Prisma.Decimal(0));
+}
+
 export function isInvoiceFullyPaid(
   paidAmount: Prisma.Decimal | number,
   totalAmount: Prisma.Decimal | number
@@ -43,19 +55,21 @@ export function isInvoiceFullyPaid(
 
 export interface InvoiceTotals {
   paidAmount: Prisma.Decimal;
+  totalPaid: Prisma.Decimal;
   status: InvoiceStatus;
   isFullPaid: boolean;
 }
 
 export function computeInvoiceTotals(
-  successfulPayments: Array<{ amount: Prisma.Decimal | number; [key: string]: any }>,
+  successfulPayments: Array<{ amount: Prisma.Decimal | number; totalPaid?: Prisma.Decimal | number | null; gatewayCharge?: Prisma.Decimal | number | null; [key: string]: any }>,
   totalAmount: Prisma.Decimal | number
 ): InvoiceTotals {
   const paidAmount = sumPayments(successfulPayments);
+  const totalPaid = sumTotalPaid(successfulPayments);
   const isFullPaid = isInvoiceFullyPaid(paidAmount, totalAmount);
   const status = calculateInvoiceStatus(paidAmount, totalAmount);
 
-  return { paidAmount, status, isFullPaid };
+  return { paidAmount, totalPaid, status, isFullPaid };
 }
 
 export function filterSuccessfulPayments<T extends { status: PaymentStatus; amount: Prisma.Decimal | number }>(

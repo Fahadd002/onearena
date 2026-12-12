@@ -5,7 +5,9 @@ import sendResponse from '../../../shared/sendResponse';
 import IDropdownOption from '../../../types/dropdown';
 import { CategoryService } from './category.service';
 
-@Controller('api/v1/category-dropdown')
+import config from '../../../config/index';
+
+@Controller(`${config.apiPrefix}/category-dropdown`)
 export class CategoryDropdownController {
   constructor(private readonly service: CategoryService) {}
 

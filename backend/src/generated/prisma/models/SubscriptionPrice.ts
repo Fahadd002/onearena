@@ -39,6 +39,7 @@ export type SubscriptionPriceMinAggregateOutputType = {
   planId: string | null
   period: $Enums.FixedPeriod | null
   price: runtime.Decimal | null
+  allowGatewayCharge: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -48,6 +49,7 @@ export type SubscriptionPriceMaxAggregateOutputType = {
   planId: string | null
   period: $Enums.FixedPeriod | null
   price: runtime.Decimal | null
+  allowGatewayCharge: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -57,6 +59,7 @@ export type SubscriptionPriceCountAggregateOutputType = {
   planId: number
   period: number
   price: number
+  allowGatewayCharge: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -76,6 +79,7 @@ export type SubscriptionPriceMinAggregateInputType = {
   planId?: true
   period?: true
   price?: true
+  allowGatewayCharge?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -85,6 +89,7 @@ export type SubscriptionPriceMaxAggregateInputType = {
   planId?: true
   period?: true
   price?: true
+  allowGatewayCharge?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -94,6 +99,7 @@ export type SubscriptionPriceCountAggregateInputType = {
   planId?: true
   period?: true
   price?: true
+  allowGatewayCharge?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -190,6 +196,7 @@ export type SubscriptionPriceGroupByOutputType = {
   planId: string
   period: $Enums.FixedPeriod
   price: runtime.Decimal
+  allowGatewayCharge: boolean
   createdAt: Date
   updatedAt: Date | null
   _count: SubscriptionPriceCountAggregateOutputType | null
@@ -222,9 +229,11 @@ export type SubscriptionPriceWhereInput = {
   planId?: Prisma.StringFilter<"SubscriptionPrice"> | string
   period?: Prisma.EnumFixedPeriodFilter<"SubscriptionPrice"> | $Enums.FixedPeriod
   price?: Prisma.DecimalFilter<"SubscriptionPrice"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  allowGatewayCharge?: Prisma.BoolFilter<"SubscriptionPrice"> | boolean
   createdAt?: Prisma.DateTimeFilter<"SubscriptionPrice"> | Date | string
   updatedAt?: Prisma.DateTimeNullableFilter<"SubscriptionPrice"> | Date | string | null
   plan?: Prisma.XOR<Prisma.SubscriptionPlanScalarRelationFilter, Prisma.SubscriptionPlanWhereInput>
+  offerDetails?: Prisma.OfferDetailListRelationFilter
 }
 
 export type SubscriptionPriceOrderByWithRelationInput = {
@@ -232,9 +241,11 @@ export type SubscriptionPriceOrderByWithRelationInput = {
   planId?: Prisma.SortOrder
   period?: Prisma.SortOrder
   price?: Prisma.SortOrder
+  allowGatewayCharge?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   plan?: Prisma.SubscriptionPlanOrderByWithRelationInput
+  offerDetails?: Prisma.OfferDetailOrderByRelationAggregateInput
 }
 
 export type SubscriptionPriceWhereUniqueInput = Prisma.AtLeast<{
@@ -246,9 +257,11 @@ export type SubscriptionPriceWhereUniqueInput = Prisma.AtLeast<{
   planId?: Prisma.StringFilter<"SubscriptionPrice"> | string
   period?: Prisma.EnumFixedPeriodFilter<"SubscriptionPrice"> | $Enums.FixedPeriod
   price?: Prisma.DecimalFilter<"SubscriptionPrice"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  allowGatewayCharge?: Prisma.BoolFilter<"SubscriptionPrice"> | boolean
   createdAt?: Prisma.DateTimeFilter<"SubscriptionPrice"> | Date | string
   updatedAt?: Prisma.DateTimeNullableFilter<"SubscriptionPrice"> | Date | string | null
   plan?: Prisma.XOR<Prisma.SubscriptionPlanScalarRelationFilter, Prisma.SubscriptionPlanWhereInput>
+  offerDetails?: Prisma.OfferDetailListRelationFilter
 }, "id" | "planId_period">
 
 export type SubscriptionPriceOrderByWithAggregationInput = {
@@ -256,6 +269,7 @@ export type SubscriptionPriceOrderByWithAggregationInput = {
   planId?: Prisma.SortOrder
   period?: Prisma.SortOrder
   price?: Prisma.SortOrder
+  allowGatewayCharge?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.SubscriptionPriceCountOrderByAggregateInput
@@ -273,6 +287,7 @@ export type SubscriptionPriceScalarWhereWithAggregatesInput = {
   planId?: Prisma.StringWithAggregatesFilter<"SubscriptionPrice"> | string
   period?: Prisma.EnumFixedPeriodWithAggregatesFilter<"SubscriptionPrice"> | $Enums.FixedPeriod
   price?: Prisma.DecimalWithAggregatesFilter<"SubscriptionPrice"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  allowGatewayCharge?: Prisma.BoolWithAggregatesFilter<"SubscriptionPrice"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"SubscriptionPrice"> | Date | string
   updatedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"SubscriptionPrice"> | Date | string | null
 }
@@ -281,9 +296,11 @@ export type SubscriptionPriceCreateInput = {
   id?: string
   period: $Enums.FixedPeriod
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
+  allowGatewayCharge?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string | null
   plan: Prisma.SubscriptionPlanCreateNestedOneWithoutPricesInput
+  offerDetails?: Prisma.OfferDetailCreateNestedManyWithoutSubscriptionPriceInput
 }
 
 export type SubscriptionPriceUncheckedCreateInput = {
@@ -291,17 +308,21 @@ export type SubscriptionPriceUncheckedCreateInput = {
   planId: string
   period: $Enums.FixedPeriod
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
+  allowGatewayCharge?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string | null
+  offerDetails?: Prisma.OfferDetailUncheckedCreateNestedManyWithoutSubscriptionPriceInput
 }
 
 export type SubscriptionPriceUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   period?: Prisma.EnumFixedPeriodFieldUpdateOperationsInput | $Enums.FixedPeriod
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  allowGatewayCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   plan?: Prisma.SubscriptionPlanUpdateOneRequiredWithoutPricesNestedInput
+  offerDetails?: Prisma.OfferDetailUpdateManyWithoutSubscriptionPriceNestedInput
 }
 
 export type SubscriptionPriceUncheckedUpdateInput = {
@@ -309,8 +330,10 @@ export type SubscriptionPriceUncheckedUpdateInput = {
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   period?: Prisma.EnumFixedPeriodFieldUpdateOperationsInput | $Enums.FixedPeriod
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  allowGatewayCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  offerDetails?: Prisma.OfferDetailUncheckedUpdateManyWithoutSubscriptionPriceNestedInput
 }
 
 export type SubscriptionPriceCreateManyInput = {
@@ -318,6 +341,7 @@ export type SubscriptionPriceCreateManyInput = {
   planId: string
   period: $Enums.FixedPeriod
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
+  allowGatewayCharge?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string | null
 }
@@ -326,6 +350,7 @@ export type SubscriptionPriceUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   period?: Prisma.EnumFixedPeriodFieldUpdateOperationsInput | $Enums.FixedPeriod
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  allowGatewayCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
@@ -335,8 +360,14 @@ export type SubscriptionPriceUncheckedUpdateManyInput = {
   planId?: Prisma.StringFieldUpdateOperationsInput | string
   period?: Prisma.EnumFixedPeriodFieldUpdateOperationsInput | $Enums.FixedPeriod
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  allowGatewayCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
+export type SubscriptionPriceNullableScalarRelationFilter = {
+  is?: Prisma.SubscriptionPriceWhereInput | null
+  isNot?: Prisma.SubscriptionPriceWhereInput | null
 }
 
 export type SubscriptionPriceListRelationFilter = {
@@ -359,6 +390,7 @@ export type SubscriptionPriceCountOrderByAggregateInput = {
   planId?: Prisma.SortOrder
   period?: Prisma.SortOrder
   price?: Prisma.SortOrder
+  allowGatewayCharge?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -372,6 +404,7 @@ export type SubscriptionPriceMaxOrderByAggregateInput = {
   planId?: Prisma.SortOrder
   period?: Prisma.SortOrder
   price?: Prisma.SortOrder
+  allowGatewayCharge?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -381,12 +414,29 @@ export type SubscriptionPriceMinOrderByAggregateInput = {
   planId?: Prisma.SortOrder
   period?: Prisma.SortOrder
   price?: Prisma.SortOrder
+  allowGatewayCharge?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type SubscriptionPriceSumOrderByAggregateInput = {
   price?: Prisma.SortOrder
+}
+
+export type SubscriptionPriceCreateNestedOneWithoutOfferDetailsInput = {
+  create?: Prisma.XOR<Prisma.SubscriptionPriceCreateWithoutOfferDetailsInput, Prisma.SubscriptionPriceUncheckedCreateWithoutOfferDetailsInput>
+  connectOrCreate?: Prisma.SubscriptionPriceCreateOrConnectWithoutOfferDetailsInput
+  connect?: Prisma.SubscriptionPriceWhereUniqueInput
+}
+
+export type SubscriptionPriceUpdateOneWithoutOfferDetailsNestedInput = {
+  create?: Prisma.XOR<Prisma.SubscriptionPriceCreateWithoutOfferDetailsInput, Prisma.SubscriptionPriceUncheckedCreateWithoutOfferDetailsInput>
+  connectOrCreate?: Prisma.SubscriptionPriceCreateOrConnectWithoutOfferDetailsInput
+  upsert?: Prisma.SubscriptionPriceUpsertWithoutOfferDetailsInput
+  disconnect?: Prisma.SubscriptionPriceWhereInput | boolean
+  delete?: Prisma.SubscriptionPriceWhereInput | boolean
+  connect?: Prisma.SubscriptionPriceWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SubscriptionPriceUpdateToOneWithWhereWithoutOfferDetailsInput, Prisma.SubscriptionPriceUpdateWithoutOfferDetailsInput>, Prisma.SubscriptionPriceUncheckedUpdateWithoutOfferDetailsInput>
 }
 
 export type SubscriptionPriceCreateNestedManyWithoutPlanInput = {
@@ -435,20 +485,80 @@ export type EnumFixedPeriodFieldUpdateOperationsInput = {
   set?: $Enums.FixedPeriod
 }
 
+export type SubscriptionPriceCreateWithoutOfferDetailsInput = {
+  id?: string
+  period: $Enums.FixedPeriod
+  price: runtime.Decimal | runtime.DecimalJsLike | number | string
+  allowGatewayCharge?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string | null
+  plan: Prisma.SubscriptionPlanCreateNestedOneWithoutPricesInput
+}
+
+export type SubscriptionPriceUncheckedCreateWithoutOfferDetailsInput = {
+  id?: string
+  planId: string
+  period: $Enums.FixedPeriod
+  price: runtime.Decimal | runtime.DecimalJsLike | number | string
+  allowGatewayCharge?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string | null
+}
+
+export type SubscriptionPriceCreateOrConnectWithoutOfferDetailsInput = {
+  where: Prisma.SubscriptionPriceWhereUniqueInput
+  create: Prisma.XOR<Prisma.SubscriptionPriceCreateWithoutOfferDetailsInput, Prisma.SubscriptionPriceUncheckedCreateWithoutOfferDetailsInput>
+}
+
+export type SubscriptionPriceUpsertWithoutOfferDetailsInput = {
+  update: Prisma.XOR<Prisma.SubscriptionPriceUpdateWithoutOfferDetailsInput, Prisma.SubscriptionPriceUncheckedUpdateWithoutOfferDetailsInput>
+  create: Prisma.XOR<Prisma.SubscriptionPriceCreateWithoutOfferDetailsInput, Prisma.SubscriptionPriceUncheckedCreateWithoutOfferDetailsInput>
+  where?: Prisma.SubscriptionPriceWhereInput
+}
+
+export type SubscriptionPriceUpdateToOneWithWhereWithoutOfferDetailsInput = {
+  where?: Prisma.SubscriptionPriceWhereInput
+  data: Prisma.XOR<Prisma.SubscriptionPriceUpdateWithoutOfferDetailsInput, Prisma.SubscriptionPriceUncheckedUpdateWithoutOfferDetailsInput>
+}
+
+export type SubscriptionPriceUpdateWithoutOfferDetailsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  period?: Prisma.EnumFixedPeriodFieldUpdateOperationsInput | $Enums.FixedPeriod
+  price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  allowGatewayCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  plan?: Prisma.SubscriptionPlanUpdateOneRequiredWithoutPricesNestedInput
+}
+
+export type SubscriptionPriceUncheckedUpdateWithoutOfferDetailsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  planId?: Prisma.StringFieldUpdateOperationsInput | string
+  period?: Prisma.EnumFixedPeriodFieldUpdateOperationsInput | $Enums.FixedPeriod
+  price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  allowGatewayCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
 export type SubscriptionPriceCreateWithoutPlanInput = {
   id?: string
   period: $Enums.FixedPeriod
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
+  allowGatewayCharge?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string | null
+  offerDetails?: Prisma.OfferDetailCreateNestedManyWithoutSubscriptionPriceInput
 }
 
 export type SubscriptionPriceUncheckedCreateWithoutPlanInput = {
   id?: string
   period: $Enums.FixedPeriod
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
+  allowGatewayCharge?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string | null
+  offerDetails?: Prisma.OfferDetailUncheckedCreateNestedManyWithoutSubscriptionPriceInput
 }
 
 export type SubscriptionPriceCreateOrConnectWithoutPlanInput = {
@@ -485,6 +595,7 @@ export type SubscriptionPriceScalarWhereInput = {
   planId?: Prisma.StringFilter<"SubscriptionPrice"> | string
   period?: Prisma.EnumFixedPeriodFilter<"SubscriptionPrice"> | $Enums.FixedPeriod
   price?: Prisma.DecimalFilter<"SubscriptionPrice"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  allowGatewayCharge?: Prisma.BoolFilter<"SubscriptionPrice"> | boolean
   createdAt?: Prisma.DateTimeFilter<"SubscriptionPrice"> | Date | string
   updatedAt?: Prisma.DateTimeNullableFilter<"SubscriptionPrice"> | Date | string | null
 }
@@ -493,6 +604,7 @@ export type SubscriptionPriceCreateManyPlanInput = {
   id?: string
   period: $Enums.FixedPeriod
   price: runtime.Decimal | runtime.DecimalJsLike | number | string
+  allowGatewayCharge?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string | null
 }
@@ -501,26 +613,60 @@ export type SubscriptionPriceUpdateWithoutPlanInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   period?: Prisma.EnumFixedPeriodFieldUpdateOperationsInput | $Enums.FixedPeriod
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  allowGatewayCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  offerDetails?: Prisma.OfferDetailUpdateManyWithoutSubscriptionPriceNestedInput
 }
 
 export type SubscriptionPriceUncheckedUpdateWithoutPlanInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   period?: Prisma.EnumFixedPeriodFieldUpdateOperationsInput | $Enums.FixedPeriod
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  allowGatewayCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  offerDetails?: Prisma.OfferDetailUncheckedUpdateManyWithoutSubscriptionPriceNestedInput
 }
 
 export type SubscriptionPriceUncheckedUpdateManyWithoutPlanInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   period?: Prisma.EnumFixedPeriodFieldUpdateOperationsInput | $Enums.FixedPeriod
   price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  allowGatewayCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
+
+/**
+ * Count Type SubscriptionPriceCountOutputType
+ */
+
+export type SubscriptionPriceCountOutputType = {
+  offerDetails: number
+}
+
+export type SubscriptionPriceCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  offerDetails?: boolean | SubscriptionPriceCountOutputTypeCountOfferDetailsArgs
+}
+
+/**
+ * SubscriptionPriceCountOutputType without action
+ */
+export type SubscriptionPriceCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SubscriptionPriceCountOutputType
+   */
+  select?: Prisma.SubscriptionPriceCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * SubscriptionPriceCountOutputType without action
+ */
+export type SubscriptionPriceCountOutputTypeCountOfferDetailsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.OfferDetailWhereInput
+}
 
 
 export type SubscriptionPriceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -528,9 +674,12 @@ export type SubscriptionPriceSelect<ExtArgs extends runtime.Types.Extensions.Int
   planId?: boolean
   period?: boolean
   price?: boolean
+  allowGatewayCharge?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   plan?: boolean | Prisma.SubscriptionPlanDefaultArgs<ExtArgs>
+  offerDetails?: boolean | Prisma.SubscriptionPrice$offerDetailsArgs<ExtArgs>
+  _count?: boolean | Prisma.SubscriptionPriceCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["subscriptionPrice"]>
 
 export type SubscriptionPriceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -538,6 +687,7 @@ export type SubscriptionPriceSelectCreateManyAndReturn<ExtArgs extends runtime.T
   planId?: boolean
   period?: boolean
   price?: boolean
+  allowGatewayCharge?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   plan?: boolean | Prisma.SubscriptionPlanDefaultArgs<ExtArgs>
@@ -548,6 +698,7 @@ export type SubscriptionPriceSelectUpdateManyAndReturn<ExtArgs extends runtime.T
   planId?: boolean
   period?: boolean
   price?: boolean
+  allowGatewayCharge?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   plan?: boolean | Prisma.SubscriptionPlanDefaultArgs<ExtArgs>
@@ -558,13 +709,16 @@ export type SubscriptionPriceSelectScalar = {
   planId?: boolean
   period?: boolean
   price?: boolean
+  allowGatewayCharge?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type SubscriptionPriceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "planId" | "period" | "price" | "createdAt" | "updatedAt", ExtArgs["result"]["subscriptionPrice"]>
+export type SubscriptionPriceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "planId" | "period" | "price" | "allowGatewayCharge" | "createdAt" | "updatedAt", ExtArgs["result"]["subscriptionPrice"]>
 export type SubscriptionPriceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   plan?: boolean | Prisma.SubscriptionPlanDefaultArgs<ExtArgs>
+  offerDetails?: boolean | Prisma.SubscriptionPrice$offerDetailsArgs<ExtArgs>
+  _count?: boolean | Prisma.SubscriptionPriceCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type SubscriptionPriceIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   plan?: boolean | Prisma.SubscriptionPlanDefaultArgs<ExtArgs>
@@ -577,12 +731,14 @@ export type $SubscriptionPricePayload<ExtArgs extends runtime.Types.Extensions.I
   name: "SubscriptionPrice"
   objects: {
     plan: Prisma.$SubscriptionPlanPayload<ExtArgs>
+    offerDetails: Prisma.$OfferDetailPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     planId: string
     period: $Enums.FixedPeriod
     price: runtime.Decimal
+    allowGatewayCharge: boolean
     createdAt: Date
     updatedAt: Date | null
   }, ExtArgs["result"]["subscriptionPrice"]>
@@ -980,6 +1136,7 @@ readonly fields: SubscriptionPriceFieldRefs;
 export interface Prisma__SubscriptionPriceClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   plan<T extends Prisma.SubscriptionPlanDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SubscriptionPlanDefaultArgs<ExtArgs>>): Prisma.Prisma__SubscriptionPlanClient<runtime.Types.Result.GetResult<Prisma.$SubscriptionPlanPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  offerDetails<T extends Prisma.SubscriptionPrice$offerDetailsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SubscriptionPrice$offerDetailsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OfferDetailPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1013,6 +1170,7 @@ export interface SubscriptionPriceFieldRefs {
   readonly planId: Prisma.FieldRef<"SubscriptionPrice", 'String'>
   readonly period: Prisma.FieldRef<"SubscriptionPrice", 'FixedPeriod'>
   readonly price: Prisma.FieldRef<"SubscriptionPrice", 'Decimal'>
+  readonly allowGatewayCharge: Prisma.FieldRef<"SubscriptionPrice", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"SubscriptionPrice", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"SubscriptionPrice", 'DateTime'>
 }
@@ -1413,6 +1571,30 @@ export type SubscriptionPriceDeleteManyArgs<ExtArgs extends runtime.Types.Extens
    * Limit how many SubscriptionPrices to delete.
    */
   limit?: number
+}
+
+/**
+ * SubscriptionPrice.offerDetails
+ */
+export type SubscriptionPrice$offerDetailsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the OfferDetail
+   */
+  select?: Prisma.OfferDetailSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the OfferDetail
+   */
+  omit?: Prisma.OfferDetailOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OfferDetailInclude<ExtArgs> | null
+  where?: Prisma.OfferDetailWhereInput
+  orderBy?: Prisma.OfferDetailOrderByWithRelationInput | Prisma.OfferDetailOrderByWithRelationInput[]
+  cursor?: Prisma.OfferDetailWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.OfferDetailScalarFieldEnum | Prisma.OfferDetailScalarFieldEnum[]
 }
 
 /**

@@ -7,25 +7,54 @@ import {
   FeatureType,
   PaymentStatus,
   PaymentMethod,
-  PaymentType,
-  InvoiceFor,
+  ChargeMode,
   InvoiceStatus,
+  OfferBenefitType,
+  OfferDiscountType,
+  InvoiceOfferStatus,
 } from '../../../generated/prisma/enums';
 import { Prisma } from '../../../generated/prisma/client';
 import AppError from '../../../config/errorHelpers/AppError';
 import prisma from '../../../shared/prisma';
-import { startOfDay, toDateOnly } from '../../utils/date';
+import { startOfDay } from '../../utils/date';
 import { startOfDayInTimezone } from '../../utils/dateTimeUtils';
-import { nextDocumentNumber } from '../../utils/document-number';
 import { IRequestUser } from '../../interfaces/requestUser.interface';
-import { InvoiceService } from '../invoice/invoice.service';
+import { getGatewayChargeConfig, computeGatewayCharge } from '../../helpers/gateway-charge.helper';
+import { assertNoPendingSubscriptionPurchase } from './scheduled-subscription';
+
+export interface SubscriptionLogInvoiceOfferDto {
+  id: string;
+  offerName: string;
+  offerCode: string | null;
+  benefitType: OfferBenefitType;
+  status: InvoiceOfferStatus;
+  discountType: OfferDiscountType | null;
+  discountValue: string | null;
+  discountAmount: string;
+  redeemedAt: Date | null;
+}
+
+export interface SubscriptionLogInvoiceDto {
+  id: string;
+  invoiceNumber: string;
+  status: InvoiceStatus;
+  subtotal: string;
+  discount: string;
+  totalAmount: string;
+  paidAmount: string;
+  totalPaid: string;
+  totalPayable: string;
+  gatewayCharge: string;
+  chargeMode: ChargeMode | null;
+  chargeValue: string;
+  offerApplications: SubscriptionLogInvoiceOfferDto[];
+}
 
 @Injectable()
 export class SubscriptionService {
-  constructor(private readonly invoiceService: InvoiceService) { }
   // Get all active subscription plans ordered by tier level
   async getPlans() {
-    return prisma.subscriptionPlan.findMany({
+    const plans = await prisma.subscriptionPlan.findMany({
       where: { active: true },
       include: {
         prices: {
@@ -37,6 +66,34 @@ export class SubscriptionService {
       },
       orderBy: { tierLevel: 'asc' },
     });
+    const gatewayChargeConfig = await getGatewayChargeConfig(PaymentMethod.SSL_COMMERZ);
+    const paymentChargePercentage =
+      gatewayChargeConfig?.chargeMode === ChargeMode.P ? Number(gatewayChargeConfig.chargeValue) : 0;
+
+    return plans.map((plan) => ({
+      ...plan,
+      prices: plan.prices.map((price) => ({
+        ...price,
+        paymentChargePercentage: price.allowGatewayCharge ? paymentChargePercentage : 0,
+        paymentChargeAmount: price.allowGatewayCharge
+          ? computeGatewayCharge(gatewayChargeConfig, price.price).toFixed(2)
+          : '0.00',
+      })),
+    }));
+  }
+
+  // Public: free trial info (only when a plan allows it)
+  async getFreeTrialInfo() {
+    const plan = await prisma.subscriptionPlan.findFirst({
+      where: { active: true, isFreeTrialAllowed: true },
+      select: { name: true, freeTrialDuration: true },
+      orderBy: { tierLevel: 'asc' },
+    });
+    if (!plan) return null;
+    return {
+      name: plan.name,
+      freeTrialDuration: plan.freeTrialDuration,
+    };
   }
 
   // Get single plan by ID (Alias/Utility)
@@ -109,11 +166,27 @@ export class SubscriptionService {
         subscriptionLogs: {
           orderBy: { createdAt: 'desc' },
           take: 10,
+          include: {
+            invoice: {
+              include: {
+                payments: {
+                  where: { method: PaymentMethod.SSL_COMMERZ, status: PaymentStatus.PROCESSING },
+                  select: { id: true },
+                },
+              },
+            },
+          },
         },
       },
     });
 
-    return subscription;
+    if (!subscription) return null;
+    return {
+      ...subscription,
+      hasPendingSubscriptionPayment: subscription.subscriptionLogs.some(
+        (log) => log.invoice?.payments.length,
+      ),
+    };
   }
 
   // Cron job status sync
@@ -195,6 +268,7 @@ export class SubscriptionService {
           where: {
             id: subscription.id,
             status: subscription.status,
+            endDate: { lt: today },
           },
           data: {
             status: SubscriptionStatus.EXPIRED,
@@ -263,6 +337,8 @@ export class SubscriptionService {
     }
 
     return prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "subscription" WHERE id = ${subscription.id} FOR UPDATE`;
+      await assertNoPendingSubscriptionPurchase(tx, subscription.id);
       const updatedSub = await tx.subscription.update({
         where: { userId: user.userId },
         data: {
@@ -293,7 +369,7 @@ export class SubscriptionService {
     isFreeTrialAllowed?: boolean;
     freeTrialDuration?: number;
     features: Array<{ name: string; description?: string; type: FeatureType; key?: string }>;
-    prices: Array<{ period: FixedPeriod; price: number }>;
+    prices: Array<{ period: FixedPeriod; price: number; allowGatewayCharge?: boolean }>;
   }) {
     const existingLevel = await prisma.subscriptionPlan.findUnique({
       where: { tierLevel: data.tierLevel },
@@ -341,6 +417,7 @@ export class SubscriptionService {
             create: data.prices.map((p) => ({
               period: p.period,
               price: p.price.toString(),
+              allowGatewayCharge: p.allowGatewayCharge ?? true,
             })),
           },
         },
@@ -382,7 +459,7 @@ export class SubscriptionService {
       freeTrialDuration?: number;
       features?: Array<{ id?: string; name: string; description?: string; type: FeatureType; key?: string }>;
       active?: boolean;
-      prices?: Array<{ period: FixedPeriod; price: number }>;
+      prices?: Array<{ period: FixedPeriod; price: number; allowGatewayCharge?: boolean }>;
     }
   ) {
     const existing = await prisma.subscriptionPlan.findUnique({ where: { id: planId } });
@@ -503,8 +580,16 @@ export class SubscriptionService {
         for (const price of data.prices) {
           await tx.subscriptionPrice.upsert({
             where: { planId_period: { planId, period: price.period } },
-            create: { planId, period: price.period, price: price.price.toString() },
-            update: { price: price.price.toString() },
+            create: {
+              planId,
+              period: price.period,
+              price: price.price.toString(),
+              allowGatewayCharge: price.allowGatewayCharge ?? true,
+            },
+            update: {
+              price: price.price.toString(),
+              allowGatewayCharge: price.allowGatewayCharge ?? true,
+            },
           });
         }
       }
@@ -531,35 +616,130 @@ export class SubscriptionService {
 
     const logs = await prisma.subscriptionLog.findMany({
       where: { subscriptionId: subscription.id },
-      include: { invoice: true },
-      orderBy: { createdAt: 'desc' },
+      include: {
+        invoice: {
+          include: {
+            payments: {
+              where: { method: PaymentMethod.SSL_COMMERZ },
+              select: { reference: true },
+            },
+          },
+        },
+        purchasedPlan: { select: { id: true, name: true } },
+        subscription: { select: { plan: { select: { id: true, name: true } } } },
+      },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     });
+    const planIds = logs.flatMap((log) => {
+      if (log.purchasedPlanId) return [];
+      const reference = log.invoice?.payments?.find((payment) => payment.reference?.startsWith('sslcommerz:'))?.reference;
+      return reference ? [reference.slice('sslcommerz:'.length)] : [];
+    });
+    const referencedPlans = planIds.length
+      ? await prisma.subscriptionPlan.findMany({
+        where: { id: { in: [...new Set(planIds)] } },
+        select: { id: true, name: true },
+      })
+      : [];
+    const plansById = new Map(referencedPlans.map((plan) => [plan.id, plan]));
 
-    const seen = new Map<string, typeof logs[0]>();
-    for (const log of logs) {
-      const startDate = toDateOnly(log.startDate);
-      const endDate = toDateOnly(log.endDate);
-      const key = `${startDate.toISOString()}|${endDate.toISOString()}`;
-
-      const existing = seen.get(key);
-      if (!existing || (log.invoice && !existing.invoice)) {
-        seen.set(key, log);
-      }
-    }
-
-    const result = Array.from(seen.values()).map((log) => {
-      const startDate = toDateOnly(log.startDate);
-      const endDate = toDateOnly(log.endDate);
+    return logs.map((log) => {
+      const reference = log.invoice?.payments?.find((payment) => payment.reference?.startsWith('sslcommerz:'))?.reference;
       return {
         ...log,
-        startDate,
-        endDate,
+        purchasedPlan: log.purchasedPlan ?? (reference
+          ? plansById.get(reference.slice('sslcommerz:'.length)) ?? null
+          : log.action === SubscriptionAction.SUBSCRIBED
+            ? log.subscription?.plan ?? null
+            : null),
+      };
+    });
+  }
+
+  async getAllSubscriptionLogs(options: { page: number; limit: number; search?: string }) {
+    const page = Number.isSafeInteger(options.page) && options.page > 0 ? options.page : 1;
+    const limit = Number.isSafeInteger(options.limit) && options.limit > 0 ? Math.min(options.limit, 100) : 10;
+    const search = options.search?.trim();
+    const where: Prisma.SubscriptionLogWhereInput = search ? {
+      OR: [
+        { subscription: { user: { name: { contains: search, mode: 'insensitive' } } } },
+        { subscription: { user: { email: { contains: search, mode: 'insensitive' } } } },
+        { subscription: { user: { phoneNumber: { contains: search, mode: 'insensitive' } } } },
+        { subscription: { user: { ownerProfile: { companyName: { contains: search, mode: 'insensitive' } } } } },
+        { subscription: { user: { ownerProfile: { bussinessEmail: { contains: search, mode: 'insensitive' } } } } },
+        { subscription: { user: { ownerProfile: { contactNumber: { contains: search, mode: 'insensitive' } } } } },
+        { invoice: { invoiceNumber: { contains: search, mode: 'insensitive' } } },
+      ],
+    } : {};
+    const [logs, total] = await prisma.$transaction([
+      prisma.subscriptionLog.findMany({
+        where,
+        select: {
+          id: true, action: true, status: true, period: true,
+          startDate: true, endDate: true, createdAt: true,
+          subscription: {
+            select: {
+              user: { select: { id: true, name: true, email: true, phoneNumber: true, ownerProfile: { select: { companyName: true, bussinessEmail: true, contactNumber: true } } } },
+              plan: {
+                select: {
+                  name: true,
+                  prices: { select: { period: true, price: true, allowGatewayCharge: true } },
+                },
+              },
+            },
+          },
+          invoice: { select: { id: true, invoiceNumber: true, status: true, subtotal: true, discount: true, totalAmount: true, paidAmount: true, totalPaid: true, gatewayCharge: true, chargeMode: true, chargeValue: true, offerApplications: true } },
+        },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      prisma.subscriptionLog.count({ where }),
+    ]);
+
+    const data = logs.map((log) => {
+      const { prices, ...plan } = log.subscription.plan;
+      const price = prices.find((item) => item.period === log.period);
+
+      const invoice: SubscriptionLogInvoiceDto | null = log.invoice
+        ? {
+          id: log.invoice.id,
+          invoiceNumber: log.invoice.invoiceNumber,
+          status: log.invoice.status,
+          subtotal: new Prisma.Decimal(log.invoice.subtotal).toFixed(2),
+          discount: new Prisma.Decimal(log.invoice.discount ?? 0).toFixed(2),
+          totalAmount: new Prisma.Decimal(log.invoice.totalAmount).toFixed(2),
+          paidAmount: new Prisma.Decimal(log.invoice.paidAmount).toFixed(2),
+                    gatewayCharge: new Prisma.Decimal(log.invoice.gatewayCharge).toFixed(2),
+            chargeMode: log.invoice.chargeMode,
+          chargeValue: new Prisma.Decimal(log.invoice.chargeValue).toFixed(2),
+                totalPayable: new Prisma.Decimal(log.invoice.totalAmount).add(new Prisma.Decimal(log.invoice.gatewayCharge)).toFixed(2),
+          totalPaid: new Prisma.Decimal(log.invoice.totalPaid).toFixed(2),
+          offerApplications: log.invoice.offerApplications.map((application) => ({
+            id: application.id,
+            offerName: application.offerName,
+            offerCode: application.offerCode,
+            benefitType: application.benefitType,
+            status: application.status,
+            discountType: application.discountType,
+            discountValue: application.discountValue != null ? new Prisma.Decimal(application.discountValue).toFixed(2) : null,
+            discountAmount: new Prisma.Decimal(application.discountAmount).toFixed(2),
+            redeemedAt: application.redeemedAt,
+          })),
+        }
+        : null;
+
+      return {
+        ...log,
+        subscription: {
+          ...log.subscription,
+          plan: { ...plan, price: price ? Number(price.price).toFixed(2) : null },
+        },
+        invoice,
       };
     });
 
-    result.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
-
-    return result;
+    return { data, meta: { page, limit, total, totalPages: Math.ceil(total / limit) } };
   }
 
   async getAllOwnerSubscriptions(options: {
@@ -612,7 +792,13 @@ export class SubscriptionService {
           startDate: true,
           endDate: true,
           user: {
-            select: { name: true, email: true, ownedTurfs: { select: { name: true } }, ownerProfile: { select: { companyName: true } } },
+            select: {
+              name: true,
+              email: true,
+              phoneNumber: true,
+              ownedTurfs: { select: { name: true } },
+              ownerProfile: { select: { companyName: true, contactNumber: true } },
+            },
           },
           plan: {
             select: { name: true },
@@ -627,14 +813,20 @@ export class SubscriptionService {
               invoice: {
                 select: {
                   invoiceNumber: true,
+                  subtotal: true,
+                  discount: true,
                   totalAmount: true,
+                  gatewayCharge: true,
                   paidAmount: true,
+                  totalPaid: true,
                   status: true,
+                  offerApplications: true,
                   payments: {
                     select: {
                       status: true,
                       method: true,
                       amount: true,
+                      totalPaid: true,
                       providerTransactionId: true,
                       payerMobileNumber: true,
                       reference: true,
@@ -660,14 +852,22 @@ export class SubscriptionService {
       const latestLog = subscriptionLogs[0] ?? null;
       const invoice = latestLog?.invoice ?? null;
       const paidTotal = (invoice?.payments ?? []).filter((payment) => payment.status === PaymentStatus.PAID || PaymentStatus.PROCESSING).reduce((sum, payment) => sum + Number(payment.amount), 0);
+      // Total paid including gateway charge (SUM of each payment's totalPaid)
+      const totalPaid = (invoice?.payments ?? []).filter((payment) => payment.status === PaymentStatus.PAID || PaymentStatus.PROCESSING).reduce((sum, payment) => sum + Number(payment.totalPaid ?? payment.amount), 0);
       const outstanding = invoice ? Math.max(0, Number(invoice.totalAmount) - paidTotal) : 0;
 
       const { ownerProfile, ownedTurfs, ...userRest } = (sub.user ?? {}) as any;
       return {
         ...rest,
-        user: { ...userRest, companyName: ownerProfile?.companyName ?? null, ownedTurfs: (ownedTurfs ?? []).map((t: any) => t.name) },
+        user: {
+          ...userRest,
+          companyName: ownerProfile?.companyName ?? null,
+          contactNumber: ownerProfile?.contactNumber ?? null,
+          ownedTurfs: (ownedTurfs ?? []).map((t: any) => t.name),
+        },
         latestLog,
         invoice,
+        totalPaid,
         outstanding,
         canAcceptPayment: !!invoice && outstanding > 0,
       };
@@ -696,6 +896,8 @@ export class SubscriptionService {
     }
 
     return prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "subscription" WHERE id = ${subscriptionId} FOR UPDATE`;
+      await assertNoPendingSubscriptionPurchase(tx, subscriptionId);
       const updated = await tx.subscription.update({
         where: { id: subscriptionId },
         data: {
@@ -710,129 +912,6 @@ export class SubscriptionService {
       });
 
       return updated;
-    });
-  }
-
-
-  async updateSubscription(
-    subscriptionId: string,
-    data: { period: FixedPeriod; planId?: string; status?: SubscriptionStatus; paymentMethod?: PaymentMethod; providerTransactionId?: string; payerMobileNumber?: string }
-  ) {
-    const existing = await prisma.subscription.findUnique({
-      where: { id: subscriptionId },
-      include: {
-        plan: { include: { prices: true } },
-        subscriptionLogs: {
-          orderBy: { createdAt: 'desc' },
-          take: 2,
-        },
-      },
-    });
-    if (!existing) throw new AppError(httpStatus.NOT_FOUND, 'Subscription not found');
-
-    // Admin Restriction Rule: Limit of 2 Active Logs
-    const logs = existing.subscriptionLogs;
-    if (logs.length >= 2) {
-      const now = startOfDay(new Date());
-      const allActive = logs.every((log) => new Date(log.endDate) > now);
-      if (allActive) {
-        throw new AppError(
-          httpStatus.BAD_REQUEST,
-          'Cannot update subscription: maximum of 2 active subscription logs allowed spanning the current time.'
-        );
-      }
-    }
-
-    // Validate plan if changing
-    let targetPlan = existing.plan;
-    if (data.planId && data.planId !== existing.planId) {
-      targetPlan = await this.getPlanById(data.planId);
-    }
-
-    const priceData = targetPlan.prices.find((p) => p.period === data.period);
-    if (!priceData) {
-      throw new AppError(httpStatus.BAD_REQUEST, 'Invalid billing period for this plan');
-    }
-
-    const price = new Prisma.Decimal(priceData.price.toString());
-    const isCash = data.paymentMethod === PaymentMethod.CASH;
-
-    const now = startOfDay(new Date());
-    const periodMonths =
-      data.period === FixedPeriod.YEARLY
-        ? 12
-        : data.period === FixedPeriod.HALF_YEARLY
-          ? 6
-          : data.period === FixedPeriod.QUARTERLY
-            ? 3
-            : 1;
-
-    // End Date Calculation
-    let newEndDate: Date;
-    if (now <= existing.endDate) {
-      // Active: start from day after current end date
-      newEndDate = new Date(existing.endDate);
-      newEndDate.setUTCDate(newEndDate.getUTCDate() + 1);
-      newEndDate.setUTCMonth(newEndDate.getUTCMonth() + periodMonths);
-    } else {
-      // Expired: start from current date
-      newEndDate = new Date(now);
-      newEndDate.setUTCMonth(newEndDate.getUTCMonth() + periodMonths);
-    }
-
-    return prisma.$transaction(async (tx) => {
-      const updated = await tx.subscription.update({
-        where: { id: subscriptionId },
-        data: {
-          endDate: newEndDate,
-          planId: data.planId,
-          status: data.status ?? existing.status,
-        },
-      });
-
-      const log = await tx.subscriptionLog.create({
-        data: {
-          subscriptionId: updated.id,
-          action: data.planId && data.planId !== existing.planId ? SubscriptionAction.UPGRADED : SubscriptionAction.RENEWED,
-          status: updated.status,
-          period: data.period,
-          startDate: now,
-          endDate: newEndDate,
-        },
-      });
-
-      const invoice = await this.invoiceService.createInvoice(tx, {
-        subscriptionLogId: log.id,
-        userId: existing.userId,
-        invoiceFor: InvoiceFor.O,
-        subtotal: price,
-        discount: new Prisma.Decimal(0),
-        totalAmount: price,
-        paidAmount: new Prisma.Decimal(0),
-        status: InvoiceStatus.DRAFT,
-        isFullPaid: false,
-      });
-
-      if (isCash) {
-        return { subscription: updated, invoice, payment: null, subscriptionLog: log };
-      }
-
-      const paymentNumber = await nextDocumentNumber(tx, 'PAY');
-      const pendingPayment = await tx.payment.create({
-        data: {
-          paymentNumber,
-          invoiceId: invoice.id,
-          type: PaymentType.FULL,
-          method: data.paymentMethod!,
-          amount: price,
-          status: PaymentStatus.PROCESSING,
-          providerTransactionId: data.providerTransactionId ?? null,
-          payerMobileNumber: data.payerMobileNumber ?? null,
-          idempotencyKey: `sub_update_${subscriptionId}_${Date.now()}`,
-        },
-      });
-
-      return { subscription: updated, invoice, payment: pendingPayment, subscriptionLog: log };
     });
   }
 
@@ -885,6 +964,7 @@ export class SubscriptionService {
       await tx.subscriptionLog.create({
         data: {
           subscriptionId: subscription.id,
+          purchasedPlanId: freePlan.id,
           action: SubscriptionAction.SUBSCRIBED,
           status: SubscriptionStatus.FREE_TRIAL,
           period: FixedPeriod.MONTHLY,

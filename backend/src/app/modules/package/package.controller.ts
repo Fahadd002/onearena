@@ -9,7 +9,9 @@ import sendResponse from '../../../shared/sendResponse';
 import { IRequestUser } from '../../interfaces/requestUser.interface';
 import { PackagePayload, PackageService } from './package.service';
 
-@Controller('api/v1')
+import config from '../../../config/index';
+
+@Controller(config.apiPrefix)
 export class PackageController {
   constructor(private readonly service: PackageService) {}
 

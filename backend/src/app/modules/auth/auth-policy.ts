@@ -7,7 +7,7 @@ export type PolicyUser = {
 
 export type ResourceContext = {
   ownerId?: string;
-  managerId?: string;
+  userId?: string;
 };
 
 export function isUserActiveForAuth(user: Pick<PolicyUser, 'status' | 'isDeleted'>): boolean {
@@ -33,7 +33,7 @@ export function canUserAccessResource(
   }
 
   if (role === 'MANAGER') {
-    return Boolean(resource.managerId) && user.userId === resource.managerId;
+    return Boolean(resource.userId) && user.userId === resource.userId;
   }
 
   return false;

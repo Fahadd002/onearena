@@ -1,0 +1,96 @@
+model AccountsGroup {
+  accountsGroupId   BigInt             @id @default(autoincrement())
+  code              String             @db.VarChar(2)
+  name              String             @db.VarChar(50)
+  balanceType       String             @db.VarChar(2)
+  isDefault         String             @default("Y") @db.VarChar(1)
+  accountsSubGroups AccountsSubGroup[]
+
+  @@map("Setup_AccountsGroup")
+}
+
+model AccountsSubGroup {
+  accountsSubGroupId BigInt @id
+  accountsGroupId    BigInt
+  code               String @db.VarChar(3)
+  name               String @db.VarChar(100)
+  turfId             String?
+  entryBy            String
+
+  accountsGroup    AccountsGroup     @relation(fields: [accountsGroupId], references: [accountsGroupId])
+  turf             Turf?             @relation("AccountsSubGroupTurf", fields: [turfId], references: [id])
+  entryByUser      User              @relation("AccountsSubGroupEntryBy", fields: [entryBy], references: [id])
+  accountsControls AccountsControl[]
+
+  @@index([accountsGroupId])
+  @@index([turfId])
+  @@index([entryBy])
+  @@map("Setup_AccountsSubGroup")
+}
+
+model AccountsControl {
+  accountsControlId  BigInt @id
+  accountsSubGroupId BigInt
+  code               String @db.VarChar(3)
+  name               String @db.VarChar(100)
+  turfId             String?
+  entryBy            String
+
+  accountsSubGroup     AccountsSubGroup     @relation(fields: [accountsSubGroupId], references: [accountsSubGroupId])
+  turf                 Turf?                @relation("AccountsControlTurf", fields: [turfId], references: [id])
+  entryByUser          User                 @relation("AccountsControlEntryBy", fields: [entryBy], references: [id])
+  accountsSubsidiaries AccountsSubsidiary[]
+
+  @@index([accountsSubGroupId])
+  @@index([turfId])
+  @@index([entryBy])
+  @@map("Setup_AccountsControl")
+}
+
+model AccountsSubsidiary {
+  accountsSubsidiaryId BigInt @id
+  accountsControlId    BigInt
+  code                 String @db.VarChar(3)
+  name                 String @db.VarChar(100)
+  turfId               String?
+  entryBy              String
+
+  accountsControl AccountsControl @relation(fields: [accountsControlId], references: [accountsControlId])
+  turf            Turf?           @relation("AccountsSubsidiaryTurf", fields: [turfId], references: [id])
+  entryByUser     User            @relation("AccountsSubsidiaryEntryBy", fields: [entryBy], references: [id])
+  accounts        SetupAccounts[]
+
+  @@index([accountsControlId])
+  @@index([turfId])
+  @@index([entryBy])
+  @@map("Setup_AccountsSubsidiary")
+}
+
+model SetupAccounts {
+  accountsId           BigInt    @id
+  accountsSubsidiaryId BigInt
+  code                 String    @db.VarChar(4)
+  fullCode             String    @db.VarChar(15)
+  name                 String    @db.VarChar(200)
+  openingDate          DateTime
+  openingBalance       Decimal   @default(0) @db.Decimal(18, 4)
+  balanceType          String    @db.VarChar(2)
+  turfId               String?
+  turfOwnerId          String
+  entryBy              String
+  entryDate            DateTime
+  categorizationId     Int?      @db.SmallInt
+  editedBy             String?
+  editedDate           DateTime?
+
+  accountsSubsidiary  AccountsSubsidiary @relation(fields: [accountsSubsidiaryId], references: [accountsSubsidiaryId])
+  turf                Turf?              @relation("SetupAccountsTurf", fields: [turfId], references: [id])
+  entryByUser         User               @relation("SetupAccountsEntryBy", fields: [entryBy], references: [id])
+  editedByUser        User?              @relation("SetupAccountsEditedBy", fields: [editedBy], references: [id])
+
+  @@index([accountsSubsidiaryId])
+  @@index([turfId])
+  @@index([entryBy])
+  @@index([editedBy])
+  @@map("Setup_Accounts")
+}

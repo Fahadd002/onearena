@@ -26,6 +26,7 @@ import { UserRole } from '../../../generated/prisma/enums';
 import sendResponse from '../../../shared/sendResponse';
 import { IRequestUser } from '../../interfaces/requestUser.interface';
 import { OwnerContentService } from './owner-content.service';
+import { randomBytes } from 'crypto';
 
 const imageUploadOptions = fileUploader.multerOptions((_req: any) => {
   const userId = _req.user?.userId;
@@ -34,7 +35,7 @@ const imageUploadOptions = fileUploader.multerOptions((_req: any) => {
   filename: (_req: any, file: any, cb: any) => {
     cb(
       null,
-      `${Date.now()}-${Math.random().toString(36).slice(2, 8)}${path.extname(file.originalname)}`,
+      `${randomBytes(10).toString('base64url')}${path.extname(file.originalname)}`,
     );
   },
   fileFilter: (
@@ -50,7 +51,9 @@ const imageUploadOptions = fileUploader.multerOptions((_req: any) => {
       ),
 });
 
-@Controller('api/v1/owner/content')
+import config from '../../../config/index';
+
+@Controller(`${config.apiPrefix}/owner/content`)
 @AuthRoles(UserRole.ADMIN)
 @UseGuards(CheckAuthGuard)
 export class OwnerContentController {

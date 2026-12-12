@@ -259,6 +259,7 @@ export type SubscriptionPlanWhereInput = {
   prices?: Prisma.SubscriptionPriceListRelationFilter
   subscriptions?: Prisma.SubscriptionListRelationFilter
   features?: Prisma.FeatureListRelationFilter
+  purchasedLogs?: Prisma.SubscriptionLogListRelationFilter
 }
 
 export type SubscriptionPlanOrderByWithRelationInput = {
@@ -274,6 +275,7 @@ export type SubscriptionPlanOrderByWithRelationInput = {
   prices?: Prisma.SubscriptionPriceOrderByRelationAggregateInput
   subscriptions?: Prisma.SubscriptionOrderByRelationAggregateInput
   features?: Prisma.FeatureOrderByRelationAggregateInput
+  purchasedLogs?: Prisma.SubscriptionLogOrderByRelationAggregateInput
 }
 
 export type SubscriptionPlanWhereUniqueInput = Prisma.AtLeast<{
@@ -292,6 +294,7 @@ export type SubscriptionPlanWhereUniqueInput = Prisma.AtLeast<{
   prices?: Prisma.SubscriptionPriceListRelationFilter
   subscriptions?: Prisma.SubscriptionListRelationFilter
   features?: Prisma.FeatureListRelationFilter
+  purchasedLogs?: Prisma.SubscriptionLogListRelationFilter
 }, "id" | "name" | "tierLevel">
 
 export type SubscriptionPlanOrderByWithAggregationInput = {
@@ -339,6 +342,7 @@ export type SubscriptionPlanCreateInput = {
   prices?: Prisma.SubscriptionPriceCreateNestedManyWithoutPlanInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutPlanInput
   features?: Prisma.FeatureCreateNestedManyWithoutPlanInput
+  purchasedLogs?: Prisma.SubscriptionLogCreateNestedManyWithoutPurchasedPlanInput
 }
 
 export type SubscriptionPlanUncheckedCreateInput = {
@@ -354,6 +358,7 @@ export type SubscriptionPlanUncheckedCreateInput = {
   prices?: Prisma.SubscriptionPriceUncheckedCreateNestedManyWithoutPlanInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutPlanInput
   features?: Prisma.FeatureUncheckedCreateNestedManyWithoutPlanInput
+  purchasedLogs?: Prisma.SubscriptionLogUncheckedCreateNestedManyWithoutPurchasedPlanInput
 }
 
 export type SubscriptionPlanUpdateInput = {
@@ -369,6 +374,7 @@ export type SubscriptionPlanUpdateInput = {
   prices?: Prisma.SubscriptionPriceUpdateManyWithoutPlanNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutPlanNestedInput
   features?: Prisma.FeatureUpdateManyWithoutPlanNestedInput
+  purchasedLogs?: Prisma.SubscriptionLogUpdateManyWithoutPurchasedPlanNestedInput
 }
 
 export type SubscriptionPlanUncheckedUpdateInput = {
@@ -384,6 +390,7 @@ export type SubscriptionPlanUncheckedUpdateInput = {
   prices?: Prisma.SubscriptionPriceUncheckedUpdateManyWithoutPlanNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutPlanNestedInput
   features?: Prisma.FeatureUncheckedUpdateManyWithoutPlanNestedInput
+  purchasedLogs?: Prisma.SubscriptionLogUncheckedUpdateManyWithoutPurchasedPlanNestedInput
 }
 
 export type SubscriptionPlanCreateManyInput = {
@@ -524,6 +531,22 @@ export type SubscriptionPlanUpdateOneRequiredWithoutSubscriptionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.SubscriptionPlanUpdateToOneWithWhereWithoutSubscriptionsInput, Prisma.SubscriptionPlanUpdateWithoutSubscriptionsInput>, Prisma.SubscriptionPlanUncheckedUpdateWithoutSubscriptionsInput>
 }
 
+export type SubscriptionPlanCreateNestedOneWithoutPurchasedLogsInput = {
+  create?: Prisma.XOR<Prisma.SubscriptionPlanCreateWithoutPurchasedLogsInput, Prisma.SubscriptionPlanUncheckedCreateWithoutPurchasedLogsInput>
+  connectOrCreate?: Prisma.SubscriptionPlanCreateOrConnectWithoutPurchasedLogsInput
+  connect?: Prisma.SubscriptionPlanWhereUniqueInput
+}
+
+export type SubscriptionPlanUpdateOneWithoutPurchasedLogsNestedInput = {
+  create?: Prisma.XOR<Prisma.SubscriptionPlanCreateWithoutPurchasedLogsInput, Prisma.SubscriptionPlanUncheckedCreateWithoutPurchasedLogsInput>
+  connectOrCreate?: Prisma.SubscriptionPlanCreateOrConnectWithoutPurchasedLogsInput
+  upsert?: Prisma.SubscriptionPlanUpsertWithoutPurchasedLogsInput
+  disconnect?: Prisma.SubscriptionPlanWhereInput | boolean
+  delete?: Prisma.SubscriptionPlanWhereInput | boolean
+  connect?: Prisma.SubscriptionPlanWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SubscriptionPlanUpdateToOneWithWhereWithoutPurchasedLogsInput, Prisma.SubscriptionPlanUpdateWithoutPurchasedLogsInput>, Prisma.SubscriptionPlanUncheckedUpdateWithoutPurchasedLogsInput>
+}
+
 export type SubscriptionPlanCreateWithoutFeaturesInput = {
   id?: string
   name: string
@@ -536,6 +559,7 @@ export type SubscriptionPlanCreateWithoutFeaturesInput = {
   updatedAt?: Date | string | null
   prices?: Prisma.SubscriptionPriceCreateNestedManyWithoutPlanInput
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutPlanInput
+  purchasedLogs?: Prisma.SubscriptionLogCreateNestedManyWithoutPurchasedPlanInput
 }
 
 export type SubscriptionPlanUncheckedCreateWithoutFeaturesInput = {
@@ -550,6 +574,7 @@ export type SubscriptionPlanUncheckedCreateWithoutFeaturesInput = {
   updatedAt?: Date | string | null
   prices?: Prisma.SubscriptionPriceUncheckedCreateNestedManyWithoutPlanInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutPlanInput
+  purchasedLogs?: Prisma.SubscriptionLogUncheckedCreateNestedManyWithoutPurchasedPlanInput
 }
 
 export type SubscriptionPlanCreateOrConnectWithoutFeaturesInput = {
@@ -580,6 +605,7 @@ export type SubscriptionPlanUpdateWithoutFeaturesInput = {
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   prices?: Prisma.SubscriptionPriceUpdateManyWithoutPlanNestedInput
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutPlanNestedInput
+  purchasedLogs?: Prisma.SubscriptionLogUpdateManyWithoutPurchasedPlanNestedInput
 }
 
 export type SubscriptionPlanUncheckedUpdateWithoutFeaturesInput = {
@@ -594,6 +620,7 @@ export type SubscriptionPlanUncheckedUpdateWithoutFeaturesInput = {
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   prices?: Prisma.SubscriptionPriceUncheckedUpdateManyWithoutPlanNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutPlanNestedInput
+  purchasedLogs?: Prisma.SubscriptionLogUncheckedUpdateManyWithoutPurchasedPlanNestedInput
 }
 
 export type SubscriptionPlanCreateWithoutPricesInput = {
@@ -608,6 +635,7 @@ export type SubscriptionPlanCreateWithoutPricesInput = {
   updatedAt?: Date | string | null
   subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutPlanInput
   features?: Prisma.FeatureCreateNestedManyWithoutPlanInput
+  purchasedLogs?: Prisma.SubscriptionLogCreateNestedManyWithoutPurchasedPlanInput
 }
 
 export type SubscriptionPlanUncheckedCreateWithoutPricesInput = {
@@ -622,6 +650,7 @@ export type SubscriptionPlanUncheckedCreateWithoutPricesInput = {
   updatedAt?: Date | string | null
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutPlanInput
   features?: Prisma.FeatureUncheckedCreateNestedManyWithoutPlanInput
+  purchasedLogs?: Prisma.SubscriptionLogUncheckedCreateNestedManyWithoutPurchasedPlanInput
 }
 
 export type SubscriptionPlanCreateOrConnectWithoutPricesInput = {
@@ -652,6 +681,7 @@ export type SubscriptionPlanUpdateWithoutPricesInput = {
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subscriptions?: Prisma.SubscriptionUpdateManyWithoutPlanNestedInput
   features?: Prisma.FeatureUpdateManyWithoutPlanNestedInput
+  purchasedLogs?: Prisma.SubscriptionLogUpdateManyWithoutPurchasedPlanNestedInput
 }
 
 export type SubscriptionPlanUncheckedUpdateWithoutPricesInput = {
@@ -666,6 +696,7 @@ export type SubscriptionPlanUncheckedUpdateWithoutPricesInput = {
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutPlanNestedInput
   features?: Prisma.FeatureUncheckedUpdateManyWithoutPlanNestedInput
+  purchasedLogs?: Prisma.SubscriptionLogUncheckedUpdateManyWithoutPurchasedPlanNestedInput
 }
 
 export type SubscriptionPlanCreateWithoutSubscriptionsInput = {
@@ -680,6 +711,7 @@ export type SubscriptionPlanCreateWithoutSubscriptionsInput = {
   updatedAt?: Date | string | null
   prices?: Prisma.SubscriptionPriceCreateNestedManyWithoutPlanInput
   features?: Prisma.FeatureCreateNestedManyWithoutPlanInput
+  purchasedLogs?: Prisma.SubscriptionLogCreateNestedManyWithoutPurchasedPlanInput
 }
 
 export type SubscriptionPlanUncheckedCreateWithoutSubscriptionsInput = {
@@ -694,6 +726,7 @@ export type SubscriptionPlanUncheckedCreateWithoutSubscriptionsInput = {
   updatedAt?: Date | string | null
   prices?: Prisma.SubscriptionPriceUncheckedCreateNestedManyWithoutPlanInput
   features?: Prisma.FeatureUncheckedCreateNestedManyWithoutPlanInput
+  purchasedLogs?: Prisma.SubscriptionLogUncheckedCreateNestedManyWithoutPurchasedPlanInput
 }
 
 export type SubscriptionPlanCreateOrConnectWithoutSubscriptionsInput = {
@@ -724,6 +757,7 @@ export type SubscriptionPlanUpdateWithoutSubscriptionsInput = {
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   prices?: Prisma.SubscriptionPriceUpdateManyWithoutPlanNestedInput
   features?: Prisma.FeatureUpdateManyWithoutPlanNestedInput
+  purchasedLogs?: Prisma.SubscriptionLogUpdateManyWithoutPurchasedPlanNestedInput
 }
 
 export type SubscriptionPlanUncheckedUpdateWithoutSubscriptionsInput = {
@@ -738,6 +772,83 @@ export type SubscriptionPlanUncheckedUpdateWithoutSubscriptionsInput = {
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   prices?: Prisma.SubscriptionPriceUncheckedUpdateManyWithoutPlanNestedInput
   features?: Prisma.FeatureUncheckedUpdateManyWithoutPlanNestedInput
+  purchasedLogs?: Prisma.SubscriptionLogUncheckedUpdateManyWithoutPurchasedPlanNestedInput
+}
+
+export type SubscriptionPlanCreateWithoutPurchasedLogsInput = {
+  id?: string
+  name: string
+  tierLevel: number
+  maxTurfs: number
+  isFreeTrialAllowed?: boolean
+  freeTrialDuration?: number
+  active?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string | null
+  prices?: Prisma.SubscriptionPriceCreateNestedManyWithoutPlanInput
+  subscriptions?: Prisma.SubscriptionCreateNestedManyWithoutPlanInput
+  features?: Prisma.FeatureCreateNestedManyWithoutPlanInput
+}
+
+export type SubscriptionPlanUncheckedCreateWithoutPurchasedLogsInput = {
+  id?: string
+  name: string
+  tierLevel: number
+  maxTurfs: number
+  isFreeTrialAllowed?: boolean
+  freeTrialDuration?: number
+  active?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string | null
+  prices?: Prisma.SubscriptionPriceUncheckedCreateNestedManyWithoutPlanInput
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedManyWithoutPlanInput
+  features?: Prisma.FeatureUncheckedCreateNestedManyWithoutPlanInput
+}
+
+export type SubscriptionPlanCreateOrConnectWithoutPurchasedLogsInput = {
+  where: Prisma.SubscriptionPlanWhereUniqueInput
+  create: Prisma.XOR<Prisma.SubscriptionPlanCreateWithoutPurchasedLogsInput, Prisma.SubscriptionPlanUncheckedCreateWithoutPurchasedLogsInput>
+}
+
+export type SubscriptionPlanUpsertWithoutPurchasedLogsInput = {
+  update: Prisma.XOR<Prisma.SubscriptionPlanUpdateWithoutPurchasedLogsInput, Prisma.SubscriptionPlanUncheckedUpdateWithoutPurchasedLogsInput>
+  create: Prisma.XOR<Prisma.SubscriptionPlanCreateWithoutPurchasedLogsInput, Prisma.SubscriptionPlanUncheckedCreateWithoutPurchasedLogsInput>
+  where?: Prisma.SubscriptionPlanWhereInput
+}
+
+export type SubscriptionPlanUpdateToOneWithWhereWithoutPurchasedLogsInput = {
+  where?: Prisma.SubscriptionPlanWhereInput
+  data: Prisma.XOR<Prisma.SubscriptionPlanUpdateWithoutPurchasedLogsInput, Prisma.SubscriptionPlanUncheckedUpdateWithoutPurchasedLogsInput>
+}
+
+export type SubscriptionPlanUpdateWithoutPurchasedLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  tierLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  maxTurfs?: Prisma.IntFieldUpdateOperationsInput | number
+  isFreeTrialAllowed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  freeTrialDuration?: Prisma.IntFieldUpdateOperationsInput | number
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  prices?: Prisma.SubscriptionPriceUpdateManyWithoutPlanNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateManyWithoutPlanNestedInput
+  features?: Prisma.FeatureUpdateManyWithoutPlanNestedInput
+}
+
+export type SubscriptionPlanUncheckedUpdateWithoutPurchasedLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  tierLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  maxTurfs?: Prisma.IntFieldUpdateOperationsInput | number
+  isFreeTrialAllowed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  freeTrialDuration?: Prisma.IntFieldUpdateOperationsInput | number
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  prices?: Prisma.SubscriptionPriceUncheckedUpdateManyWithoutPlanNestedInput
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateManyWithoutPlanNestedInput
+  features?: Prisma.FeatureUncheckedUpdateManyWithoutPlanNestedInput
 }
 
 
@@ -749,12 +860,14 @@ export type SubscriptionPlanCountOutputType = {
   prices: number
   subscriptions: number
   features: number
+  purchasedLogs: number
 }
 
 export type SubscriptionPlanCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   prices?: boolean | SubscriptionPlanCountOutputTypeCountPricesArgs
   subscriptions?: boolean | SubscriptionPlanCountOutputTypeCountSubscriptionsArgs
   features?: boolean | SubscriptionPlanCountOutputTypeCountFeaturesArgs
+  purchasedLogs?: boolean | SubscriptionPlanCountOutputTypeCountPurchasedLogsArgs
 }
 
 /**
@@ -788,6 +901,13 @@ export type SubscriptionPlanCountOutputTypeCountFeaturesArgs<ExtArgs extends run
   where?: Prisma.FeatureWhereInput
 }
 
+/**
+ * SubscriptionPlanCountOutputType without action
+ */
+export type SubscriptionPlanCountOutputTypeCountPurchasedLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SubscriptionLogWhereInput
+}
+
 
 export type SubscriptionPlanSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -802,6 +922,7 @@ export type SubscriptionPlanSelect<ExtArgs extends runtime.Types.Extensions.Inte
   prices?: boolean | Prisma.SubscriptionPlan$pricesArgs<ExtArgs>
   subscriptions?: boolean | Prisma.SubscriptionPlan$subscriptionsArgs<ExtArgs>
   features?: boolean | Prisma.SubscriptionPlan$featuresArgs<ExtArgs>
+  purchasedLogs?: boolean | Prisma.SubscriptionPlan$purchasedLogsArgs<ExtArgs>
   _count?: boolean | Prisma.SubscriptionPlanCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["subscriptionPlan"]>
 
@@ -846,6 +967,7 @@ export type SubscriptionPlanInclude<ExtArgs extends runtime.Types.Extensions.Int
   prices?: boolean | Prisma.SubscriptionPlan$pricesArgs<ExtArgs>
   subscriptions?: boolean | Prisma.SubscriptionPlan$subscriptionsArgs<ExtArgs>
   features?: boolean | Prisma.SubscriptionPlan$featuresArgs<ExtArgs>
+  purchasedLogs?: boolean | Prisma.SubscriptionPlan$purchasedLogsArgs<ExtArgs>
   _count?: boolean | Prisma.SubscriptionPlanCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type SubscriptionPlanIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -857,6 +979,7 @@ export type $SubscriptionPlanPayload<ExtArgs extends runtime.Types.Extensions.In
     prices: Prisma.$SubscriptionPricePayload<ExtArgs>[]
     subscriptions: Prisma.$SubscriptionPayload<ExtArgs>[]
     features: Prisma.$FeaturePayload<ExtArgs>[]
+    purchasedLogs: Prisma.$SubscriptionLogPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1265,6 +1388,7 @@ export interface Prisma__SubscriptionPlanClient<T, Null = never, ExtArgs extends
   prices<T extends Prisma.SubscriptionPlan$pricesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SubscriptionPlan$pricesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SubscriptionPricePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   subscriptions<T extends Prisma.SubscriptionPlan$subscriptionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SubscriptionPlan$subscriptionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SubscriptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   features<T extends Prisma.SubscriptionPlan$featuresArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SubscriptionPlan$featuresArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FeaturePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  purchasedLogs<T extends Prisma.SubscriptionPlan$purchasedLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SubscriptionPlan$purchasedLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SubscriptionLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1765,6 +1889,30 @@ export type SubscriptionPlan$featuresArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.FeatureScalarFieldEnum | Prisma.FeatureScalarFieldEnum[]
+}
+
+/**
+ * SubscriptionPlan.purchasedLogs
+ */
+export type SubscriptionPlan$purchasedLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SubscriptionLog
+   */
+  select?: Prisma.SubscriptionLogSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SubscriptionLog
+   */
+  omit?: Prisma.SubscriptionLogOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SubscriptionLogInclude<ExtArgs> | null
+  where?: Prisma.SubscriptionLogWhereInput
+  orderBy?: Prisma.SubscriptionLogOrderByWithRelationInput | Prisma.SubscriptionLogOrderByWithRelationInput[]
+  cursor?: Prisma.SubscriptionLogWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SubscriptionLogScalarFieldEnum | Prisma.SubscriptionLogScalarFieldEnum[]
 }
 
 /**

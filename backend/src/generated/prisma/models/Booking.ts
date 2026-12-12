@@ -47,7 +47,8 @@ export type BookingSumAggregateOutputType = {
 export type BookingMinAggregateOutputType = {
   id: string | null
   bookingNumber: string | null
-  mobile: string | null
+  bookingName: string | null
+  bookingPhone: string | null
   status: $Enums.BookingStatus | null
   baseAmount: runtime.Decimal | null
   packageAmount: runtime.Decimal | null
@@ -61,12 +62,14 @@ export type BookingMinAggregateOutputType = {
   updatedAt: Date | null
   userId: string | null
   bookedById: string | null
+  offerId: string | null
 }
 
 export type BookingMaxAggregateOutputType = {
   id: string | null
   bookingNumber: string | null
-  mobile: string | null
+  bookingName: string | null
+  bookingPhone: string | null
   status: $Enums.BookingStatus | null
   baseAmount: runtime.Decimal | null
   packageAmount: runtime.Decimal | null
@@ -80,12 +83,14 @@ export type BookingMaxAggregateOutputType = {
   updatedAt: Date | null
   userId: string | null
   bookedById: string | null
+  offerId: string | null
 }
 
 export type BookingCountAggregateOutputType = {
   id: number
   bookingNumber: number
-  mobile: number
+  bookingName: number
+  bookingPhone: number
   status: number
   baseAmount: number
   packageAmount: number
@@ -99,6 +104,7 @@ export type BookingCountAggregateOutputType = {
   updatedAt: number
   userId: number
   bookedById: number
+  offerId: number
   _all: number
 }
 
@@ -124,7 +130,8 @@ export type BookingSumAggregateInputType = {
 export type BookingMinAggregateInputType = {
   id?: true
   bookingNumber?: true
-  mobile?: true
+  bookingName?: true
+  bookingPhone?: true
   status?: true
   baseAmount?: true
   packageAmount?: true
@@ -138,12 +145,14 @@ export type BookingMinAggregateInputType = {
   updatedAt?: true
   userId?: true
   bookedById?: true
+  offerId?: true
 }
 
 export type BookingMaxAggregateInputType = {
   id?: true
   bookingNumber?: true
-  mobile?: true
+  bookingName?: true
+  bookingPhone?: true
   status?: true
   baseAmount?: true
   packageAmount?: true
@@ -157,12 +166,14 @@ export type BookingMaxAggregateInputType = {
   updatedAt?: true
   userId?: true
   bookedById?: true
+  offerId?: true
 }
 
 export type BookingCountAggregateInputType = {
   id?: true
   bookingNumber?: true
-  mobile?: true
+  bookingName?: true
+  bookingPhone?: true
   status?: true
   baseAmount?: true
   packageAmount?: true
@@ -176,6 +187,7 @@ export type BookingCountAggregateInputType = {
   updatedAt?: true
   userId?: true
   bookedById?: true
+  offerId?: true
   _all?: true
 }
 
@@ -268,7 +280,8 @@ export type BookingGroupByArgs<ExtArgs extends runtime.Types.Extensions.Internal
 export type BookingGroupByOutputType = {
   id: string
   bookingNumber: string
-  mobile: string | null
+  bookingName: string | null
+  bookingPhone: string | null
   status: $Enums.BookingStatus
   baseAmount: runtime.Decimal
   packageAmount: runtime.Decimal
@@ -282,6 +295,7 @@ export type BookingGroupByOutputType = {
   updatedAt: Date
   userId: string
   bookedById: string | null
+  offerId: string | null
   _count: BookingCountAggregateOutputType | null
   _avg: BookingAvgAggregateOutputType | null
   _sum: BookingSumAggregateOutputType | null
@@ -310,7 +324,8 @@ export type BookingWhereInput = {
   NOT?: Prisma.BookingWhereInput | Prisma.BookingWhereInput[]
   id?: Prisma.StringFilter<"Booking"> | string
   bookingNumber?: Prisma.StringFilter<"Booking"> | string
-  mobile?: Prisma.StringNullableFilter<"Booking"> | string | null
+  bookingName?: Prisma.StringNullableFilter<"Booking"> | string | null
+  bookingPhone?: Prisma.StringNullableFilter<"Booking"> | string | null
   status?: Prisma.EnumBookingStatusFilter<"Booking"> | $Enums.BookingStatus
   baseAmount?: Prisma.DecimalFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   packageAmount?: Prisma.DecimalFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -324,17 +339,21 @@ export type BookingWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
   userId?: Prisma.StringFilter<"Booking"> | string
   bookedById?: Prisma.StringNullableFilter<"Booking"> | string | null
+  offerId?: Prisma.StringNullableFilter<"Booking"> | string | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   bookedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   bookingSlots?: Prisma.BookingSlotListRelationFilter
   invoice?: Prisma.XOR<Prisma.InvoiceNullableScalarRelationFilter, Prisma.InvoiceWhereInput> | null
+  offer?: Prisma.XOR<Prisma.OfferNullableScalarRelationFilter, Prisma.OfferWhereInput> | null
   refunds?: Prisma.RefundListRelationFilter
+  offerRewards?: Prisma.OfferRewardListRelationFilter
 }
 
 export type BookingOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   bookingNumber?: Prisma.SortOrder
-  mobile?: Prisma.SortOrderInput | Prisma.SortOrder
+  bookingName?: Prisma.SortOrderInput | Prisma.SortOrder
+  bookingPhone?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   baseAmount?: Prisma.SortOrder
   packageAmount?: Prisma.SortOrder
@@ -348,21 +367,26 @@ export type BookingOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   bookedById?: Prisma.SortOrderInput | Prisma.SortOrder
+  offerId?: Prisma.SortOrderInput | Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   bookedBy?: Prisma.UserOrderByWithRelationInput
   bookingSlots?: Prisma.BookingSlotOrderByRelationAggregateInput
   invoice?: Prisma.InvoiceOrderByWithRelationInput
+  offer?: Prisma.OfferOrderByWithRelationInput
   refunds?: Prisma.RefundOrderByRelationAggregateInput
+  offerRewards?: Prisma.OfferRewardOrderByRelationAggregateInput
 }
 
 export type BookingWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   bookingNumber?: string
   idempotencyKey?: string
+  offerId?: string
   AND?: Prisma.BookingWhereInput | Prisma.BookingWhereInput[]
   OR?: Prisma.BookingWhereInput[]
   NOT?: Prisma.BookingWhereInput | Prisma.BookingWhereInput[]
-  mobile?: Prisma.StringNullableFilter<"Booking"> | string | null
+  bookingName?: Prisma.StringNullableFilter<"Booking"> | string | null
+  bookingPhone?: Prisma.StringNullableFilter<"Booking"> | string | null
   status?: Prisma.EnumBookingStatusFilter<"Booking"> | $Enums.BookingStatus
   baseAmount?: Prisma.DecimalFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   packageAmount?: Prisma.DecimalFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -379,13 +403,16 @@ export type BookingWhereUniqueInput = Prisma.AtLeast<{
   bookedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   bookingSlots?: Prisma.BookingSlotListRelationFilter
   invoice?: Prisma.XOR<Prisma.InvoiceNullableScalarRelationFilter, Prisma.InvoiceWhereInput> | null
+  offer?: Prisma.XOR<Prisma.OfferNullableScalarRelationFilter, Prisma.OfferWhereInput> | null
   refunds?: Prisma.RefundListRelationFilter
-}, "id" | "bookingNumber" | "idempotencyKey">
+  offerRewards?: Prisma.OfferRewardListRelationFilter
+}, "id" | "bookingNumber" | "idempotencyKey" | "offerId">
 
 export type BookingOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   bookingNumber?: Prisma.SortOrder
-  mobile?: Prisma.SortOrderInput | Prisma.SortOrder
+  bookingName?: Prisma.SortOrderInput | Prisma.SortOrder
+  bookingPhone?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   baseAmount?: Prisma.SortOrder
   packageAmount?: Prisma.SortOrder
@@ -399,6 +426,7 @@ export type BookingOrderByWithAggregationInput = {
   updatedAt?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   bookedById?: Prisma.SortOrderInput | Prisma.SortOrder
+  offerId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.BookingCountOrderByAggregateInput
   _avg?: Prisma.BookingAvgOrderByAggregateInput
   _max?: Prisma.BookingMaxOrderByAggregateInput
@@ -412,7 +440,8 @@ export type BookingScalarWhereWithAggregatesInput = {
   NOT?: Prisma.BookingScalarWhereWithAggregatesInput | Prisma.BookingScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Booking"> | string
   bookingNumber?: Prisma.StringWithAggregatesFilter<"Booking"> | string
-  mobile?: Prisma.StringNullableWithAggregatesFilter<"Booking"> | string | null
+  bookingName?: Prisma.StringNullableWithAggregatesFilter<"Booking"> | string | null
+  bookingPhone?: Prisma.StringNullableWithAggregatesFilter<"Booking"> | string | null
   status?: Prisma.EnumBookingStatusWithAggregatesFilter<"Booking"> | $Enums.BookingStatus
   baseAmount?: Prisma.DecimalWithAggregatesFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   packageAmount?: Prisma.DecimalWithAggregatesFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -426,12 +455,14 @@ export type BookingScalarWhereWithAggregatesInput = {
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Booking"> | Date | string
   userId?: Prisma.StringWithAggregatesFilter<"Booking"> | string
   bookedById?: Prisma.StringNullableWithAggregatesFilter<"Booking"> | string | null
+  offerId?: Prisma.StringNullableWithAggregatesFilter<"Booking"> | string | null
 }
 
 export type BookingCreateInput = {
   id?: string
   bookingNumber?: string
-  mobile?: string | null
+  bookingName?: string | null
+  bookingPhone?: string | null
   status?: $Enums.BookingStatus
   baseAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   packageAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -447,13 +478,16 @@ export type BookingCreateInput = {
   bookedBy?: Prisma.UserCreateNestedOneWithoutBookedForOthersInput
   bookingSlots?: Prisma.BookingSlotCreateNestedManyWithoutBookingInput
   invoice?: Prisma.InvoiceCreateNestedOneWithoutBookingInput
+  offer?: Prisma.OfferCreateNestedOneWithoutBookingInput
   refunds?: Prisma.RefundCreateNestedManyWithoutBookingInput
+  offerRewards?: Prisma.OfferRewardCreateNestedManyWithoutBookingInput
 }
 
 export type BookingUncheckedCreateInput = {
   id?: string
   bookingNumber?: string
-  mobile?: string | null
+  bookingName?: string | null
+  bookingPhone?: string | null
   status?: $Enums.BookingStatus
   baseAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   packageAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -467,15 +501,18 @@ export type BookingUncheckedCreateInput = {
   updatedAt?: Date | string
   userId: string
   bookedById?: string | null
+  offerId?: string | null
   bookingSlots?: Prisma.BookingSlotUncheckedCreateNestedManyWithoutBookingInput
   invoice?: Prisma.InvoiceUncheckedCreateNestedOneWithoutBookingInput
   refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutBookingInput
+  offerRewards?: Prisma.OfferRewardUncheckedCreateNestedManyWithoutBookingInput
 }
 
 export type BookingUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   bookingNumber?: Prisma.StringFieldUpdateOperationsInput | string
-  mobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bookingName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bookingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   baseAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   packageAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -491,13 +528,16 @@ export type BookingUpdateInput = {
   bookedBy?: Prisma.UserUpdateOneWithoutBookedForOthersNestedInput
   bookingSlots?: Prisma.BookingSlotUpdateManyWithoutBookingNestedInput
   invoice?: Prisma.InvoiceUpdateOneWithoutBookingNestedInput
+  offer?: Prisma.OfferUpdateOneWithoutBookingNestedInput
   refunds?: Prisma.RefundUpdateManyWithoutBookingNestedInput
+  offerRewards?: Prisma.OfferRewardUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   bookingNumber?: Prisma.StringFieldUpdateOperationsInput | string
-  mobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bookingName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bookingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   baseAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   packageAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -511,15 +551,18 @@ export type BookingUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   bookedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bookingSlots?: Prisma.BookingSlotUncheckedUpdateManyWithoutBookingNestedInput
   invoice?: Prisma.InvoiceUncheckedUpdateOneWithoutBookingNestedInput
   refunds?: Prisma.RefundUncheckedUpdateManyWithoutBookingNestedInput
+  offerRewards?: Prisma.OfferRewardUncheckedUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingCreateManyInput = {
   id?: string
   bookingNumber?: string
-  mobile?: string | null
+  bookingName?: string | null
+  bookingPhone?: string | null
   status?: $Enums.BookingStatus
   baseAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   packageAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -533,12 +576,14 @@ export type BookingCreateManyInput = {
   updatedAt?: Date | string
   userId: string
   bookedById?: string | null
+  offerId?: string | null
 }
 
 export type BookingUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   bookingNumber?: Prisma.StringFieldUpdateOperationsInput | string
-  mobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bookingName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bookingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   baseAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   packageAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -555,7 +600,8 @@ export type BookingUpdateManyMutationInput = {
 export type BookingUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   bookingNumber?: Prisma.StringFieldUpdateOperationsInput | string
-  mobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bookingName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bookingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   baseAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   packageAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -569,12 +615,14 @@ export type BookingUncheckedUpdateManyInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   bookedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type BookingCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   bookingNumber?: Prisma.SortOrder
-  mobile?: Prisma.SortOrder
+  bookingName?: Prisma.SortOrder
+  bookingPhone?: Prisma.SortOrder
   status?: Prisma.SortOrder
   baseAmount?: Prisma.SortOrder
   packageAmount?: Prisma.SortOrder
@@ -588,6 +636,7 @@ export type BookingCountOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   bookedById?: Prisma.SortOrder
+  offerId?: Prisma.SortOrder
 }
 
 export type BookingAvgOrderByAggregateInput = {
@@ -602,7 +651,8 @@ export type BookingAvgOrderByAggregateInput = {
 export type BookingMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   bookingNumber?: Prisma.SortOrder
-  mobile?: Prisma.SortOrder
+  bookingName?: Prisma.SortOrder
+  bookingPhone?: Prisma.SortOrder
   status?: Prisma.SortOrder
   baseAmount?: Prisma.SortOrder
   packageAmount?: Prisma.SortOrder
@@ -616,12 +666,14 @@ export type BookingMaxOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   bookedById?: Prisma.SortOrder
+  offerId?: Prisma.SortOrder
 }
 
 export type BookingMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   bookingNumber?: Prisma.SortOrder
-  mobile?: Prisma.SortOrder
+  bookingName?: Prisma.SortOrder
+  bookingPhone?: Prisma.SortOrder
   status?: Prisma.SortOrder
   baseAmount?: Prisma.SortOrder
   packageAmount?: Prisma.SortOrder
@@ -635,6 +687,7 @@ export type BookingMinOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   bookedById?: Prisma.SortOrder
+  offerId?: Prisma.SortOrder
 }
 
 export type BookingSumOrderByAggregateInput = {
@@ -666,28 +719,8 @@ export type BookingOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type StringFieldUpdateOperationsInput = {
-  set?: string
-}
-
-export type NullableStringFieldUpdateOperationsInput = {
-  set?: string | null
-}
-
 export type EnumBookingStatusFieldUpdateOperationsInput = {
   set?: $Enums.BookingStatus
-}
-
-export type DecimalFieldUpdateOperationsInput = {
-  set?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  increment?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  decrement?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  multiply?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
-}
-
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
 }
 
 export type IntFieldUpdateOperationsInput = {
@@ -696,10 +729,6 @@ export type IntFieldUpdateOperationsInput = {
   decrement?: number
   multiply?: number
   divide?: number
-}
-
-export type DateTimeFieldUpdateOperationsInput = {
-  set?: Date | string
 }
 
 export type BookingCreateNestedOneWithoutBookingSlotsInput = {
@@ -744,6 +773,54 @@ export type BookingUpdateOneRequiredWithoutRefundsNestedInput = {
   upsert?: Prisma.BookingUpsertWithoutRefundsInput
   connect?: Prisma.BookingWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.BookingUpdateToOneWithWhereWithoutRefundsInput, Prisma.BookingUpdateWithoutRefundsInput>, Prisma.BookingUncheckedUpdateWithoutRefundsInput>
+}
+
+export type BookingCreateNestedOneWithoutOfferInput = {
+  create?: Prisma.XOR<Prisma.BookingCreateWithoutOfferInput, Prisma.BookingUncheckedCreateWithoutOfferInput>
+  connectOrCreate?: Prisma.BookingCreateOrConnectWithoutOfferInput
+  connect?: Prisma.BookingWhereUniqueInput
+}
+
+export type BookingUncheckedCreateNestedOneWithoutOfferInput = {
+  create?: Prisma.XOR<Prisma.BookingCreateWithoutOfferInput, Prisma.BookingUncheckedCreateWithoutOfferInput>
+  connectOrCreate?: Prisma.BookingCreateOrConnectWithoutOfferInput
+  connect?: Prisma.BookingWhereUniqueInput
+}
+
+export type BookingUpdateOneWithoutOfferNestedInput = {
+  create?: Prisma.XOR<Prisma.BookingCreateWithoutOfferInput, Prisma.BookingUncheckedCreateWithoutOfferInput>
+  connectOrCreate?: Prisma.BookingCreateOrConnectWithoutOfferInput
+  upsert?: Prisma.BookingUpsertWithoutOfferInput
+  disconnect?: Prisma.BookingWhereInput | boolean
+  delete?: Prisma.BookingWhereInput | boolean
+  connect?: Prisma.BookingWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BookingUpdateToOneWithWhereWithoutOfferInput, Prisma.BookingUpdateWithoutOfferInput>, Prisma.BookingUncheckedUpdateWithoutOfferInput>
+}
+
+export type BookingUncheckedUpdateOneWithoutOfferNestedInput = {
+  create?: Prisma.XOR<Prisma.BookingCreateWithoutOfferInput, Prisma.BookingUncheckedCreateWithoutOfferInput>
+  connectOrCreate?: Prisma.BookingCreateOrConnectWithoutOfferInput
+  upsert?: Prisma.BookingUpsertWithoutOfferInput
+  disconnect?: Prisma.BookingWhereInput | boolean
+  delete?: Prisma.BookingWhereInput | boolean
+  connect?: Prisma.BookingWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BookingUpdateToOneWithWhereWithoutOfferInput, Prisma.BookingUpdateWithoutOfferInput>, Prisma.BookingUncheckedUpdateWithoutOfferInput>
+}
+
+export type BookingCreateNestedOneWithoutOfferRewardsInput = {
+  create?: Prisma.XOR<Prisma.BookingCreateWithoutOfferRewardsInput, Prisma.BookingUncheckedCreateWithoutOfferRewardsInput>
+  connectOrCreate?: Prisma.BookingCreateOrConnectWithoutOfferRewardsInput
+  connect?: Prisma.BookingWhereUniqueInput
+}
+
+export type BookingUpdateOneWithoutOfferRewardsNestedInput = {
+  create?: Prisma.XOR<Prisma.BookingCreateWithoutOfferRewardsInput, Prisma.BookingUncheckedCreateWithoutOfferRewardsInput>
+  connectOrCreate?: Prisma.BookingCreateOrConnectWithoutOfferRewardsInput
+  upsert?: Prisma.BookingUpsertWithoutOfferRewardsInput
+  disconnect?: Prisma.BookingWhereInput | boolean
+  delete?: Prisma.BookingWhereInput | boolean
+  connect?: Prisma.BookingWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BookingUpdateToOneWithWhereWithoutOfferRewardsInput, Prisma.BookingUpdateWithoutOfferRewardsInput>, Prisma.BookingUncheckedUpdateWithoutOfferRewardsInput>
 }
 
 export type BookingCreateNestedManyWithoutUserInput = {
@@ -833,7 +910,8 @@ export type BookingUncheckedUpdateManyWithoutBookedByNestedInput = {
 export type BookingCreateWithoutBookingSlotsInput = {
   id?: string
   bookingNumber?: string
-  mobile?: string | null
+  bookingName?: string | null
+  bookingPhone?: string | null
   status?: $Enums.BookingStatus
   baseAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   packageAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -848,13 +926,16 @@ export type BookingCreateWithoutBookingSlotsInput = {
   user: Prisma.UserCreateNestedOneWithoutBookingsInput
   bookedBy?: Prisma.UserCreateNestedOneWithoutBookedForOthersInput
   invoice?: Prisma.InvoiceCreateNestedOneWithoutBookingInput
+  offer?: Prisma.OfferCreateNestedOneWithoutBookingInput
   refunds?: Prisma.RefundCreateNestedManyWithoutBookingInput
+  offerRewards?: Prisma.OfferRewardCreateNestedManyWithoutBookingInput
 }
 
 export type BookingUncheckedCreateWithoutBookingSlotsInput = {
   id?: string
   bookingNumber?: string
-  mobile?: string | null
+  bookingName?: string | null
+  bookingPhone?: string | null
   status?: $Enums.BookingStatus
   baseAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   packageAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -868,8 +949,10 @@ export type BookingUncheckedCreateWithoutBookingSlotsInput = {
   updatedAt?: Date | string
   userId: string
   bookedById?: string | null
+  offerId?: string | null
   invoice?: Prisma.InvoiceUncheckedCreateNestedOneWithoutBookingInput
   refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutBookingInput
+  offerRewards?: Prisma.OfferRewardUncheckedCreateNestedManyWithoutBookingInput
 }
 
 export type BookingCreateOrConnectWithoutBookingSlotsInput = {
@@ -891,7 +974,8 @@ export type BookingUpdateToOneWithWhereWithoutBookingSlotsInput = {
 export type BookingUpdateWithoutBookingSlotsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   bookingNumber?: Prisma.StringFieldUpdateOperationsInput | string
-  mobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bookingName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bookingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   baseAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   packageAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -906,13 +990,16 @@ export type BookingUpdateWithoutBookingSlotsInput = {
   user?: Prisma.UserUpdateOneRequiredWithoutBookingsNestedInput
   bookedBy?: Prisma.UserUpdateOneWithoutBookedForOthersNestedInput
   invoice?: Prisma.InvoiceUpdateOneWithoutBookingNestedInput
+  offer?: Prisma.OfferUpdateOneWithoutBookingNestedInput
   refunds?: Prisma.RefundUpdateManyWithoutBookingNestedInput
+  offerRewards?: Prisma.OfferRewardUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingUncheckedUpdateWithoutBookingSlotsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   bookingNumber?: Prisma.StringFieldUpdateOperationsInput | string
-  mobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bookingName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bookingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   baseAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   packageAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -926,14 +1013,17 @@ export type BookingUncheckedUpdateWithoutBookingSlotsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   bookedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   invoice?: Prisma.InvoiceUncheckedUpdateOneWithoutBookingNestedInput
   refunds?: Prisma.RefundUncheckedUpdateManyWithoutBookingNestedInput
+  offerRewards?: Prisma.OfferRewardUncheckedUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingCreateWithoutInvoiceInput = {
   id?: string
   bookingNumber?: string
-  mobile?: string | null
+  bookingName?: string | null
+  bookingPhone?: string | null
   status?: $Enums.BookingStatus
   baseAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   packageAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -948,13 +1038,16 @@ export type BookingCreateWithoutInvoiceInput = {
   user: Prisma.UserCreateNestedOneWithoutBookingsInput
   bookedBy?: Prisma.UserCreateNestedOneWithoutBookedForOthersInput
   bookingSlots?: Prisma.BookingSlotCreateNestedManyWithoutBookingInput
+  offer?: Prisma.OfferCreateNestedOneWithoutBookingInput
   refunds?: Prisma.RefundCreateNestedManyWithoutBookingInput
+  offerRewards?: Prisma.OfferRewardCreateNestedManyWithoutBookingInput
 }
 
 export type BookingUncheckedCreateWithoutInvoiceInput = {
   id?: string
   bookingNumber?: string
-  mobile?: string | null
+  bookingName?: string | null
+  bookingPhone?: string | null
   status?: $Enums.BookingStatus
   baseAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   packageAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -968,8 +1061,10 @@ export type BookingUncheckedCreateWithoutInvoiceInput = {
   updatedAt?: Date | string
   userId: string
   bookedById?: string | null
+  offerId?: string | null
   bookingSlots?: Prisma.BookingSlotUncheckedCreateNestedManyWithoutBookingInput
   refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutBookingInput
+  offerRewards?: Prisma.OfferRewardUncheckedCreateNestedManyWithoutBookingInput
 }
 
 export type BookingCreateOrConnectWithoutInvoiceInput = {
@@ -991,7 +1086,8 @@ export type BookingUpdateToOneWithWhereWithoutInvoiceInput = {
 export type BookingUpdateWithoutInvoiceInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   bookingNumber?: Prisma.StringFieldUpdateOperationsInput | string
-  mobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bookingName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bookingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   baseAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   packageAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1006,13 +1102,16 @@ export type BookingUpdateWithoutInvoiceInput = {
   user?: Prisma.UserUpdateOneRequiredWithoutBookingsNestedInput
   bookedBy?: Prisma.UserUpdateOneWithoutBookedForOthersNestedInput
   bookingSlots?: Prisma.BookingSlotUpdateManyWithoutBookingNestedInput
+  offer?: Prisma.OfferUpdateOneWithoutBookingNestedInput
   refunds?: Prisma.RefundUpdateManyWithoutBookingNestedInput
+  offerRewards?: Prisma.OfferRewardUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingUncheckedUpdateWithoutInvoiceInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   bookingNumber?: Prisma.StringFieldUpdateOperationsInput | string
-  mobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bookingName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bookingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   baseAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   packageAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1026,14 +1125,17 @@ export type BookingUncheckedUpdateWithoutInvoiceInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   bookedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bookingSlots?: Prisma.BookingSlotUncheckedUpdateManyWithoutBookingNestedInput
   refunds?: Prisma.RefundUncheckedUpdateManyWithoutBookingNestedInput
+  offerRewards?: Prisma.OfferRewardUncheckedUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingCreateWithoutRefundsInput = {
   id?: string
   bookingNumber?: string
-  mobile?: string | null
+  bookingName?: string | null
+  bookingPhone?: string | null
   status?: $Enums.BookingStatus
   baseAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   packageAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1049,12 +1151,15 @@ export type BookingCreateWithoutRefundsInput = {
   bookedBy?: Prisma.UserCreateNestedOneWithoutBookedForOthersInput
   bookingSlots?: Prisma.BookingSlotCreateNestedManyWithoutBookingInput
   invoice?: Prisma.InvoiceCreateNestedOneWithoutBookingInput
+  offer?: Prisma.OfferCreateNestedOneWithoutBookingInput
+  offerRewards?: Prisma.OfferRewardCreateNestedManyWithoutBookingInput
 }
 
 export type BookingUncheckedCreateWithoutRefundsInput = {
   id?: string
   bookingNumber?: string
-  mobile?: string | null
+  bookingName?: string | null
+  bookingPhone?: string | null
   status?: $Enums.BookingStatus
   baseAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   packageAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1068,8 +1173,10 @@ export type BookingUncheckedCreateWithoutRefundsInput = {
   updatedAt?: Date | string
   userId: string
   bookedById?: string | null
+  offerId?: string | null
   bookingSlots?: Prisma.BookingSlotUncheckedCreateNestedManyWithoutBookingInput
   invoice?: Prisma.InvoiceUncheckedCreateNestedOneWithoutBookingInput
+  offerRewards?: Prisma.OfferRewardUncheckedCreateNestedManyWithoutBookingInput
 }
 
 export type BookingCreateOrConnectWithoutRefundsInput = {
@@ -1091,7 +1198,8 @@ export type BookingUpdateToOneWithWhereWithoutRefundsInput = {
 export type BookingUpdateWithoutRefundsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   bookingNumber?: Prisma.StringFieldUpdateOperationsInput | string
-  mobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bookingName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bookingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   baseAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   packageAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1107,12 +1215,127 @@ export type BookingUpdateWithoutRefundsInput = {
   bookedBy?: Prisma.UserUpdateOneWithoutBookedForOthersNestedInput
   bookingSlots?: Prisma.BookingSlotUpdateManyWithoutBookingNestedInput
   invoice?: Prisma.InvoiceUpdateOneWithoutBookingNestedInput
+  offer?: Prisma.OfferUpdateOneWithoutBookingNestedInput
+  offerRewards?: Prisma.OfferRewardUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingUncheckedUpdateWithoutRefundsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   bookingNumber?: Prisma.StringFieldUpdateOperationsInput | string
-  mobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bookingName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bookingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  baseAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  packageAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  bookingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  numberOfSlot?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  bookedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bookingSlots?: Prisma.BookingSlotUncheckedUpdateManyWithoutBookingNestedInput
+  invoice?: Prisma.InvoiceUncheckedUpdateOneWithoutBookingNestedInput
+  offerRewards?: Prisma.OfferRewardUncheckedUpdateManyWithoutBookingNestedInput
+}
+
+export type BookingCreateWithoutOfferInput = {
+  id?: string
+  bookingNumber?: string
+  bookingName?: string | null
+  bookingPhone?: string | null
+  status?: $Enums.BookingStatus
+  baseAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  packageAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  bookingExpiresAt?: Date | string | null
+  idempotencyKey: string
+  numberOfSlot?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutBookingsInput
+  bookedBy?: Prisma.UserCreateNestedOneWithoutBookedForOthersInput
+  bookingSlots?: Prisma.BookingSlotCreateNestedManyWithoutBookingInput
+  invoice?: Prisma.InvoiceCreateNestedOneWithoutBookingInput
+  refunds?: Prisma.RefundCreateNestedManyWithoutBookingInput
+  offerRewards?: Prisma.OfferRewardCreateNestedManyWithoutBookingInput
+}
+
+export type BookingUncheckedCreateWithoutOfferInput = {
+  id?: string
+  bookingNumber?: string
+  bookingName?: string | null
+  bookingPhone?: string | null
+  status?: $Enums.BookingStatus
+  baseAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  packageAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  bookingExpiresAt?: Date | string | null
+  idempotencyKey: string
+  numberOfSlot?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  userId: string
+  bookedById?: string | null
+  bookingSlots?: Prisma.BookingSlotUncheckedCreateNestedManyWithoutBookingInput
+  invoice?: Prisma.InvoiceUncheckedCreateNestedOneWithoutBookingInput
+  refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutBookingInput
+  offerRewards?: Prisma.OfferRewardUncheckedCreateNestedManyWithoutBookingInput
+}
+
+export type BookingCreateOrConnectWithoutOfferInput = {
+  where: Prisma.BookingWhereUniqueInput
+  create: Prisma.XOR<Prisma.BookingCreateWithoutOfferInput, Prisma.BookingUncheckedCreateWithoutOfferInput>
+}
+
+export type BookingUpsertWithoutOfferInput = {
+  update: Prisma.XOR<Prisma.BookingUpdateWithoutOfferInput, Prisma.BookingUncheckedUpdateWithoutOfferInput>
+  create: Prisma.XOR<Prisma.BookingCreateWithoutOfferInput, Prisma.BookingUncheckedCreateWithoutOfferInput>
+  where?: Prisma.BookingWhereInput
+}
+
+export type BookingUpdateToOneWithWhereWithoutOfferInput = {
+  where?: Prisma.BookingWhereInput
+  data: Prisma.XOR<Prisma.BookingUpdateWithoutOfferInput, Prisma.BookingUncheckedUpdateWithoutOfferInput>
+}
+
+export type BookingUpdateWithoutOfferInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  bookingNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  bookingName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bookingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  baseAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  packageAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  bookingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  numberOfSlot?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutBookingsNestedInput
+  bookedBy?: Prisma.UserUpdateOneWithoutBookedForOthersNestedInput
+  bookingSlots?: Prisma.BookingSlotUpdateManyWithoutBookingNestedInput
+  invoice?: Prisma.InvoiceUpdateOneWithoutBookingNestedInput
+  refunds?: Prisma.RefundUpdateManyWithoutBookingNestedInput
+  offerRewards?: Prisma.OfferRewardUpdateManyWithoutBookingNestedInput
+}
+
+export type BookingUncheckedUpdateWithoutOfferInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  bookingNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  bookingName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bookingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   baseAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   packageAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1128,12 +1351,127 @@ export type BookingUncheckedUpdateWithoutRefundsInput = {
   bookedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bookingSlots?: Prisma.BookingSlotUncheckedUpdateManyWithoutBookingNestedInput
   invoice?: Prisma.InvoiceUncheckedUpdateOneWithoutBookingNestedInput
+  refunds?: Prisma.RefundUncheckedUpdateManyWithoutBookingNestedInput
+  offerRewards?: Prisma.OfferRewardUncheckedUpdateManyWithoutBookingNestedInput
+}
+
+export type BookingCreateWithoutOfferRewardsInput = {
+  id?: string
+  bookingNumber?: string
+  bookingName?: string | null
+  bookingPhone?: string | null
+  status?: $Enums.BookingStatus
+  baseAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  packageAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  bookingExpiresAt?: Date | string | null
+  idempotencyKey: string
+  numberOfSlot?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutBookingsInput
+  bookedBy?: Prisma.UserCreateNestedOneWithoutBookedForOthersInput
+  bookingSlots?: Prisma.BookingSlotCreateNestedManyWithoutBookingInput
+  invoice?: Prisma.InvoiceCreateNestedOneWithoutBookingInput
+  offer?: Prisma.OfferCreateNestedOneWithoutBookingInput
+  refunds?: Prisma.RefundCreateNestedManyWithoutBookingInput
+}
+
+export type BookingUncheckedCreateWithoutOfferRewardsInput = {
+  id?: string
+  bookingNumber?: string
+  bookingName?: string | null
+  bookingPhone?: string | null
+  status?: $Enums.BookingStatus
+  baseAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  packageAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  subtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  bookingExpiresAt?: Date | string | null
+  idempotencyKey: string
+  numberOfSlot?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  userId: string
+  bookedById?: string | null
+  offerId?: string | null
+  bookingSlots?: Prisma.BookingSlotUncheckedCreateNestedManyWithoutBookingInput
+  invoice?: Prisma.InvoiceUncheckedCreateNestedOneWithoutBookingInput
+  refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutBookingInput
+}
+
+export type BookingCreateOrConnectWithoutOfferRewardsInput = {
+  where: Prisma.BookingWhereUniqueInput
+  create: Prisma.XOR<Prisma.BookingCreateWithoutOfferRewardsInput, Prisma.BookingUncheckedCreateWithoutOfferRewardsInput>
+}
+
+export type BookingUpsertWithoutOfferRewardsInput = {
+  update: Prisma.XOR<Prisma.BookingUpdateWithoutOfferRewardsInput, Prisma.BookingUncheckedUpdateWithoutOfferRewardsInput>
+  create: Prisma.XOR<Prisma.BookingCreateWithoutOfferRewardsInput, Prisma.BookingUncheckedCreateWithoutOfferRewardsInput>
+  where?: Prisma.BookingWhereInput
+}
+
+export type BookingUpdateToOneWithWhereWithoutOfferRewardsInput = {
+  where?: Prisma.BookingWhereInput
+  data: Prisma.XOR<Prisma.BookingUpdateWithoutOfferRewardsInput, Prisma.BookingUncheckedUpdateWithoutOfferRewardsInput>
+}
+
+export type BookingUpdateWithoutOfferRewardsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  bookingNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  bookingName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bookingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  baseAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  packageAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  bookingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  numberOfSlot?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutBookingsNestedInput
+  bookedBy?: Prisma.UserUpdateOneWithoutBookedForOthersNestedInput
+  bookingSlots?: Prisma.BookingSlotUpdateManyWithoutBookingNestedInput
+  invoice?: Prisma.InvoiceUpdateOneWithoutBookingNestedInput
+  offer?: Prisma.OfferUpdateOneWithoutBookingNestedInput
+  refunds?: Prisma.RefundUpdateManyWithoutBookingNestedInput
+}
+
+export type BookingUncheckedUpdateWithoutOfferRewardsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  bookingNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  bookingName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bookingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  baseAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  packageAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  subtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  bookingExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  numberOfSlot?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  bookedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bookingSlots?: Prisma.BookingSlotUncheckedUpdateManyWithoutBookingNestedInput
+  invoice?: Prisma.InvoiceUncheckedUpdateOneWithoutBookingNestedInput
+  refunds?: Prisma.RefundUncheckedUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingCreateWithoutUserInput = {
   id?: string
   bookingNumber?: string
-  mobile?: string | null
+  bookingName?: string | null
+  bookingPhone?: string | null
   status?: $Enums.BookingStatus
   baseAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   packageAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1148,13 +1486,16 @@ export type BookingCreateWithoutUserInput = {
   bookedBy?: Prisma.UserCreateNestedOneWithoutBookedForOthersInput
   bookingSlots?: Prisma.BookingSlotCreateNestedManyWithoutBookingInput
   invoice?: Prisma.InvoiceCreateNestedOneWithoutBookingInput
+  offer?: Prisma.OfferCreateNestedOneWithoutBookingInput
   refunds?: Prisma.RefundCreateNestedManyWithoutBookingInput
+  offerRewards?: Prisma.OfferRewardCreateNestedManyWithoutBookingInput
 }
 
 export type BookingUncheckedCreateWithoutUserInput = {
   id?: string
   bookingNumber?: string
-  mobile?: string | null
+  bookingName?: string | null
+  bookingPhone?: string | null
   status?: $Enums.BookingStatus
   baseAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   packageAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1167,9 +1508,11 @@ export type BookingUncheckedCreateWithoutUserInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   bookedById?: string | null
+  offerId?: string | null
   bookingSlots?: Prisma.BookingSlotUncheckedCreateNestedManyWithoutBookingInput
   invoice?: Prisma.InvoiceUncheckedCreateNestedOneWithoutBookingInput
   refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutBookingInput
+  offerRewards?: Prisma.OfferRewardUncheckedCreateNestedManyWithoutBookingInput
 }
 
 export type BookingCreateOrConnectWithoutUserInput = {
@@ -1185,7 +1528,8 @@ export type BookingCreateManyUserInputEnvelope = {
 export type BookingCreateWithoutBookedByInput = {
   id?: string
   bookingNumber?: string
-  mobile?: string | null
+  bookingName?: string | null
+  bookingPhone?: string | null
   status?: $Enums.BookingStatus
   baseAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   packageAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1200,13 +1544,16 @@ export type BookingCreateWithoutBookedByInput = {
   user: Prisma.UserCreateNestedOneWithoutBookingsInput
   bookingSlots?: Prisma.BookingSlotCreateNestedManyWithoutBookingInput
   invoice?: Prisma.InvoiceCreateNestedOneWithoutBookingInput
+  offer?: Prisma.OfferCreateNestedOneWithoutBookingInput
   refunds?: Prisma.RefundCreateNestedManyWithoutBookingInput
+  offerRewards?: Prisma.OfferRewardCreateNestedManyWithoutBookingInput
 }
 
 export type BookingUncheckedCreateWithoutBookedByInput = {
   id?: string
   bookingNumber?: string
-  mobile?: string | null
+  bookingName?: string | null
+  bookingPhone?: string | null
   status?: $Enums.BookingStatus
   baseAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   packageAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1219,9 +1566,11 @@ export type BookingUncheckedCreateWithoutBookedByInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   userId: string
+  offerId?: string | null
   bookingSlots?: Prisma.BookingSlotUncheckedCreateNestedManyWithoutBookingInput
   invoice?: Prisma.InvoiceUncheckedCreateNestedOneWithoutBookingInput
   refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutBookingInput
+  offerRewards?: Prisma.OfferRewardUncheckedCreateNestedManyWithoutBookingInput
 }
 
 export type BookingCreateOrConnectWithoutBookedByInput = {
@@ -1256,7 +1605,8 @@ export type BookingScalarWhereInput = {
   NOT?: Prisma.BookingScalarWhereInput | Prisma.BookingScalarWhereInput[]
   id?: Prisma.StringFilter<"Booking"> | string
   bookingNumber?: Prisma.StringFilter<"Booking"> | string
-  mobile?: Prisma.StringNullableFilter<"Booking"> | string | null
+  bookingName?: Prisma.StringNullableFilter<"Booking"> | string | null
+  bookingPhone?: Prisma.StringNullableFilter<"Booking"> | string | null
   status?: Prisma.EnumBookingStatusFilter<"Booking"> | $Enums.BookingStatus
   baseAmount?: Prisma.DecimalFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   packageAmount?: Prisma.DecimalFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1270,6 +1620,7 @@ export type BookingScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
   userId?: Prisma.StringFilter<"Booking"> | string
   bookedById?: Prisma.StringNullableFilter<"Booking"> | string | null
+  offerId?: Prisma.StringNullableFilter<"Booking"> | string | null
 }
 
 export type BookingUpsertWithWhereUniqueWithoutBookedByInput = {
@@ -1291,7 +1642,8 @@ export type BookingUpdateManyWithWhereWithoutBookedByInput = {
 export type BookingCreateManyUserInput = {
   id?: string
   bookingNumber?: string
-  mobile?: string | null
+  bookingName?: string | null
+  bookingPhone?: string | null
   status?: $Enums.BookingStatus
   baseAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   packageAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1304,12 +1656,14 @@ export type BookingCreateManyUserInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   bookedById?: string | null
+  offerId?: string | null
 }
 
 export type BookingCreateManyBookedByInput = {
   id?: string
   bookingNumber?: string
-  mobile?: string | null
+  bookingName?: string | null
+  bookingPhone?: string | null
   status?: $Enums.BookingStatus
   baseAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   packageAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1322,12 +1676,14 @@ export type BookingCreateManyBookedByInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   userId: string
+  offerId?: string | null
 }
 
 export type BookingUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   bookingNumber?: Prisma.StringFieldUpdateOperationsInput | string
-  mobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bookingName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bookingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   baseAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   packageAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1342,13 +1698,16 @@ export type BookingUpdateWithoutUserInput = {
   bookedBy?: Prisma.UserUpdateOneWithoutBookedForOthersNestedInput
   bookingSlots?: Prisma.BookingSlotUpdateManyWithoutBookingNestedInput
   invoice?: Prisma.InvoiceUpdateOneWithoutBookingNestedInput
+  offer?: Prisma.OfferUpdateOneWithoutBookingNestedInput
   refunds?: Prisma.RefundUpdateManyWithoutBookingNestedInput
+  offerRewards?: Prisma.OfferRewardUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   bookingNumber?: Prisma.StringFieldUpdateOperationsInput | string
-  mobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bookingName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bookingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   baseAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   packageAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1361,15 +1720,18 @@ export type BookingUncheckedUpdateWithoutUserInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   bookedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bookingSlots?: Prisma.BookingSlotUncheckedUpdateManyWithoutBookingNestedInput
   invoice?: Prisma.InvoiceUncheckedUpdateOneWithoutBookingNestedInput
   refunds?: Prisma.RefundUncheckedUpdateManyWithoutBookingNestedInput
+  offerRewards?: Prisma.OfferRewardUncheckedUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   bookingNumber?: Prisma.StringFieldUpdateOperationsInput | string
-  mobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bookingName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bookingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   baseAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   packageAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1382,12 +1744,14 @@ export type BookingUncheckedUpdateManyWithoutUserInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   bookedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  offerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type BookingUpdateWithoutBookedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   bookingNumber?: Prisma.StringFieldUpdateOperationsInput | string
-  mobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bookingName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bookingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   baseAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   packageAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1402,13 +1766,16 @@ export type BookingUpdateWithoutBookedByInput = {
   user?: Prisma.UserUpdateOneRequiredWithoutBookingsNestedInput
   bookingSlots?: Prisma.BookingSlotUpdateManyWithoutBookingNestedInput
   invoice?: Prisma.InvoiceUpdateOneWithoutBookingNestedInput
+  offer?: Prisma.OfferUpdateOneWithoutBookingNestedInput
   refunds?: Prisma.RefundUpdateManyWithoutBookingNestedInput
+  offerRewards?: Prisma.OfferRewardUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingUncheckedUpdateWithoutBookedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   bookingNumber?: Prisma.StringFieldUpdateOperationsInput | string
-  mobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bookingName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bookingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   baseAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   packageAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1421,15 +1788,18 @@ export type BookingUncheckedUpdateWithoutBookedByInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  offerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bookingSlots?: Prisma.BookingSlotUncheckedUpdateManyWithoutBookingNestedInput
   invoice?: Prisma.InvoiceUncheckedUpdateOneWithoutBookingNestedInput
   refunds?: Prisma.RefundUncheckedUpdateManyWithoutBookingNestedInput
+  offerRewards?: Prisma.OfferRewardUncheckedUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingUncheckedUpdateManyWithoutBookedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   bookingNumber?: Prisma.StringFieldUpdateOperationsInput | string
-  mobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bookingName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bookingPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   baseAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   packageAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1442,6 +1812,7 @@ export type BookingUncheckedUpdateManyWithoutBookedByInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  offerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -1452,11 +1823,13 @@ export type BookingUncheckedUpdateManyWithoutBookedByInput = {
 export type BookingCountOutputType = {
   bookingSlots: number
   refunds: number
+  offerRewards: number
 }
 
 export type BookingCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   bookingSlots?: boolean | BookingCountOutputTypeCountBookingSlotsArgs
   refunds?: boolean | BookingCountOutputTypeCountRefundsArgs
+  offerRewards?: boolean | BookingCountOutputTypeCountOfferRewardsArgs
 }
 
 /**
@@ -1483,11 +1856,19 @@ export type BookingCountOutputTypeCountRefundsArgs<ExtArgs extends runtime.Types
   where?: Prisma.RefundWhereInput
 }
 
+/**
+ * BookingCountOutputType without action
+ */
+export type BookingCountOutputTypeCountOfferRewardsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.OfferRewardWhereInput
+}
+
 
 export type BookingSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   bookingNumber?: boolean
-  mobile?: boolean
+  bookingName?: boolean
+  bookingPhone?: boolean
   status?: boolean
   baseAmount?: boolean
   packageAmount?: boolean
@@ -1501,18 +1882,22 @@ export type BookingSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   updatedAt?: boolean
   userId?: boolean
   bookedById?: boolean
+  offerId?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   bookedBy?: boolean | Prisma.Booking$bookedByArgs<ExtArgs>
   bookingSlots?: boolean | Prisma.Booking$bookingSlotsArgs<ExtArgs>
   invoice?: boolean | Prisma.Booking$invoiceArgs<ExtArgs>
+  offer?: boolean | Prisma.Booking$offerArgs<ExtArgs>
   refunds?: boolean | Prisma.Booking$refundsArgs<ExtArgs>
+  offerRewards?: boolean | Prisma.Booking$offerRewardsArgs<ExtArgs>
   _count?: boolean | Prisma.BookingCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["booking"]>
 
 export type BookingSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   bookingNumber?: boolean
-  mobile?: boolean
+  bookingName?: boolean
+  bookingPhone?: boolean
   status?: boolean
   baseAmount?: boolean
   packageAmount?: boolean
@@ -1526,14 +1911,17 @@ export type BookingSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   updatedAt?: boolean
   userId?: boolean
   bookedById?: boolean
+  offerId?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   bookedBy?: boolean | Prisma.Booking$bookedByArgs<ExtArgs>
+  offer?: boolean | Prisma.Booking$offerArgs<ExtArgs>
 }, ExtArgs["result"]["booking"]>
 
 export type BookingSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   bookingNumber?: boolean
-  mobile?: boolean
+  bookingName?: boolean
+  bookingPhone?: boolean
   status?: boolean
   baseAmount?: boolean
   packageAmount?: boolean
@@ -1547,14 +1935,17 @@ export type BookingSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   updatedAt?: boolean
   userId?: boolean
   bookedById?: boolean
+  offerId?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   bookedBy?: boolean | Prisma.Booking$bookedByArgs<ExtArgs>
+  offer?: boolean | Prisma.Booking$offerArgs<ExtArgs>
 }, ExtArgs["result"]["booking"]>
 
 export type BookingSelectScalar = {
   id?: boolean
   bookingNumber?: boolean
-  mobile?: boolean
+  bookingName?: boolean
+  bookingPhone?: boolean
   status?: boolean
   baseAmount?: boolean
   packageAmount?: boolean
@@ -1568,24 +1959,29 @@ export type BookingSelectScalar = {
   updatedAt?: boolean
   userId?: boolean
   bookedById?: boolean
+  offerId?: boolean
 }
 
-export type BookingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "bookingNumber" | "mobile" | "status" | "baseAmount" | "packageAmount" | "discountAmount" | "subtotal" | "totalAmount" | "bookingExpiresAt" | "idempotencyKey" | "numberOfSlot" | "createdAt" | "updatedAt" | "userId" | "bookedById", ExtArgs["result"]["booking"]>
+export type BookingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "bookingNumber" | "bookingName" | "bookingPhone" | "status" | "baseAmount" | "packageAmount" | "discountAmount" | "subtotal" | "totalAmount" | "bookingExpiresAt" | "idempotencyKey" | "numberOfSlot" | "createdAt" | "updatedAt" | "userId" | "bookedById" | "offerId", ExtArgs["result"]["booking"]>
 export type BookingInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   bookedBy?: boolean | Prisma.Booking$bookedByArgs<ExtArgs>
   bookingSlots?: boolean | Prisma.Booking$bookingSlotsArgs<ExtArgs>
   invoice?: boolean | Prisma.Booking$invoiceArgs<ExtArgs>
+  offer?: boolean | Prisma.Booking$offerArgs<ExtArgs>
   refunds?: boolean | Prisma.Booking$refundsArgs<ExtArgs>
+  offerRewards?: boolean | Prisma.Booking$offerRewardsArgs<ExtArgs>
   _count?: boolean | Prisma.BookingCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type BookingIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   bookedBy?: boolean | Prisma.Booking$bookedByArgs<ExtArgs>
+  offer?: boolean | Prisma.Booking$offerArgs<ExtArgs>
 }
 export type BookingIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   bookedBy?: boolean | Prisma.Booking$bookedByArgs<ExtArgs>
+  offer?: boolean | Prisma.Booking$offerArgs<ExtArgs>
 }
 
 export type $BookingPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1595,12 +1991,15 @@ export type $BookingPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     bookedBy: Prisma.$UserPayload<ExtArgs> | null
     bookingSlots: Prisma.$BookingSlotPayload<ExtArgs>[]
     invoice: Prisma.$InvoicePayload<ExtArgs> | null
+    offer: Prisma.$OfferPayload<ExtArgs> | null
     refunds: Prisma.$RefundPayload<ExtArgs>[]
+    offerRewards: Prisma.$OfferRewardPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     bookingNumber: string
-    mobile: string | null
+    bookingName: string | null
+    bookingPhone: string | null
     status: $Enums.BookingStatus
     baseAmount: runtime.Decimal
     packageAmount: runtime.Decimal
@@ -1614,6 +2013,7 @@ export type $BookingPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     updatedAt: Date
     userId: string
     bookedById: string | null
+    offerId: string | null
   }, ExtArgs["result"]["booking"]>
   composites: {}
 }
@@ -2012,7 +2412,9 @@ export interface Prisma__BookingClient<T, Null = never, ExtArgs extends runtime.
   bookedBy<T extends Prisma.Booking$bookedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Booking$bookedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   bookingSlots<T extends Prisma.Booking$bookingSlotsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Booking$bookingSlotsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookingSlotPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   invoice<T extends Prisma.Booking$invoiceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Booking$invoiceArgs<ExtArgs>>): Prisma.Prisma__InvoiceClient<runtime.Types.Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  offer<T extends Prisma.Booking$offerArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Booking$offerArgs<ExtArgs>>): Prisma.Prisma__OfferClient<runtime.Types.Result.GetResult<Prisma.$OfferPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   refunds<T extends Prisma.Booking$refundsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Booking$refundsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RefundPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  offerRewards<T extends Prisma.Booking$offerRewardsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Booking$offerRewardsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OfferRewardPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2044,7 +2446,8 @@ export interface Prisma__BookingClient<T, Null = never, ExtArgs extends runtime.
 export interface BookingFieldRefs {
   readonly id: Prisma.FieldRef<"Booking", 'String'>
   readonly bookingNumber: Prisma.FieldRef<"Booking", 'String'>
-  readonly mobile: Prisma.FieldRef<"Booking", 'String'>
+  readonly bookingName: Prisma.FieldRef<"Booking", 'String'>
+  readonly bookingPhone: Prisma.FieldRef<"Booking", 'String'>
   readonly status: Prisma.FieldRef<"Booking", 'BookingStatus'>
   readonly baseAmount: Prisma.FieldRef<"Booking", 'Decimal'>
   readonly packageAmount: Prisma.FieldRef<"Booking", 'Decimal'>
@@ -2058,6 +2461,7 @@ export interface BookingFieldRefs {
   readonly updatedAt: Prisma.FieldRef<"Booking", 'DateTime'>
   readonly userId: Prisma.FieldRef<"Booking", 'String'>
   readonly bookedById: Prisma.FieldRef<"Booking", 'String'>
+  readonly offerId: Prisma.FieldRef<"Booking", 'String'>
 }
     
 
@@ -2521,6 +2925,25 @@ export type Booking$invoiceArgs<ExtArgs extends runtime.Types.Extensions.Interna
 }
 
 /**
+ * Booking.offer
+ */
+export type Booking$offerArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Offer
+   */
+  select?: Prisma.OfferSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Offer
+   */
+  omit?: Prisma.OfferOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OfferInclude<ExtArgs> | null
+  where?: Prisma.OfferWhereInput
+}
+
+/**
  * Booking.refunds
  */
 export type Booking$refundsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2542,6 +2965,30 @@ export type Booking$refundsArgs<ExtArgs extends runtime.Types.Extensions.Interna
   take?: number
   skip?: number
   distinct?: Prisma.RefundScalarFieldEnum | Prisma.RefundScalarFieldEnum[]
+}
+
+/**
+ * Booking.offerRewards
+ */
+export type Booking$offerRewardsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the OfferReward
+   */
+  select?: Prisma.OfferRewardSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the OfferReward
+   */
+  omit?: Prisma.OfferRewardOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OfferRewardInclude<ExtArgs> | null
+  where?: Prisma.OfferRewardWhereInput
+  orderBy?: Prisma.OfferRewardOrderByWithRelationInput | Prisma.OfferRewardOrderByWithRelationInput[]
+  cursor?: Prisma.OfferRewardWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.OfferRewardScalarFieldEnum | Prisma.OfferRewardScalarFieldEnum[]
 }
 
 /**

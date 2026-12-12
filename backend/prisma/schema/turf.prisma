@@ -5,13 +5,14 @@ model Turf {
   name                 String
   description          String?
   address              String
+  playingFormat        String     @db.VarChar(100)
   allowAdvancePayment  Boolean    @default(false)
-  advancePaymentAmount Decimal   @db.Decimal(12, 2) @default(0)
+  advancePaymentAmount Decimal    @default(0) @db.Decimal(12, 2)
   latitude             Decimal    @db.Decimal(13, 10)
   longitude            Decimal    @db.Decimal(13, 10)
   status               TurfStatus @default(ACTIVE)
   defaultSlotDuration  Int        @default(90)
-  defaultSlotPrice     Decimal    @db.Decimal(12, 2) @default(0)
+  defaultSlotPrice     Decimal    @default(0) @db.Decimal(12, 2)
   timezone             String     @default("Asia/Dhaka")
   establishedSince     DateTime   @db.Date
   openingTime          Int
@@ -29,11 +30,23 @@ model Turf {
   priceRules          TurfPriceRule[]
   slots               TurfSlot[]
   paymentPhoneNumbers PaymentPhoneNumber[]
-  category            TurfCategory         @relation(fields: [categoryId], references: [id])
-  owner               User                 @relation(fields: [ownerId], references: [id])
+  numberingCounters   TurfNumberingCounter[]
+  category            TurfCategory           @relation(fields: [categoryId], references: [id])
+  owner               User                   @relation(fields: [ownerId], references: [id])
+  area                Area                   @relation("TurfArea", fields: [areaId], references: [id])
+  areaId              String                 @unique
+
+  offerDetails OfferDetail[]
+
+  // Accounting (Setup_Accounts*) relations for the turf
+  accountsSubGroups    AccountsSubGroup[]   @relation("AccountsSubGroupTurf")
+  accountsControls     AccountsControl[]    @relation("AccountsControlTurf")
+  accountsSubsidiaries AccountsSubsidiary[] @relation("AccountsSubsidiaryTurf")
+  setupAccounts        SetupAccounts[]      @relation("SetupAccountsTurf")
 
   @@index([ownerId, status])
   @@index([categoryId, status])
+  @@index([areaId])
   @@map("turf")
 }
 
@@ -77,7 +90,7 @@ model TurfPriceRule {
   turfId          String
   slotTimeSetupId String
   dayOfWeek       Int
-  price           Decimal @db.Decimal(12, 2)  @default(0)
+  price           Decimal @default(0) @db.Decimal(12, 2)
   active          Boolean @default(true)
 
   createdAt DateTime @default(now())
@@ -97,7 +110,7 @@ model TurfSlot {
   slotDate     DateTime      @db.Date
   startMinute  Int
   endMinute    Int
-  price        Decimal       @db.Decimal(12, 2)  @default(0)
+  price        Decimal       @default(0) @db.Decimal(12, 2)
   active       Boolean       @default(true)
   slotStatus   SlotSatus     @default(AVAILABLE)
   isPeakTime   Boolean       @default(false)
@@ -132,7 +145,7 @@ model Package {
   turfId      String
   name        String
   description String?
-  price       Decimal           @db.Decimal(12, 2) @default(0)
+  price       Decimal           @default(0) @db.Decimal(12, 2)
   active      Boolean           @default(true)
   createdAt   DateTime          @default(now())
   updatedAt   DateTime          @updatedAt

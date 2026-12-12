@@ -7,7 +7,9 @@ import { UserRole } from '../../../generated/prisma/enums';
 import sendResponse from '../../../shared/sendResponse';
 import { FacilityService } from './facility.service';
 
-@Controller('api/v1/facilities')
+import config from '../../../config/index';
+
+@Controller(`${config.apiPrefix}/facilities`)
 export class FacilityController {
   constructor(private readonly service: FacilityService) {}
 

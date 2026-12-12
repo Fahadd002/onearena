@@ -1,0 +1,91 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    body { font-family: Arial, sans-serif; font-size: 12px; color: #111; margin: 24px; }
+    .company-header { text-align: center; margin-bottom: 8px; }
+    .company-name { font-size: 20px; font-weight: 700; }
+    .company-line { font-size: 12px; margin-top: 2px; }
+    .report-title { text-align: center; font-size: 16px; font-weight: 700; margin: 10px 0 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    td { padding: 3px 4px; vertical-align: top; }
+    .group { font-weight: 700; }
+    .subgroup { font-weight: 700; padding-left: 30px; }
+    .control { font-weight: 700; padding-left: 60px; }
+    .subsidiary { font-weight: 700; padding-left: 90px; }
+    .head { padding-left: 120px; }
+    .turf { padding-left: 10px; color: #333; }
+    .cat { padding-left: 10px; }
+    .bal { padding-left: 30px; font-style: italic; white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <div class="company-header">
+    <div class="company-name"><%= company?.name || '' %></div>
+    <div class="company-line"><%= company?.address || '' %></div>
+    <div class="company-line"><%= [company?.email, company?.phone].filter(Boolean).join(' | ') %></div>
+  </div>
+  <div class="report-title">Chart of Accounts</div>
+
+  <% if (!headList || headList.length === 0) { %>
+    <div>No accounts found.</div>
+  <% } else { %>
+    <table>
+      <tbody>
+        <%
+          const groups = [...new Map(headList.map((r) => [r.groupId, r.group])).entries()]
+            .map(([id, name]) => ({ id, name }))
+            .sort((a, b) => a.name.localeCompare(b.name));
+
+          for (const group of groups) {
+        %>
+          <tr><td class="group" colspan="4"><%= group.name %></td></tr>
+          <%
+            const subGroups = [...new Map(headList.filter((r) => r.groupId === group.id).map((r) => [r.subGroupId, r.subGroup])).entries()]
+              .map(([id, name]) => ({ id, name }))
+              .sort((a, b) => a.name.localeCompare(b.name));
+
+            for (const subGroup of subGroups) {
+          %>
+            <tr><td class="subgroup" colspan="4"><%= subGroup.name %></td></tr>
+            <%
+              const controls = [...new Map(headList.filter((r) => r.subGroupId === subGroup.id).map((r) => [r.controlId, r.control])).entries()]
+                .map(([id, name]) => ({ id, name }))
+                .sort((a, b) => a.name.localeCompare(b.name));
+
+              for (const control of controls) {
+            %>
+              <tr><td class="control" colspan="4"><%= control.name %></td></tr>
+              <%
+                const subsidiaries = [...new Map(headList.filter((r) => r.controlId === control.id).map((r) => [r.subsidiaryId, r.subsidiary])).entries()]
+                  .map(([id, name]) => ({ id, name }))
+                  .sort((a, b) => a.name.localeCompare(b.name));
+
+                for (const subsidiary of subsidiaries) {
+              %>
+                <tr><td class="subsidiary" colspan="4"><%= subsidiary.name %></td></tr>
+                <%
+                  const heads = headList
+                    .filter((r) => r.subsidiaryId === subsidiary.id)
+                    .slice()
+                    .sort((a, b) => a.head.localeCompare(b.head));
+
+                  for (const head of heads) {
+                %>
+                  <tr>
+                    <td class="head"><%= head.head %></td>
+                    <td class="turf"><%= head.turfName || '' %></td>
+                    <td class="cat"><%= head.categorization || '' %></td>
+                    <td class="bal">(<%= head.balanceType || '' %>)</td>
+                  </tr>
+                <% } %>
+              <% } %>
+            <% } %>
+          <% } %>
+        <% } %>
+      </tbody>
+    </table>
+  <% } %>
+</body>
+</html>

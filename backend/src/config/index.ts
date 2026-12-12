@@ -3,11 +3,19 @@ import path from 'path';
 
 dotenv.config({ path: path.join(process.cwd(), '.env') });
 
+const apiPrefix = process.env.API_PREFIX as string;
+
+if (!/^[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*$/.test(apiPrefix)) {
+    throw new Error('Invalid API_PREFIX: use non-empty URL path segments containing letters, numbers, hyphens or underscores');
+}
+
 const getFrontendOrigins = (...urls: Array<string | undefined>): string[] => {
     const origins = new Set<string>();
 
-    for (const value of urls) {
-        if (!value?.trim()) continue;
+    const values = urls.flatMap((item) => (item ?? '').split(','));
+
+    for (const value of values) {
+        if (!value.trim()) continue;
 
         try {
             const url = new URL(value.trim());
@@ -29,6 +37,7 @@ export default {
     env: process.env.NODE_ENV,
     port: process.env.PORT,
     timezone: process.env.TIMEZONE,
+    apiPrefix,
   
     salt_round: process.env.SALT_ROUND,
     openRouterApiKey: process.env.OPENROUTER_API_KEY,
@@ -57,6 +66,15 @@ export default {
     googleCallbackUrl: process.env.GOOGLE_CALLBACK_URL as string,
     bookingPaymentTimeout: process.env.BOOKING_PAYMENT_TIMEOUT_MINUTES,
    
+sslcommerzStoreId: process.env.SSLCOMMERZ_STORE_ID,
+    sslcommerzStorePassword: process.env.SSLCOMMERZ_STORE_PASSWORD,
+    sslcommerzIsLive: process.env.SSLCOMMERZ_IS_LIVE === 'true',
+    sslcommerzCallbackBaseUrl: process.env.SSLCOMMERZ_CALLBACK_BASE_URL,
+    sslcommerzIpnAllowList: process.env.SSLCOMMERZ_IPN_ALLOW_LIST?.split(',').map(ip => ip.trim()) ?? [],   
+
+    defaultCurrency: process.env.DEFAULT_CURRENCY,
+    defaultCountry: process.env.DEFAULT_COUNTRY,
+
     jwt: {
         jwt_secret: process.env.JWT_SECRET,
         expires_in: process.env.EXPIRES_IN,

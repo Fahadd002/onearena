@@ -1,0 +1,72 @@
+model Division {
+  id        String   @id @default(uuid())
+  code      String?
+  name      String   @unique
+  bnName    String?
+  slug      String?
+  isActive  Boolean  @default(true)
+  districts District[]
+
+  @@index([name])
+  @@map("divisions")
+}
+
+model District {
+  id          String   @id @default(uuid())
+  code        String?
+  name        String
+  bnName      String?
+  slug        String?
+  postalCode  String?
+  latitude    Decimal?   @db.Decimal(13, 10)
+  longitude   Decimal?   @db.Decimal(13, 10)
+  isActive    Boolean    @default(true)
+  divisionId  String
+  division    Division   @relation(fields: [divisionId], references: [id])
+  thanas      Thana[]
+
+  @@unique([name, divisionId])
+  @@index([divisionId])
+  @@map("districts")
+}
+
+model Thana {
+  id             String   @id @default(uuid())
+  code           String?
+  name           String
+  bnName         String?
+  slug           String?
+  postalCode     String?
+  latitude       Decimal?   @db.Decimal(13, 10)
+  longitude      Decimal?   @db.Decimal(13, 10)
+  isActive       Boolean    @default(true)
+  type           String?    // "upazila" or "thana"
+  parentUpazilaId String?
+  districtId     String
+  district       District   @relation(fields: [districtId], references: [id])
+  areas          Area[]
+
+  @@unique([name, districtId])
+  @@index([districtId])
+  @@map("thanas")
+}
+
+model Area {
+  id         String   @id @default(uuid())
+  code       String?
+  name       String
+  bnName     String?
+  slug       String?
+  postalCode String?
+  latitude   Decimal?   @db.Decimal(13, 10)
+  longitude  Decimal?   @db.Decimal(13, 10)
+  isActive   Boolean    @default(true)
+  thanaId    String
+  thana      Thana      @relation(fields: [thanaId], references: [id])
+  turf       Turf?      @relation("TurfArea")
+  turfId     String?    @unique
+
+  @@unique([name, thanaId])
+  @@index([thanaId])
+  @@map("areas")
+}

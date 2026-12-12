@@ -4,9 +4,11 @@ import { UserRole, PaymentStatus, RefundStatus } from '../../../generated/prisma
 import AppError from '../../../config/errorHelpers/AppError';
 import prisma from '../../../shared/prisma';
 import { IRequestUser } from '../../interfaces/requestUser.interface';
+import { OfferService } from '../offer/offer.service';
 
 @Injectable()
 export class RefundService {
+  constructor(private readonly offerService: OfferService) {}
   async list(user: IRequestUser, bookingId?: string) {
     const where: Record<string, unknown> = {};
 
@@ -293,13 +295,22 @@ export class RefundService {
       throw new AppError(status.BAD_REQUEST, 'Total refunded amount exceeds payment amount');
     }
 
-    return prisma.refund.update({
-      where: { id: refundId },
-      data: {
-        status: RefundStatus.PROCESSED,
-        processedBy: user.userId,
-        processedAt: new Date(),
-      },
+    return prisma.$transaction(async (tx) => {
+      const updated = await tx.refund.update({
+        where: { id: refundId },
+        data: {
+          status: RefundStatus.PROCESSED,
+          processedBy: user.userId,
+          processedAt: new Date(),
+        },
+      });
+
+      // A processed refund restores redeemed free slots and reconciles coupon usage.
+      await this.offerService.cancelInvoiceOffersForBooking(tx, refund.bookingId, {
+        includeRedeemed: true,
+      });
+
+      return updated;
     });
   }
 }

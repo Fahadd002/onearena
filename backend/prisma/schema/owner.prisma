@@ -104,17 +104,17 @@ model OwnerSocialLink {
 }
 
 model OwnerHeroSection {
-  id              String       @id @default(uuid())
-  ownerProfileId  String       @unique
-  headline        String
-  subheadline     String?
-  coverImage      String?
-  overlayOpacity  Int          @default(40)
-  textAlign       String       @default("CENTER") // LEFT | CENTER | RIGHT
-  isVisible       Boolean      @default(true)
-  createdAt       DateTime     @default(now())
-  updatedAt       DateTime     @updatedAt
-  ownerProfile    OwnerProfile @relation(fields: [ownerProfileId], references: [id], onDelete: Cascade)
+  id             String       @id @default(uuid())
+  ownerProfileId String       @unique
+  headline       String
+  subheadline    String?
+  coverImage     String?
+  overlayOpacity Int          @default(40)
+  textAlign      String       @default("CENTER") // LEFT | CENTER | RIGHT
+  isVisible      Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  ownerProfile   OwnerProfile @relation(fields: [ownerProfileId], references: [id], onDelete: Cascade)
 
   @@map("owner_hero_section")
 }
@@ -124,7 +124,7 @@ model OwnerAboutSection {
   ownerProfileId String       @unique
   heading        String       @default("About Us")
   body           String
-  highlights     Json?        // [{ icon, label, value }]
+  highlights     Json? // [{ icon, label, value }]
   imageUrl       String?
   isVisible      Boolean      @default(true)
   createdAt      DateTime     @default(now())
@@ -149,6 +149,7 @@ model OwnerContactSection {
 
   @@map("owner_contact_section")
 }
+
 model OwnerFaqItem {
   id             String       @id @default(uuid())
   ownerProfileId String

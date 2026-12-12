@@ -53,6 +53,7 @@ export type TurfMinAggregateOutputType = {
   name: string | null
   description: string | null
   address: string | null
+  playingFormat: string | null
   allowAdvancePayment: boolean | null
   advancePaymentAmount: runtime.Decimal | null
   latitude: runtime.Decimal | null
@@ -66,6 +67,7 @@ export type TurfMinAggregateOutputType = {
   closingTime: number | null
   createdAt: Date | null
   updatedAt: Date | null
+  areaId: string | null
 }
 
 export type TurfMaxAggregateOutputType = {
@@ -75,6 +77,7 @@ export type TurfMaxAggregateOutputType = {
   name: string | null
   description: string | null
   address: string | null
+  playingFormat: string | null
   allowAdvancePayment: boolean | null
   advancePaymentAmount: runtime.Decimal | null
   latitude: runtime.Decimal | null
@@ -88,6 +91,7 @@ export type TurfMaxAggregateOutputType = {
   closingTime: number | null
   createdAt: Date | null
   updatedAt: Date | null
+  areaId: string | null
 }
 
 export type TurfCountAggregateOutputType = {
@@ -97,6 +101,7 @@ export type TurfCountAggregateOutputType = {
   name: number
   description: number
   address: number
+  playingFormat: number
   allowAdvancePayment: number
   advancePaymentAmount: number
   latitude: number
@@ -110,6 +115,7 @@ export type TurfCountAggregateOutputType = {
   closingTime: number
   createdAt: number
   updatedAt: number
+  areaId: number
   _all: number
 }
 
@@ -141,6 +147,7 @@ export type TurfMinAggregateInputType = {
   name?: true
   description?: true
   address?: true
+  playingFormat?: true
   allowAdvancePayment?: true
   advancePaymentAmount?: true
   latitude?: true
@@ -154,6 +161,7 @@ export type TurfMinAggregateInputType = {
   closingTime?: true
   createdAt?: true
   updatedAt?: true
+  areaId?: true
 }
 
 export type TurfMaxAggregateInputType = {
@@ -163,6 +171,7 @@ export type TurfMaxAggregateInputType = {
   name?: true
   description?: true
   address?: true
+  playingFormat?: true
   allowAdvancePayment?: true
   advancePaymentAmount?: true
   latitude?: true
@@ -176,6 +185,7 @@ export type TurfMaxAggregateInputType = {
   closingTime?: true
   createdAt?: true
   updatedAt?: true
+  areaId?: true
 }
 
 export type TurfCountAggregateInputType = {
@@ -185,6 +195,7 @@ export type TurfCountAggregateInputType = {
   name?: true
   description?: true
   address?: true
+  playingFormat?: true
   allowAdvancePayment?: true
   advancePaymentAmount?: true
   latitude?: true
@@ -198,6 +209,7 @@ export type TurfCountAggregateInputType = {
   closingTime?: true
   createdAt?: true
   updatedAt?: true
+  areaId?: true
   _all?: true
 }
 
@@ -294,6 +306,7 @@ export type TurfGroupByOutputType = {
   name: string
   description: string | null
   address: string
+  playingFormat: string
   allowAdvancePayment: boolean
   advancePaymentAmount: runtime.Decimal
   latitude: runtime.Decimal
@@ -307,6 +320,7 @@ export type TurfGroupByOutputType = {
   closingTime: number
   createdAt: Date
   updatedAt: Date
+  areaId: string
   _count: TurfCountAggregateOutputType | null
   _avg: TurfAvgAggregateOutputType | null
   _sum: TurfSumAggregateOutputType | null
@@ -339,6 +353,7 @@ export type TurfWhereInput = {
   name?: Prisma.StringFilter<"Turf"> | string
   description?: Prisma.StringNullableFilter<"Turf"> | string | null
   address?: Prisma.StringFilter<"Turf"> | string
+  playingFormat?: Prisma.StringFilter<"Turf"> | string
   allowAdvancePayment?: Prisma.BoolFilter<"Turf"> | boolean
   advancePaymentAmount?: Prisma.DecimalFilter<"Turf"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude?: Prisma.DecimalFilter<"Turf"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -352,6 +367,7 @@ export type TurfWhereInput = {
   closingTime?: Prisma.IntFilter<"Turf"> | number
   createdAt?: Prisma.DateTimeFilter<"Turf"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Turf"> | Date | string
+  areaId?: Prisma.StringFilter<"Turf"> | string
   packages?: Prisma.PackageListRelationFilter
   reviews?: Prisma.ReviewListRelationFilter
   facilities?: Prisma.TurfFacilityListRelationFilter
@@ -360,8 +376,15 @@ export type TurfWhereInput = {
   priceRules?: Prisma.TurfPriceRuleListRelationFilter
   slots?: Prisma.TurfSlotListRelationFilter
   paymentPhoneNumbers?: Prisma.PaymentPhoneNumberListRelationFilter
+  numberingCounters?: Prisma.TurfNumberingCounterListRelationFilter
   category?: Prisma.XOR<Prisma.TurfCategoryScalarRelationFilter, Prisma.TurfCategoryWhereInput>
   owner?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  area?: Prisma.XOR<Prisma.AreaScalarRelationFilter, Prisma.AreaWhereInput>
+  offerDetails?: Prisma.OfferDetailListRelationFilter
+  accountsSubGroups?: Prisma.AccountsSubGroupListRelationFilter
+  accountsControls?: Prisma.AccountsControlListRelationFilter
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryListRelationFilter
+  setupAccounts?: Prisma.SetupAccountsListRelationFilter
 }
 
 export type TurfOrderByWithRelationInput = {
@@ -371,6 +394,7 @@ export type TurfOrderByWithRelationInput = {
   name?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   address?: Prisma.SortOrder
+  playingFormat?: Prisma.SortOrder
   allowAdvancePayment?: Prisma.SortOrder
   advancePaymentAmount?: Prisma.SortOrder
   latitude?: Prisma.SortOrder
@@ -384,6 +408,7 @@ export type TurfOrderByWithRelationInput = {
   closingTime?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  areaId?: Prisma.SortOrder
   packages?: Prisma.PackageOrderByRelationAggregateInput
   reviews?: Prisma.ReviewOrderByRelationAggregateInput
   facilities?: Prisma.TurfFacilityOrderByRelationAggregateInput
@@ -392,12 +417,20 @@ export type TurfOrderByWithRelationInput = {
   priceRules?: Prisma.TurfPriceRuleOrderByRelationAggregateInput
   slots?: Prisma.TurfSlotOrderByRelationAggregateInput
   paymentPhoneNumbers?: Prisma.PaymentPhoneNumberOrderByRelationAggregateInput
+  numberingCounters?: Prisma.TurfNumberingCounterOrderByRelationAggregateInput
   category?: Prisma.TurfCategoryOrderByWithRelationInput
   owner?: Prisma.UserOrderByWithRelationInput
+  area?: Prisma.AreaOrderByWithRelationInput
+  offerDetails?: Prisma.OfferDetailOrderByRelationAggregateInput
+  accountsSubGroups?: Prisma.AccountsSubGroupOrderByRelationAggregateInput
+  accountsControls?: Prisma.AccountsControlOrderByRelationAggregateInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryOrderByRelationAggregateInput
+  setupAccounts?: Prisma.SetupAccountsOrderByRelationAggregateInput
 }
 
 export type TurfWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  areaId?: string
   AND?: Prisma.TurfWhereInput | Prisma.TurfWhereInput[]
   OR?: Prisma.TurfWhereInput[]
   NOT?: Prisma.TurfWhereInput | Prisma.TurfWhereInput[]
@@ -406,6 +439,7 @@ export type TurfWhereUniqueInput = Prisma.AtLeast<{
   name?: Prisma.StringFilter<"Turf"> | string
   description?: Prisma.StringNullableFilter<"Turf"> | string | null
   address?: Prisma.StringFilter<"Turf"> | string
+  playingFormat?: Prisma.StringFilter<"Turf"> | string
   allowAdvancePayment?: Prisma.BoolFilter<"Turf"> | boolean
   advancePaymentAmount?: Prisma.DecimalFilter<"Turf"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude?: Prisma.DecimalFilter<"Turf"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -427,9 +461,16 @@ export type TurfWhereUniqueInput = Prisma.AtLeast<{
   priceRules?: Prisma.TurfPriceRuleListRelationFilter
   slots?: Prisma.TurfSlotListRelationFilter
   paymentPhoneNumbers?: Prisma.PaymentPhoneNumberListRelationFilter
+  numberingCounters?: Prisma.TurfNumberingCounterListRelationFilter
   category?: Prisma.XOR<Prisma.TurfCategoryScalarRelationFilter, Prisma.TurfCategoryWhereInput>
   owner?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-}, "id">
+  area?: Prisma.XOR<Prisma.AreaScalarRelationFilter, Prisma.AreaWhereInput>
+  offerDetails?: Prisma.OfferDetailListRelationFilter
+  accountsSubGroups?: Prisma.AccountsSubGroupListRelationFilter
+  accountsControls?: Prisma.AccountsControlListRelationFilter
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryListRelationFilter
+  setupAccounts?: Prisma.SetupAccountsListRelationFilter
+}, "id" | "areaId">
 
 export type TurfOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -438,6 +479,7 @@ export type TurfOrderByWithAggregationInput = {
   name?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   address?: Prisma.SortOrder
+  playingFormat?: Prisma.SortOrder
   allowAdvancePayment?: Prisma.SortOrder
   advancePaymentAmount?: Prisma.SortOrder
   latitude?: Prisma.SortOrder
@@ -451,6 +493,7 @@ export type TurfOrderByWithAggregationInput = {
   closingTime?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  areaId?: Prisma.SortOrder
   _count?: Prisma.TurfCountOrderByAggregateInput
   _avg?: Prisma.TurfAvgOrderByAggregateInput
   _max?: Prisma.TurfMaxOrderByAggregateInput
@@ -468,6 +511,7 @@ export type TurfScalarWhereWithAggregatesInput = {
   name?: Prisma.StringWithAggregatesFilter<"Turf"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"Turf"> | string | null
   address?: Prisma.StringWithAggregatesFilter<"Turf"> | string
+  playingFormat?: Prisma.StringWithAggregatesFilter<"Turf"> | string
   allowAdvancePayment?: Prisma.BoolWithAggregatesFilter<"Turf"> | boolean
   advancePaymentAmount?: Prisma.DecimalWithAggregatesFilter<"Turf"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude?: Prisma.DecimalWithAggregatesFilter<"Turf"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -481,6 +525,7 @@ export type TurfScalarWhereWithAggregatesInput = {
   closingTime?: Prisma.IntWithAggregatesFilter<"Turf"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Turf"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Turf"> | Date | string
+  areaId?: Prisma.StringWithAggregatesFilter<"Turf"> | string
 }
 
 export type TurfCreateInput = {
@@ -488,6 +533,7 @@ export type TurfCreateInput = {
   name: string
   description?: string | null
   address: string
+  playingFormat: string
   allowAdvancePayment?: boolean
   advancePaymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -509,8 +555,15 @@ export type TurfCreateInput = {
   priceRules?: Prisma.TurfPriceRuleCreateNestedManyWithoutTurfInput
   slots?: Prisma.TurfSlotCreateNestedManyWithoutTurfInput
   paymentPhoneNumbers?: Prisma.PaymentPhoneNumberCreateNestedManyWithoutTurfInput
+  numberingCounters?: Prisma.TurfNumberingCounterCreateNestedManyWithoutTurfInput
   category: Prisma.TurfCategoryCreateNestedOneWithoutTurfsInput
   owner: Prisma.UserCreateNestedOneWithoutOwnedTurfsInput
+  area: Prisma.AreaCreateNestedOneWithoutTurfInput
+  offerDetails?: Prisma.OfferDetailCreateNestedManyWithoutTurfInput
+  accountsSubGroups?: Prisma.AccountsSubGroupCreateNestedManyWithoutTurfInput
+  accountsControls?: Prisma.AccountsControlCreateNestedManyWithoutTurfInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryCreateNestedManyWithoutTurfInput
+  setupAccounts?: Prisma.SetupAccountsCreateNestedManyWithoutTurfInput
 }
 
 export type TurfUncheckedCreateInput = {
@@ -520,6 +573,7 @@ export type TurfUncheckedCreateInput = {
   name: string
   description?: string | null
   address: string
+  playingFormat: string
   allowAdvancePayment?: boolean
   advancePaymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -533,6 +587,7 @@ export type TurfUncheckedCreateInput = {
   closingTime: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  areaId: string
   packages?: Prisma.PackageUncheckedCreateNestedManyWithoutTurfInput
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutTurfInput
   facilities?: Prisma.TurfFacilityUncheckedCreateNestedManyWithoutTurfInput
@@ -541,6 +596,12 @@ export type TurfUncheckedCreateInput = {
   priceRules?: Prisma.TurfPriceRuleUncheckedCreateNestedManyWithoutTurfInput
   slots?: Prisma.TurfSlotUncheckedCreateNestedManyWithoutTurfInput
   paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUncheckedCreateNestedManyWithoutTurfInput
+  numberingCounters?: Prisma.TurfNumberingCounterUncheckedCreateNestedManyWithoutTurfInput
+  offerDetails?: Prisma.OfferDetailUncheckedCreateNestedManyWithoutTurfInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUncheckedCreateNestedManyWithoutTurfInput
+  accountsControls?: Prisma.AccountsControlUncheckedCreateNestedManyWithoutTurfInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUncheckedCreateNestedManyWithoutTurfInput
+  setupAccounts?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutTurfInput
 }
 
 export type TurfUpdateInput = {
@@ -548,6 +609,7 @@ export type TurfUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.StringFieldUpdateOperationsInput | string
+  playingFormat?: Prisma.StringFieldUpdateOperationsInput | string
   allowAdvancePayment?: Prisma.BoolFieldUpdateOperationsInput | boolean
   advancePaymentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -569,8 +631,15 @@ export type TurfUpdateInput = {
   priceRules?: Prisma.TurfPriceRuleUpdateManyWithoutTurfNestedInput
   slots?: Prisma.TurfSlotUpdateManyWithoutTurfNestedInput
   paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUpdateManyWithoutTurfNestedInput
+  numberingCounters?: Prisma.TurfNumberingCounterUpdateManyWithoutTurfNestedInput
   category?: Prisma.TurfCategoryUpdateOneRequiredWithoutTurfsNestedInput
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedTurfsNestedInput
+  area?: Prisma.AreaUpdateOneRequiredWithoutTurfNestedInput
+  offerDetails?: Prisma.OfferDetailUpdateManyWithoutTurfNestedInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUpdateManyWithoutTurfNestedInput
+  accountsControls?: Prisma.AccountsControlUpdateManyWithoutTurfNestedInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUpdateManyWithoutTurfNestedInput
+  setupAccounts?: Prisma.SetupAccountsUpdateManyWithoutTurfNestedInput
 }
 
 export type TurfUncheckedUpdateInput = {
@@ -580,6 +649,7 @@ export type TurfUncheckedUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.StringFieldUpdateOperationsInput | string
+  playingFormat?: Prisma.StringFieldUpdateOperationsInput | string
   allowAdvancePayment?: Prisma.BoolFieldUpdateOperationsInput | boolean
   advancePaymentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -593,6 +663,7 @@ export type TurfUncheckedUpdateInput = {
   closingTime?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  areaId?: Prisma.StringFieldUpdateOperationsInput | string
   packages?: Prisma.PackageUncheckedUpdateManyWithoutTurfNestedInput
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutTurfNestedInput
   facilities?: Prisma.TurfFacilityUncheckedUpdateManyWithoutTurfNestedInput
@@ -601,6 +672,12 @@ export type TurfUncheckedUpdateInput = {
   priceRules?: Prisma.TurfPriceRuleUncheckedUpdateManyWithoutTurfNestedInput
   slots?: Prisma.TurfSlotUncheckedUpdateManyWithoutTurfNestedInput
   paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUncheckedUpdateManyWithoutTurfNestedInput
+  numberingCounters?: Prisma.TurfNumberingCounterUncheckedUpdateManyWithoutTurfNestedInput
+  offerDetails?: Prisma.OfferDetailUncheckedUpdateManyWithoutTurfNestedInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUncheckedUpdateManyWithoutTurfNestedInput
+  accountsControls?: Prisma.AccountsControlUncheckedUpdateManyWithoutTurfNestedInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUncheckedUpdateManyWithoutTurfNestedInput
+  setupAccounts?: Prisma.SetupAccountsUncheckedUpdateManyWithoutTurfNestedInput
 }
 
 export type TurfCreateManyInput = {
@@ -610,6 +687,7 @@ export type TurfCreateManyInput = {
   name: string
   description?: string | null
   address: string
+  playingFormat: string
   allowAdvancePayment?: boolean
   advancePaymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -623,6 +701,7 @@ export type TurfCreateManyInput = {
   closingTime: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  areaId: string
 }
 
 export type TurfUpdateManyMutationInput = {
@@ -630,6 +709,7 @@ export type TurfUpdateManyMutationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.StringFieldUpdateOperationsInput | string
+  playingFormat?: Prisma.StringFieldUpdateOperationsInput | string
   allowAdvancePayment?: Prisma.BoolFieldUpdateOperationsInput | boolean
   advancePaymentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -652,6 +732,7 @@ export type TurfUncheckedUpdateManyInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.StringFieldUpdateOperationsInput | string
+  playingFormat?: Prisma.StringFieldUpdateOperationsInput | string
   allowAdvancePayment?: Prisma.BoolFieldUpdateOperationsInput | boolean
   advancePaymentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -665,6 +746,12 @@ export type TurfUncheckedUpdateManyInput = {
   closingTime?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  areaId?: Prisma.StringFieldUpdateOperationsInput | string
+}
+
+export type TurfNullableScalarRelationFilter = {
+  is?: Prisma.TurfWhereInput | null
+  isNot?: Prisma.TurfWhereInput | null
 }
 
 export type TurfListRelationFilter = {
@@ -689,6 +776,7 @@ export type TurfCountOrderByAggregateInput = {
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   address?: Prisma.SortOrder
+  playingFormat?: Prisma.SortOrder
   allowAdvancePayment?: Prisma.SortOrder
   advancePaymentAmount?: Prisma.SortOrder
   latitude?: Prisma.SortOrder
@@ -702,6 +790,7 @@ export type TurfCountOrderByAggregateInput = {
   closingTime?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  areaId?: Prisma.SortOrder
 }
 
 export type TurfAvgOrderByAggregateInput = {
@@ -721,6 +810,7 @@ export type TurfMaxOrderByAggregateInput = {
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   address?: Prisma.SortOrder
+  playingFormat?: Prisma.SortOrder
   allowAdvancePayment?: Prisma.SortOrder
   advancePaymentAmount?: Prisma.SortOrder
   latitude?: Prisma.SortOrder
@@ -734,6 +824,7 @@ export type TurfMaxOrderByAggregateInput = {
   closingTime?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  areaId?: Prisma.SortOrder
 }
 
 export type TurfMinOrderByAggregateInput = {
@@ -743,6 +834,7 @@ export type TurfMinOrderByAggregateInput = {
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   address?: Prisma.SortOrder
+  playingFormat?: Prisma.SortOrder
   allowAdvancePayment?: Prisma.SortOrder
   advancePaymentAmount?: Prisma.SortOrder
   latitude?: Prisma.SortOrder
@@ -756,6 +848,7 @@ export type TurfMinOrderByAggregateInput = {
   closingTime?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  areaId?: Prisma.SortOrder
 }
 
 export type TurfSumOrderByAggregateInput = {
@@ -766,6 +859,70 @@ export type TurfSumOrderByAggregateInput = {
   defaultSlotPrice?: Prisma.SortOrder
   openingTime?: Prisma.SortOrder
   closingTime?: Prisma.SortOrder
+}
+
+export type TurfCreateNestedOneWithoutAccountsSubGroupsInput = {
+  create?: Prisma.XOR<Prisma.TurfCreateWithoutAccountsSubGroupsInput, Prisma.TurfUncheckedCreateWithoutAccountsSubGroupsInput>
+  connectOrCreate?: Prisma.TurfCreateOrConnectWithoutAccountsSubGroupsInput
+  connect?: Prisma.TurfWhereUniqueInput
+}
+
+export type TurfUpdateOneWithoutAccountsSubGroupsNestedInput = {
+  create?: Prisma.XOR<Prisma.TurfCreateWithoutAccountsSubGroupsInput, Prisma.TurfUncheckedCreateWithoutAccountsSubGroupsInput>
+  connectOrCreate?: Prisma.TurfCreateOrConnectWithoutAccountsSubGroupsInput
+  upsert?: Prisma.TurfUpsertWithoutAccountsSubGroupsInput
+  disconnect?: Prisma.TurfWhereInput | boolean
+  delete?: Prisma.TurfWhereInput | boolean
+  connect?: Prisma.TurfWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TurfUpdateToOneWithWhereWithoutAccountsSubGroupsInput, Prisma.TurfUpdateWithoutAccountsSubGroupsInput>, Prisma.TurfUncheckedUpdateWithoutAccountsSubGroupsInput>
+}
+
+export type TurfCreateNestedOneWithoutAccountsControlsInput = {
+  create?: Prisma.XOR<Prisma.TurfCreateWithoutAccountsControlsInput, Prisma.TurfUncheckedCreateWithoutAccountsControlsInput>
+  connectOrCreate?: Prisma.TurfCreateOrConnectWithoutAccountsControlsInput
+  connect?: Prisma.TurfWhereUniqueInput
+}
+
+export type TurfUpdateOneWithoutAccountsControlsNestedInput = {
+  create?: Prisma.XOR<Prisma.TurfCreateWithoutAccountsControlsInput, Prisma.TurfUncheckedCreateWithoutAccountsControlsInput>
+  connectOrCreate?: Prisma.TurfCreateOrConnectWithoutAccountsControlsInput
+  upsert?: Prisma.TurfUpsertWithoutAccountsControlsInput
+  disconnect?: Prisma.TurfWhereInput | boolean
+  delete?: Prisma.TurfWhereInput | boolean
+  connect?: Prisma.TurfWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TurfUpdateToOneWithWhereWithoutAccountsControlsInput, Prisma.TurfUpdateWithoutAccountsControlsInput>, Prisma.TurfUncheckedUpdateWithoutAccountsControlsInput>
+}
+
+export type TurfCreateNestedOneWithoutAccountsSubsidiariesInput = {
+  create?: Prisma.XOR<Prisma.TurfCreateWithoutAccountsSubsidiariesInput, Prisma.TurfUncheckedCreateWithoutAccountsSubsidiariesInput>
+  connectOrCreate?: Prisma.TurfCreateOrConnectWithoutAccountsSubsidiariesInput
+  connect?: Prisma.TurfWhereUniqueInput
+}
+
+export type TurfUpdateOneWithoutAccountsSubsidiariesNestedInput = {
+  create?: Prisma.XOR<Prisma.TurfCreateWithoutAccountsSubsidiariesInput, Prisma.TurfUncheckedCreateWithoutAccountsSubsidiariesInput>
+  connectOrCreate?: Prisma.TurfCreateOrConnectWithoutAccountsSubsidiariesInput
+  upsert?: Prisma.TurfUpsertWithoutAccountsSubsidiariesInput
+  disconnect?: Prisma.TurfWhereInput | boolean
+  delete?: Prisma.TurfWhereInput | boolean
+  connect?: Prisma.TurfWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TurfUpdateToOneWithWhereWithoutAccountsSubsidiariesInput, Prisma.TurfUpdateWithoutAccountsSubsidiariesInput>, Prisma.TurfUncheckedUpdateWithoutAccountsSubsidiariesInput>
+}
+
+export type TurfCreateNestedOneWithoutSetupAccountsInput = {
+  create?: Prisma.XOR<Prisma.TurfCreateWithoutSetupAccountsInput, Prisma.TurfUncheckedCreateWithoutSetupAccountsInput>
+  connectOrCreate?: Prisma.TurfCreateOrConnectWithoutSetupAccountsInput
+  connect?: Prisma.TurfWhereUniqueInput
+}
+
+export type TurfUpdateOneWithoutSetupAccountsNestedInput = {
+  create?: Prisma.XOR<Prisma.TurfCreateWithoutSetupAccountsInput, Prisma.TurfUncheckedCreateWithoutSetupAccountsInput>
+  connectOrCreate?: Prisma.TurfCreateOrConnectWithoutSetupAccountsInput
+  upsert?: Prisma.TurfUpsertWithoutSetupAccountsInput
+  disconnect?: Prisma.TurfWhereInput | boolean
+  delete?: Prisma.TurfWhereInput | boolean
+  connect?: Prisma.TurfWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TurfUpdateToOneWithWhereWithoutSetupAccountsInput, Prisma.TurfUpdateWithoutSetupAccountsInput>, Prisma.TurfUncheckedUpdateWithoutSetupAccountsInput>
 }
 
 export type TurfCreateNestedManyWithoutCategoryInput = {
@@ -810,6 +967,20 @@ export type TurfUncheckedUpdateManyWithoutCategoryNestedInput = {
   deleteMany?: Prisma.TurfScalarWhereInput | Prisma.TurfScalarWhereInput[]
 }
 
+export type TurfCreateNestedOneWithoutNumberingCountersInput = {
+  create?: Prisma.XOR<Prisma.TurfCreateWithoutNumberingCountersInput, Prisma.TurfUncheckedCreateWithoutNumberingCountersInput>
+  connectOrCreate?: Prisma.TurfCreateOrConnectWithoutNumberingCountersInput
+  connect?: Prisma.TurfWhereUniqueInput
+}
+
+export type TurfUpdateOneRequiredWithoutNumberingCountersNestedInput = {
+  create?: Prisma.XOR<Prisma.TurfCreateWithoutNumberingCountersInput, Prisma.TurfUncheckedCreateWithoutNumberingCountersInput>
+  connectOrCreate?: Prisma.TurfCreateOrConnectWithoutNumberingCountersInput
+  upsert?: Prisma.TurfUpsertWithoutNumberingCountersInput
+  connect?: Prisma.TurfWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TurfUpdateToOneWithWhereWithoutNumberingCountersInput, Prisma.TurfUpdateWithoutNumberingCountersInput>, Prisma.TurfUncheckedUpdateWithoutNumberingCountersInput>
+}
+
 export type TurfCreateNestedOneWithoutFacilitiesInput = {
   create?: Prisma.XOR<Prisma.TurfCreateWithoutFacilitiesInput, Prisma.TurfUncheckedCreateWithoutFacilitiesInput>
   connectOrCreate?: Prisma.TurfCreateOrConnectWithoutFacilitiesInput
@@ -824,6 +995,38 @@ export type TurfUpdateOneRequiredWithoutFacilitiesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.TurfUpdateToOneWithWhereWithoutFacilitiesInput, Prisma.TurfUpdateWithoutFacilitiesInput>, Prisma.TurfUncheckedUpdateWithoutFacilitiesInput>
 }
 
+export type TurfCreateNestedOneWithoutAreaInput = {
+  create?: Prisma.XOR<Prisma.TurfCreateWithoutAreaInput, Prisma.TurfUncheckedCreateWithoutAreaInput>
+  connectOrCreate?: Prisma.TurfCreateOrConnectWithoutAreaInput
+  connect?: Prisma.TurfWhereUniqueInput
+}
+
+export type TurfUncheckedCreateNestedOneWithoutAreaInput = {
+  create?: Prisma.XOR<Prisma.TurfCreateWithoutAreaInput, Prisma.TurfUncheckedCreateWithoutAreaInput>
+  connectOrCreate?: Prisma.TurfCreateOrConnectWithoutAreaInput
+  connect?: Prisma.TurfWhereUniqueInput
+}
+
+export type TurfUpdateOneWithoutAreaNestedInput = {
+  create?: Prisma.XOR<Prisma.TurfCreateWithoutAreaInput, Prisma.TurfUncheckedCreateWithoutAreaInput>
+  connectOrCreate?: Prisma.TurfCreateOrConnectWithoutAreaInput
+  upsert?: Prisma.TurfUpsertWithoutAreaInput
+  disconnect?: Prisma.TurfWhereInput | boolean
+  delete?: Prisma.TurfWhereInput | boolean
+  connect?: Prisma.TurfWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TurfUpdateToOneWithWhereWithoutAreaInput, Prisma.TurfUpdateWithoutAreaInput>, Prisma.TurfUncheckedUpdateWithoutAreaInput>
+}
+
+export type TurfUncheckedUpdateOneWithoutAreaNestedInput = {
+  create?: Prisma.XOR<Prisma.TurfCreateWithoutAreaInput, Prisma.TurfUncheckedCreateWithoutAreaInput>
+  connectOrCreate?: Prisma.TurfCreateOrConnectWithoutAreaInput
+  upsert?: Prisma.TurfUpsertWithoutAreaInput
+  disconnect?: Prisma.TurfWhereInput | boolean
+  delete?: Prisma.TurfWhereInput | boolean
+  connect?: Prisma.TurfWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TurfUpdateToOneWithWhereWithoutAreaInput, Prisma.TurfUpdateWithoutAreaInput>, Prisma.TurfUncheckedUpdateWithoutAreaInput>
+}
+
 export type TurfCreateNestedOneWithoutManagersInput = {
   create?: Prisma.XOR<Prisma.TurfCreateWithoutManagersInput, Prisma.TurfUncheckedCreateWithoutManagersInput>
   connectOrCreate?: Prisma.TurfCreateOrConnectWithoutManagersInput
@@ -836,6 +1039,22 @@ export type TurfUpdateOneRequiredWithoutManagersNestedInput = {
   upsert?: Prisma.TurfUpsertWithoutManagersInput
   connect?: Prisma.TurfWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.TurfUpdateToOneWithWhereWithoutManagersInput, Prisma.TurfUpdateWithoutManagersInput>, Prisma.TurfUncheckedUpdateWithoutManagersInput>
+}
+
+export type TurfCreateNestedOneWithoutOfferDetailsInput = {
+  create?: Prisma.XOR<Prisma.TurfCreateWithoutOfferDetailsInput, Prisma.TurfUncheckedCreateWithoutOfferDetailsInput>
+  connectOrCreate?: Prisma.TurfCreateOrConnectWithoutOfferDetailsInput
+  connect?: Prisma.TurfWhereUniqueInput
+}
+
+export type TurfUpdateOneWithoutOfferDetailsNestedInput = {
+  create?: Prisma.XOR<Prisma.TurfCreateWithoutOfferDetailsInput, Prisma.TurfUncheckedCreateWithoutOfferDetailsInput>
+  connectOrCreate?: Prisma.TurfCreateOrConnectWithoutOfferDetailsInput
+  upsert?: Prisma.TurfUpsertWithoutOfferDetailsInput
+  disconnect?: Prisma.TurfWhereInput | boolean
+  delete?: Prisma.TurfWhereInput | boolean
+  connect?: Prisma.TurfWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TurfUpdateToOneWithWhereWithoutOfferDetailsInput, Prisma.TurfUpdateWithoutOfferDetailsInput>, Prisma.TurfUncheckedUpdateWithoutOfferDetailsInput>
 }
 
 export type TurfCreateNestedOneWithoutReviewsInput = {
@@ -968,11 +1187,12 @@ export type TurfUncheckedUpdateManyWithoutOwnerNestedInput = {
   deleteMany?: Prisma.TurfScalarWhereInput | Prisma.TurfScalarWhereInput[]
 }
 
-export type TurfCreateWithoutCategoryInput = {
+export type TurfCreateWithoutAccountsSubGroupsInput = {
   id?: string
   name: string
   description?: string | null
   address: string
+  playingFormat: string
   allowAdvancePayment?: boolean
   advancePaymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -994,15 +1214,24 @@ export type TurfCreateWithoutCategoryInput = {
   priceRules?: Prisma.TurfPriceRuleCreateNestedManyWithoutTurfInput
   slots?: Prisma.TurfSlotCreateNestedManyWithoutTurfInput
   paymentPhoneNumbers?: Prisma.PaymentPhoneNumberCreateNestedManyWithoutTurfInput
+  numberingCounters?: Prisma.TurfNumberingCounterCreateNestedManyWithoutTurfInput
+  category: Prisma.TurfCategoryCreateNestedOneWithoutTurfsInput
   owner: Prisma.UserCreateNestedOneWithoutOwnedTurfsInput
+  area: Prisma.AreaCreateNestedOneWithoutTurfInput
+  offerDetails?: Prisma.OfferDetailCreateNestedManyWithoutTurfInput
+  accountsControls?: Prisma.AccountsControlCreateNestedManyWithoutTurfInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryCreateNestedManyWithoutTurfInput
+  setupAccounts?: Prisma.SetupAccountsCreateNestedManyWithoutTurfInput
 }
 
-export type TurfUncheckedCreateWithoutCategoryInput = {
+export type TurfUncheckedCreateWithoutAccountsSubGroupsInput = {
   id?: string
   ownerId: string
+  categoryId: string
   name: string
   description?: string | null
   address: string
+  playingFormat: string
   allowAdvancePayment?: boolean
   advancePaymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1016,6 +1245,7 @@ export type TurfUncheckedCreateWithoutCategoryInput = {
   closingTime: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  areaId: string
   packages?: Prisma.PackageUncheckedCreateNestedManyWithoutTurfInput
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutTurfInput
   facilities?: Prisma.TurfFacilityUncheckedCreateNestedManyWithoutTurfInput
@@ -1024,6 +1254,667 @@ export type TurfUncheckedCreateWithoutCategoryInput = {
   priceRules?: Prisma.TurfPriceRuleUncheckedCreateNestedManyWithoutTurfInput
   slots?: Prisma.TurfSlotUncheckedCreateNestedManyWithoutTurfInput
   paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUncheckedCreateNestedManyWithoutTurfInput
+  numberingCounters?: Prisma.TurfNumberingCounterUncheckedCreateNestedManyWithoutTurfInput
+  offerDetails?: Prisma.OfferDetailUncheckedCreateNestedManyWithoutTurfInput
+  accountsControls?: Prisma.AccountsControlUncheckedCreateNestedManyWithoutTurfInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUncheckedCreateNestedManyWithoutTurfInput
+  setupAccounts?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutTurfInput
+}
+
+export type TurfCreateOrConnectWithoutAccountsSubGroupsInput = {
+  where: Prisma.TurfWhereUniqueInput
+  create: Prisma.XOR<Prisma.TurfCreateWithoutAccountsSubGroupsInput, Prisma.TurfUncheckedCreateWithoutAccountsSubGroupsInput>
+}
+
+export type TurfUpsertWithoutAccountsSubGroupsInput = {
+  update: Prisma.XOR<Prisma.TurfUpdateWithoutAccountsSubGroupsInput, Prisma.TurfUncheckedUpdateWithoutAccountsSubGroupsInput>
+  create: Prisma.XOR<Prisma.TurfCreateWithoutAccountsSubGroupsInput, Prisma.TurfUncheckedCreateWithoutAccountsSubGroupsInput>
+  where?: Prisma.TurfWhereInput
+}
+
+export type TurfUpdateToOneWithWhereWithoutAccountsSubGroupsInput = {
+  where?: Prisma.TurfWhereInput
+  data: Prisma.XOR<Prisma.TurfUpdateWithoutAccountsSubGroupsInput, Prisma.TurfUncheckedUpdateWithoutAccountsSubGroupsInput>
+}
+
+export type TurfUpdateWithoutAccountsSubGroupsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  playingFormat?: Prisma.StringFieldUpdateOperationsInput | string
+  allowAdvancePayment?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  advancePaymentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: Prisma.EnumTurfStatusFieldUpdateOperationsInput | $Enums.TurfStatus
+  defaultSlotDuration?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultSlotPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  establishedSince?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  openingTime?: Prisma.IntFieldUpdateOperationsInput | number
+  closingTime?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  packages?: Prisma.PackageUpdateManyWithoutTurfNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutTurfNestedInput
+  facilities?: Prisma.TurfFacilityUpdateManyWithoutTurfNestedInput
+  images?: Prisma.TurfImageUpdateManyWithoutTurfNestedInput
+  managers?: Prisma.TurfManagerUpdateManyWithoutTurfNestedInput
+  priceRules?: Prisma.TurfPriceRuleUpdateManyWithoutTurfNestedInput
+  slots?: Prisma.TurfSlotUpdateManyWithoutTurfNestedInput
+  paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUpdateManyWithoutTurfNestedInput
+  numberingCounters?: Prisma.TurfNumberingCounterUpdateManyWithoutTurfNestedInput
+  category?: Prisma.TurfCategoryUpdateOneRequiredWithoutTurfsNestedInput
+  owner?: Prisma.UserUpdateOneRequiredWithoutOwnedTurfsNestedInput
+  area?: Prisma.AreaUpdateOneRequiredWithoutTurfNestedInput
+  offerDetails?: Prisma.OfferDetailUpdateManyWithoutTurfNestedInput
+  accountsControls?: Prisma.AccountsControlUpdateManyWithoutTurfNestedInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUpdateManyWithoutTurfNestedInput
+  setupAccounts?: Prisma.SetupAccountsUpdateManyWithoutTurfNestedInput
+}
+
+export type TurfUncheckedUpdateWithoutAccountsSubGroupsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  categoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  playingFormat?: Prisma.StringFieldUpdateOperationsInput | string
+  allowAdvancePayment?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  advancePaymentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: Prisma.EnumTurfStatusFieldUpdateOperationsInput | $Enums.TurfStatus
+  defaultSlotDuration?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultSlotPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  establishedSince?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  openingTime?: Prisma.IntFieldUpdateOperationsInput | number
+  closingTime?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  areaId?: Prisma.StringFieldUpdateOperationsInput | string
+  packages?: Prisma.PackageUncheckedUpdateManyWithoutTurfNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutTurfNestedInput
+  facilities?: Prisma.TurfFacilityUncheckedUpdateManyWithoutTurfNestedInput
+  images?: Prisma.TurfImageUncheckedUpdateManyWithoutTurfNestedInput
+  managers?: Prisma.TurfManagerUncheckedUpdateManyWithoutTurfNestedInput
+  priceRules?: Prisma.TurfPriceRuleUncheckedUpdateManyWithoutTurfNestedInput
+  slots?: Prisma.TurfSlotUncheckedUpdateManyWithoutTurfNestedInput
+  paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUncheckedUpdateManyWithoutTurfNestedInput
+  numberingCounters?: Prisma.TurfNumberingCounterUncheckedUpdateManyWithoutTurfNestedInput
+  offerDetails?: Prisma.OfferDetailUncheckedUpdateManyWithoutTurfNestedInput
+  accountsControls?: Prisma.AccountsControlUncheckedUpdateManyWithoutTurfNestedInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUncheckedUpdateManyWithoutTurfNestedInput
+  setupAccounts?: Prisma.SetupAccountsUncheckedUpdateManyWithoutTurfNestedInput
+}
+
+export type TurfCreateWithoutAccountsControlsInput = {
+  id?: string
+  name: string
+  description?: string | null
+  address: string
+  playingFormat: string
+  allowAdvancePayment?: boolean
+  advancePaymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
+  longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: $Enums.TurfStatus
+  defaultSlotDuration?: number
+  defaultSlotPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  timezone?: string
+  establishedSince: Date | string
+  openingTime: number
+  closingTime: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  packages?: Prisma.PackageCreateNestedManyWithoutTurfInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutTurfInput
+  facilities?: Prisma.TurfFacilityCreateNestedManyWithoutTurfInput
+  images?: Prisma.TurfImageCreateNestedManyWithoutTurfInput
+  managers?: Prisma.TurfManagerCreateNestedManyWithoutTurfInput
+  priceRules?: Prisma.TurfPriceRuleCreateNestedManyWithoutTurfInput
+  slots?: Prisma.TurfSlotCreateNestedManyWithoutTurfInput
+  paymentPhoneNumbers?: Prisma.PaymentPhoneNumberCreateNestedManyWithoutTurfInput
+  numberingCounters?: Prisma.TurfNumberingCounterCreateNestedManyWithoutTurfInput
+  category: Prisma.TurfCategoryCreateNestedOneWithoutTurfsInput
+  owner: Prisma.UserCreateNestedOneWithoutOwnedTurfsInput
+  area: Prisma.AreaCreateNestedOneWithoutTurfInput
+  offerDetails?: Prisma.OfferDetailCreateNestedManyWithoutTurfInput
+  accountsSubGroups?: Prisma.AccountsSubGroupCreateNestedManyWithoutTurfInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryCreateNestedManyWithoutTurfInput
+  setupAccounts?: Prisma.SetupAccountsCreateNestedManyWithoutTurfInput
+}
+
+export type TurfUncheckedCreateWithoutAccountsControlsInput = {
+  id?: string
+  ownerId: string
+  categoryId: string
+  name: string
+  description?: string | null
+  address: string
+  playingFormat: string
+  allowAdvancePayment?: boolean
+  advancePaymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
+  longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: $Enums.TurfStatus
+  defaultSlotDuration?: number
+  defaultSlotPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  timezone?: string
+  establishedSince: Date | string
+  openingTime: number
+  closingTime: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  areaId: string
+  packages?: Prisma.PackageUncheckedCreateNestedManyWithoutTurfInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutTurfInput
+  facilities?: Prisma.TurfFacilityUncheckedCreateNestedManyWithoutTurfInput
+  images?: Prisma.TurfImageUncheckedCreateNestedManyWithoutTurfInput
+  managers?: Prisma.TurfManagerUncheckedCreateNestedManyWithoutTurfInput
+  priceRules?: Prisma.TurfPriceRuleUncheckedCreateNestedManyWithoutTurfInput
+  slots?: Prisma.TurfSlotUncheckedCreateNestedManyWithoutTurfInput
+  paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUncheckedCreateNestedManyWithoutTurfInput
+  numberingCounters?: Prisma.TurfNumberingCounterUncheckedCreateNestedManyWithoutTurfInput
+  offerDetails?: Prisma.OfferDetailUncheckedCreateNestedManyWithoutTurfInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUncheckedCreateNestedManyWithoutTurfInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUncheckedCreateNestedManyWithoutTurfInput
+  setupAccounts?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutTurfInput
+}
+
+export type TurfCreateOrConnectWithoutAccountsControlsInput = {
+  where: Prisma.TurfWhereUniqueInput
+  create: Prisma.XOR<Prisma.TurfCreateWithoutAccountsControlsInput, Prisma.TurfUncheckedCreateWithoutAccountsControlsInput>
+}
+
+export type TurfUpsertWithoutAccountsControlsInput = {
+  update: Prisma.XOR<Prisma.TurfUpdateWithoutAccountsControlsInput, Prisma.TurfUncheckedUpdateWithoutAccountsControlsInput>
+  create: Prisma.XOR<Prisma.TurfCreateWithoutAccountsControlsInput, Prisma.TurfUncheckedCreateWithoutAccountsControlsInput>
+  where?: Prisma.TurfWhereInput
+}
+
+export type TurfUpdateToOneWithWhereWithoutAccountsControlsInput = {
+  where?: Prisma.TurfWhereInput
+  data: Prisma.XOR<Prisma.TurfUpdateWithoutAccountsControlsInput, Prisma.TurfUncheckedUpdateWithoutAccountsControlsInput>
+}
+
+export type TurfUpdateWithoutAccountsControlsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  playingFormat?: Prisma.StringFieldUpdateOperationsInput | string
+  allowAdvancePayment?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  advancePaymentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: Prisma.EnumTurfStatusFieldUpdateOperationsInput | $Enums.TurfStatus
+  defaultSlotDuration?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultSlotPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  establishedSince?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  openingTime?: Prisma.IntFieldUpdateOperationsInput | number
+  closingTime?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  packages?: Prisma.PackageUpdateManyWithoutTurfNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutTurfNestedInput
+  facilities?: Prisma.TurfFacilityUpdateManyWithoutTurfNestedInput
+  images?: Prisma.TurfImageUpdateManyWithoutTurfNestedInput
+  managers?: Prisma.TurfManagerUpdateManyWithoutTurfNestedInput
+  priceRules?: Prisma.TurfPriceRuleUpdateManyWithoutTurfNestedInput
+  slots?: Prisma.TurfSlotUpdateManyWithoutTurfNestedInput
+  paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUpdateManyWithoutTurfNestedInput
+  numberingCounters?: Prisma.TurfNumberingCounterUpdateManyWithoutTurfNestedInput
+  category?: Prisma.TurfCategoryUpdateOneRequiredWithoutTurfsNestedInput
+  owner?: Prisma.UserUpdateOneRequiredWithoutOwnedTurfsNestedInput
+  area?: Prisma.AreaUpdateOneRequiredWithoutTurfNestedInput
+  offerDetails?: Prisma.OfferDetailUpdateManyWithoutTurfNestedInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUpdateManyWithoutTurfNestedInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUpdateManyWithoutTurfNestedInput
+  setupAccounts?: Prisma.SetupAccountsUpdateManyWithoutTurfNestedInput
+}
+
+export type TurfUncheckedUpdateWithoutAccountsControlsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  categoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  playingFormat?: Prisma.StringFieldUpdateOperationsInput | string
+  allowAdvancePayment?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  advancePaymentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: Prisma.EnumTurfStatusFieldUpdateOperationsInput | $Enums.TurfStatus
+  defaultSlotDuration?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultSlotPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  establishedSince?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  openingTime?: Prisma.IntFieldUpdateOperationsInput | number
+  closingTime?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  areaId?: Prisma.StringFieldUpdateOperationsInput | string
+  packages?: Prisma.PackageUncheckedUpdateManyWithoutTurfNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutTurfNestedInput
+  facilities?: Prisma.TurfFacilityUncheckedUpdateManyWithoutTurfNestedInput
+  images?: Prisma.TurfImageUncheckedUpdateManyWithoutTurfNestedInput
+  managers?: Prisma.TurfManagerUncheckedUpdateManyWithoutTurfNestedInput
+  priceRules?: Prisma.TurfPriceRuleUncheckedUpdateManyWithoutTurfNestedInput
+  slots?: Prisma.TurfSlotUncheckedUpdateManyWithoutTurfNestedInput
+  paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUncheckedUpdateManyWithoutTurfNestedInput
+  numberingCounters?: Prisma.TurfNumberingCounterUncheckedUpdateManyWithoutTurfNestedInput
+  offerDetails?: Prisma.OfferDetailUncheckedUpdateManyWithoutTurfNestedInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUncheckedUpdateManyWithoutTurfNestedInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUncheckedUpdateManyWithoutTurfNestedInput
+  setupAccounts?: Prisma.SetupAccountsUncheckedUpdateManyWithoutTurfNestedInput
+}
+
+export type TurfCreateWithoutAccountsSubsidiariesInput = {
+  id?: string
+  name: string
+  description?: string | null
+  address: string
+  playingFormat: string
+  allowAdvancePayment?: boolean
+  advancePaymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
+  longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: $Enums.TurfStatus
+  defaultSlotDuration?: number
+  defaultSlotPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  timezone?: string
+  establishedSince: Date | string
+  openingTime: number
+  closingTime: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  packages?: Prisma.PackageCreateNestedManyWithoutTurfInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutTurfInput
+  facilities?: Prisma.TurfFacilityCreateNestedManyWithoutTurfInput
+  images?: Prisma.TurfImageCreateNestedManyWithoutTurfInput
+  managers?: Prisma.TurfManagerCreateNestedManyWithoutTurfInput
+  priceRules?: Prisma.TurfPriceRuleCreateNestedManyWithoutTurfInput
+  slots?: Prisma.TurfSlotCreateNestedManyWithoutTurfInput
+  paymentPhoneNumbers?: Prisma.PaymentPhoneNumberCreateNestedManyWithoutTurfInput
+  numberingCounters?: Prisma.TurfNumberingCounterCreateNestedManyWithoutTurfInput
+  category: Prisma.TurfCategoryCreateNestedOneWithoutTurfsInput
+  owner: Prisma.UserCreateNestedOneWithoutOwnedTurfsInput
+  area: Prisma.AreaCreateNestedOneWithoutTurfInput
+  offerDetails?: Prisma.OfferDetailCreateNestedManyWithoutTurfInput
+  accountsSubGroups?: Prisma.AccountsSubGroupCreateNestedManyWithoutTurfInput
+  accountsControls?: Prisma.AccountsControlCreateNestedManyWithoutTurfInput
+  setupAccounts?: Prisma.SetupAccountsCreateNestedManyWithoutTurfInput
+}
+
+export type TurfUncheckedCreateWithoutAccountsSubsidiariesInput = {
+  id?: string
+  ownerId: string
+  categoryId: string
+  name: string
+  description?: string | null
+  address: string
+  playingFormat: string
+  allowAdvancePayment?: boolean
+  advancePaymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
+  longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: $Enums.TurfStatus
+  defaultSlotDuration?: number
+  defaultSlotPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  timezone?: string
+  establishedSince: Date | string
+  openingTime: number
+  closingTime: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  areaId: string
+  packages?: Prisma.PackageUncheckedCreateNestedManyWithoutTurfInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutTurfInput
+  facilities?: Prisma.TurfFacilityUncheckedCreateNestedManyWithoutTurfInput
+  images?: Prisma.TurfImageUncheckedCreateNestedManyWithoutTurfInput
+  managers?: Prisma.TurfManagerUncheckedCreateNestedManyWithoutTurfInput
+  priceRules?: Prisma.TurfPriceRuleUncheckedCreateNestedManyWithoutTurfInput
+  slots?: Prisma.TurfSlotUncheckedCreateNestedManyWithoutTurfInput
+  paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUncheckedCreateNestedManyWithoutTurfInput
+  numberingCounters?: Prisma.TurfNumberingCounterUncheckedCreateNestedManyWithoutTurfInput
+  offerDetails?: Prisma.OfferDetailUncheckedCreateNestedManyWithoutTurfInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUncheckedCreateNestedManyWithoutTurfInput
+  accountsControls?: Prisma.AccountsControlUncheckedCreateNestedManyWithoutTurfInput
+  setupAccounts?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutTurfInput
+}
+
+export type TurfCreateOrConnectWithoutAccountsSubsidiariesInput = {
+  where: Prisma.TurfWhereUniqueInput
+  create: Prisma.XOR<Prisma.TurfCreateWithoutAccountsSubsidiariesInput, Prisma.TurfUncheckedCreateWithoutAccountsSubsidiariesInput>
+}
+
+export type TurfUpsertWithoutAccountsSubsidiariesInput = {
+  update: Prisma.XOR<Prisma.TurfUpdateWithoutAccountsSubsidiariesInput, Prisma.TurfUncheckedUpdateWithoutAccountsSubsidiariesInput>
+  create: Prisma.XOR<Prisma.TurfCreateWithoutAccountsSubsidiariesInput, Prisma.TurfUncheckedCreateWithoutAccountsSubsidiariesInput>
+  where?: Prisma.TurfWhereInput
+}
+
+export type TurfUpdateToOneWithWhereWithoutAccountsSubsidiariesInput = {
+  where?: Prisma.TurfWhereInput
+  data: Prisma.XOR<Prisma.TurfUpdateWithoutAccountsSubsidiariesInput, Prisma.TurfUncheckedUpdateWithoutAccountsSubsidiariesInput>
+}
+
+export type TurfUpdateWithoutAccountsSubsidiariesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  playingFormat?: Prisma.StringFieldUpdateOperationsInput | string
+  allowAdvancePayment?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  advancePaymentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: Prisma.EnumTurfStatusFieldUpdateOperationsInput | $Enums.TurfStatus
+  defaultSlotDuration?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultSlotPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  establishedSince?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  openingTime?: Prisma.IntFieldUpdateOperationsInput | number
+  closingTime?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  packages?: Prisma.PackageUpdateManyWithoutTurfNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutTurfNestedInput
+  facilities?: Prisma.TurfFacilityUpdateManyWithoutTurfNestedInput
+  images?: Prisma.TurfImageUpdateManyWithoutTurfNestedInput
+  managers?: Prisma.TurfManagerUpdateManyWithoutTurfNestedInput
+  priceRules?: Prisma.TurfPriceRuleUpdateManyWithoutTurfNestedInput
+  slots?: Prisma.TurfSlotUpdateManyWithoutTurfNestedInput
+  paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUpdateManyWithoutTurfNestedInput
+  numberingCounters?: Prisma.TurfNumberingCounterUpdateManyWithoutTurfNestedInput
+  category?: Prisma.TurfCategoryUpdateOneRequiredWithoutTurfsNestedInput
+  owner?: Prisma.UserUpdateOneRequiredWithoutOwnedTurfsNestedInput
+  area?: Prisma.AreaUpdateOneRequiredWithoutTurfNestedInput
+  offerDetails?: Prisma.OfferDetailUpdateManyWithoutTurfNestedInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUpdateManyWithoutTurfNestedInput
+  accountsControls?: Prisma.AccountsControlUpdateManyWithoutTurfNestedInput
+  setupAccounts?: Prisma.SetupAccountsUpdateManyWithoutTurfNestedInput
+}
+
+export type TurfUncheckedUpdateWithoutAccountsSubsidiariesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  categoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  playingFormat?: Prisma.StringFieldUpdateOperationsInput | string
+  allowAdvancePayment?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  advancePaymentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: Prisma.EnumTurfStatusFieldUpdateOperationsInput | $Enums.TurfStatus
+  defaultSlotDuration?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultSlotPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  establishedSince?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  openingTime?: Prisma.IntFieldUpdateOperationsInput | number
+  closingTime?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  areaId?: Prisma.StringFieldUpdateOperationsInput | string
+  packages?: Prisma.PackageUncheckedUpdateManyWithoutTurfNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutTurfNestedInput
+  facilities?: Prisma.TurfFacilityUncheckedUpdateManyWithoutTurfNestedInput
+  images?: Prisma.TurfImageUncheckedUpdateManyWithoutTurfNestedInput
+  managers?: Prisma.TurfManagerUncheckedUpdateManyWithoutTurfNestedInput
+  priceRules?: Prisma.TurfPriceRuleUncheckedUpdateManyWithoutTurfNestedInput
+  slots?: Prisma.TurfSlotUncheckedUpdateManyWithoutTurfNestedInput
+  paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUncheckedUpdateManyWithoutTurfNestedInput
+  numberingCounters?: Prisma.TurfNumberingCounterUncheckedUpdateManyWithoutTurfNestedInput
+  offerDetails?: Prisma.OfferDetailUncheckedUpdateManyWithoutTurfNestedInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUncheckedUpdateManyWithoutTurfNestedInput
+  accountsControls?: Prisma.AccountsControlUncheckedUpdateManyWithoutTurfNestedInput
+  setupAccounts?: Prisma.SetupAccountsUncheckedUpdateManyWithoutTurfNestedInput
+}
+
+export type TurfCreateWithoutSetupAccountsInput = {
+  id?: string
+  name: string
+  description?: string | null
+  address: string
+  playingFormat: string
+  allowAdvancePayment?: boolean
+  advancePaymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
+  longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: $Enums.TurfStatus
+  defaultSlotDuration?: number
+  defaultSlotPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  timezone?: string
+  establishedSince: Date | string
+  openingTime: number
+  closingTime: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  packages?: Prisma.PackageCreateNestedManyWithoutTurfInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutTurfInput
+  facilities?: Prisma.TurfFacilityCreateNestedManyWithoutTurfInput
+  images?: Prisma.TurfImageCreateNestedManyWithoutTurfInput
+  managers?: Prisma.TurfManagerCreateNestedManyWithoutTurfInput
+  priceRules?: Prisma.TurfPriceRuleCreateNestedManyWithoutTurfInput
+  slots?: Prisma.TurfSlotCreateNestedManyWithoutTurfInput
+  paymentPhoneNumbers?: Prisma.PaymentPhoneNumberCreateNestedManyWithoutTurfInput
+  numberingCounters?: Prisma.TurfNumberingCounterCreateNestedManyWithoutTurfInput
+  category: Prisma.TurfCategoryCreateNestedOneWithoutTurfsInput
+  owner: Prisma.UserCreateNestedOneWithoutOwnedTurfsInput
+  area: Prisma.AreaCreateNestedOneWithoutTurfInput
+  offerDetails?: Prisma.OfferDetailCreateNestedManyWithoutTurfInput
+  accountsSubGroups?: Prisma.AccountsSubGroupCreateNestedManyWithoutTurfInput
+  accountsControls?: Prisma.AccountsControlCreateNestedManyWithoutTurfInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryCreateNestedManyWithoutTurfInput
+}
+
+export type TurfUncheckedCreateWithoutSetupAccountsInput = {
+  id?: string
+  ownerId: string
+  categoryId: string
+  name: string
+  description?: string | null
+  address: string
+  playingFormat: string
+  allowAdvancePayment?: boolean
+  advancePaymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
+  longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: $Enums.TurfStatus
+  defaultSlotDuration?: number
+  defaultSlotPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  timezone?: string
+  establishedSince: Date | string
+  openingTime: number
+  closingTime: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  areaId: string
+  packages?: Prisma.PackageUncheckedCreateNestedManyWithoutTurfInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutTurfInput
+  facilities?: Prisma.TurfFacilityUncheckedCreateNestedManyWithoutTurfInput
+  images?: Prisma.TurfImageUncheckedCreateNestedManyWithoutTurfInput
+  managers?: Prisma.TurfManagerUncheckedCreateNestedManyWithoutTurfInput
+  priceRules?: Prisma.TurfPriceRuleUncheckedCreateNestedManyWithoutTurfInput
+  slots?: Prisma.TurfSlotUncheckedCreateNestedManyWithoutTurfInput
+  paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUncheckedCreateNestedManyWithoutTurfInput
+  numberingCounters?: Prisma.TurfNumberingCounterUncheckedCreateNestedManyWithoutTurfInput
+  offerDetails?: Prisma.OfferDetailUncheckedCreateNestedManyWithoutTurfInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUncheckedCreateNestedManyWithoutTurfInput
+  accountsControls?: Prisma.AccountsControlUncheckedCreateNestedManyWithoutTurfInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUncheckedCreateNestedManyWithoutTurfInput
+}
+
+export type TurfCreateOrConnectWithoutSetupAccountsInput = {
+  where: Prisma.TurfWhereUniqueInput
+  create: Prisma.XOR<Prisma.TurfCreateWithoutSetupAccountsInput, Prisma.TurfUncheckedCreateWithoutSetupAccountsInput>
+}
+
+export type TurfUpsertWithoutSetupAccountsInput = {
+  update: Prisma.XOR<Prisma.TurfUpdateWithoutSetupAccountsInput, Prisma.TurfUncheckedUpdateWithoutSetupAccountsInput>
+  create: Prisma.XOR<Prisma.TurfCreateWithoutSetupAccountsInput, Prisma.TurfUncheckedCreateWithoutSetupAccountsInput>
+  where?: Prisma.TurfWhereInput
+}
+
+export type TurfUpdateToOneWithWhereWithoutSetupAccountsInput = {
+  where?: Prisma.TurfWhereInput
+  data: Prisma.XOR<Prisma.TurfUpdateWithoutSetupAccountsInput, Prisma.TurfUncheckedUpdateWithoutSetupAccountsInput>
+}
+
+export type TurfUpdateWithoutSetupAccountsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  playingFormat?: Prisma.StringFieldUpdateOperationsInput | string
+  allowAdvancePayment?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  advancePaymentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: Prisma.EnumTurfStatusFieldUpdateOperationsInput | $Enums.TurfStatus
+  defaultSlotDuration?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultSlotPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  establishedSince?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  openingTime?: Prisma.IntFieldUpdateOperationsInput | number
+  closingTime?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  packages?: Prisma.PackageUpdateManyWithoutTurfNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutTurfNestedInput
+  facilities?: Prisma.TurfFacilityUpdateManyWithoutTurfNestedInput
+  images?: Prisma.TurfImageUpdateManyWithoutTurfNestedInput
+  managers?: Prisma.TurfManagerUpdateManyWithoutTurfNestedInput
+  priceRules?: Prisma.TurfPriceRuleUpdateManyWithoutTurfNestedInput
+  slots?: Prisma.TurfSlotUpdateManyWithoutTurfNestedInput
+  paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUpdateManyWithoutTurfNestedInput
+  numberingCounters?: Prisma.TurfNumberingCounterUpdateManyWithoutTurfNestedInput
+  category?: Prisma.TurfCategoryUpdateOneRequiredWithoutTurfsNestedInput
+  owner?: Prisma.UserUpdateOneRequiredWithoutOwnedTurfsNestedInput
+  area?: Prisma.AreaUpdateOneRequiredWithoutTurfNestedInput
+  offerDetails?: Prisma.OfferDetailUpdateManyWithoutTurfNestedInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUpdateManyWithoutTurfNestedInput
+  accountsControls?: Prisma.AccountsControlUpdateManyWithoutTurfNestedInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUpdateManyWithoutTurfNestedInput
+}
+
+export type TurfUncheckedUpdateWithoutSetupAccountsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  categoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  playingFormat?: Prisma.StringFieldUpdateOperationsInput | string
+  allowAdvancePayment?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  advancePaymentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: Prisma.EnumTurfStatusFieldUpdateOperationsInput | $Enums.TurfStatus
+  defaultSlotDuration?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultSlotPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  establishedSince?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  openingTime?: Prisma.IntFieldUpdateOperationsInput | number
+  closingTime?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  areaId?: Prisma.StringFieldUpdateOperationsInput | string
+  packages?: Prisma.PackageUncheckedUpdateManyWithoutTurfNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutTurfNestedInput
+  facilities?: Prisma.TurfFacilityUncheckedUpdateManyWithoutTurfNestedInput
+  images?: Prisma.TurfImageUncheckedUpdateManyWithoutTurfNestedInput
+  managers?: Prisma.TurfManagerUncheckedUpdateManyWithoutTurfNestedInput
+  priceRules?: Prisma.TurfPriceRuleUncheckedUpdateManyWithoutTurfNestedInput
+  slots?: Prisma.TurfSlotUncheckedUpdateManyWithoutTurfNestedInput
+  paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUncheckedUpdateManyWithoutTurfNestedInput
+  numberingCounters?: Prisma.TurfNumberingCounterUncheckedUpdateManyWithoutTurfNestedInput
+  offerDetails?: Prisma.OfferDetailUncheckedUpdateManyWithoutTurfNestedInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUncheckedUpdateManyWithoutTurfNestedInput
+  accountsControls?: Prisma.AccountsControlUncheckedUpdateManyWithoutTurfNestedInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUncheckedUpdateManyWithoutTurfNestedInput
+}
+
+export type TurfCreateWithoutCategoryInput = {
+  id?: string
+  name: string
+  description?: string | null
+  address: string
+  playingFormat: string
+  allowAdvancePayment?: boolean
+  advancePaymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
+  longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: $Enums.TurfStatus
+  defaultSlotDuration?: number
+  defaultSlotPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  timezone?: string
+  establishedSince: Date | string
+  openingTime: number
+  closingTime: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  packages?: Prisma.PackageCreateNestedManyWithoutTurfInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutTurfInput
+  facilities?: Prisma.TurfFacilityCreateNestedManyWithoutTurfInput
+  images?: Prisma.TurfImageCreateNestedManyWithoutTurfInput
+  managers?: Prisma.TurfManagerCreateNestedManyWithoutTurfInput
+  priceRules?: Prisma.TurfPriceRuleCreateNestedManyWithoutTurfInput
+  slots?: Prisma.TurfSlotCreateNestedManyWithoutTurfInput
+  paymentPhoneNumbers?: Prisma.PaymentPhoneNumberCreateNestedManyWithoutTurfInput
+  numberingCounters?: Prisma.TurfNumberingCounterCreateNestedManyWithoutTurfInput
+  owner: Prisma.UserCreateNestedOneWithoutOwnedTurfsInput
+  area: Prisma.AreaCreateNestedOneWithoutTurfInput
+  offerDetails?: Prisma.OfferDetailCreateNestedManyWithoutTurfInput
+  accountsSubGroups?: Prisma.AccountsSubGroupCreateNestedManyWithoutTurfInput
+  accountsControls?: Prisma.AccountsControlCreateNestedManyWithoutTurfInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryCreateNestedManyWithoutTurfInput
+  setupAccounts?: Prisma.SetupAccountsCreateNestedManyWithoutTurfInput
+}
+
+export type TurfUncheckedCreateWithoutCategoryInput = {
+  id?: string
+  ownerId: string
+  name: string
+  description?: string | null
+  address: string
+  playingFormat: string
+  allowAdvancePayment?: boolean
+  advancePaymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
+  longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: $Enums.TurfStatus
+  defaultSlotDuration?: number
+  defaultSlotPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  timezone?: string
+  establishedSince: Date | string
+  openingTime: number
+  closingTime: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  areaId: string
+  packages?: Prisma.PackageUncheckedCreateNestedManyWithoutTurfInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutTurfInput
+  facilities?: Prisma.TurfFacilityUncheckedCreateNestedManyWithoutTurfInput
+  images?: Prisma.TurfImageUncheckedCreateNestedManyWithoutTurfInput
+  managers?: Prisma.TurfManagerUncheckedCreateNestedManyWithoutTurfInput
+  priceRules?: Prisma.TurfPriceRuleUncheckedCreateNestedManyWithoutTurfInput
+  slots?: Prisma.TurfSlotUncheckedCreateNestedManyWithoutTurfInput
+  paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUncheckedCreateNestedManyWithoutTurfInput
+  numberingCounters?: Prisma.TurfNumberingCounterUncheckedCreateNestedManyWithoutTurfInput
+  offerDetails?: Prisma.OfferDetailUncheckedCreateNestedManyWithoutTurfInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUncheckedCreateNestedManyWithoutTurfInput
+  accountsControls?: Prisma.AccountsControlUncheckedCreateNestedManyWithoutTurfInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUncheckedCreateNestedManyWithoutTurfInput
+  setupAccounts?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutTurfInput
 }
 
 export type TurfCreateOrConnectWithoutCategoryInput = {
@@ -1062,6 +1953,7 @@ export type TurfScalarWhereInput = {
   name?: Prisma.StringFilter<"Turf"> | string
   description?: Prisma.StringNullableFilter<"Turf"> | string | null
   address?: Prisma.StringFilter<"Turf"> | string
+  playingFormat?: Prisma.StringFilter<"Turf"> | string
   allowAdvancePayment?: Prisma.BoolFilter<"Turf"> | boolean
   advancePaymentAmount?: Prisma.DecimalFilter<"Turf"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude?: Prisma.DecimalFilter<"Turf"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1075,6 +1967,171 @@ export type TurfScalarWhereInput = {
   closingTime?: Prisma.IntFilter<"Turf"> | number
   createdAt?: Prisma.DateTimeFilter<"Turf"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Turf"> | Date | string
+  areaId?: Prisma.StringFilter<"Turf"> | string
+}
+
+export type TurfCreateWithoutNumberingCountersInput = {
+  id?: string
+  name: string
+  description?: string | null
+  address: string
+  playingFormat: string
+  allowAdvancePayment?: boolean
+  advancePaymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
+  longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: $Enums.TurfStatus
+  defaultSlotDuration?: number
+  defaultSlotPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  timezone?: string
+  establishedSince: Date | string
+  openingTime: number
+  closingTime: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  packages?: Prisma.PackageCreateNestedManyWithoutTurfInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutTurfInput
+  facilities?: Prisma.TurfFacilityCreateNestedManyWithoutTurfInput
+  images?: Prisma.TurfImageCreateNestedManyWithoutTurfInput
+  managers?: Prisma.TurfManagerCreateNestedManyWithoutTurfInput
+  priceRules?: Prisma.TurfPriceRuleCreateNestedManyWithoutTurfInput
+  slots?: Prisma.TurfSlotCreateNestedManyWithoutTurfInput
+  paymentPhoneNumbers?: Prisma.PaymentPhoneNumberCreateNestedManyWithoutTurfInput
+  category: Prisma.TurfCategoryCreateNestedOneWithoutTurfsInput
+  owner: Prisma.UserCreateNestedOneWithoutOwnedTurfsInput
+  area: Prisma.AreaCreateNestedOneWithoutTurfInput
+  offerDetails?: Prisma.OfferDetailCreateNestedManyWithoutTurfInput
+  accountsSubGroups?: Prisma.AccountsSubGroupCreateNestedManyWithoutTurfInput
+  accountsControls?: Prisma.AccountsControlCreateNestedManyWithoutTurfInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryCreateNestedManyWithoutTurfInput
+  setupAccounts?: Prisma.SetupAccountsCreateNestedManyWithoutTurfInput
+}
+
+export type TurfUncheckedCreateWithoutNumberingCountersInput = {
+  id?: string
+  ownerId: string
+  categoryId: string
+  name: string
+  description?: string | null
+  address: string
+  playingFormat: string
+  allowAdvancePayment?: boolean
+  advancePaymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
+  longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: $Enums.TurfStatus
+  defaultSlotDuration?: number
+  defaultSlotPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  timezone?: string
+  establishedSince: Date | string
+  openingTime: number
+  closingTime: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  areaId: string
+  packages?: Prisma.PackageUncheckedCreateNestedManyWithoutTurfInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutTurfInput
+  facilities?: Prisma.TurfFacilityUncheckedCreateNestedManyWithoutTurfInput
+  images?: Prisma.TurfImageUncheckedCreateNestedManyWithoutTurfInput
+  managers?: Prisma.TurfManagerUncheckedCreateNestedManyWithoutTurfInput
+  priceRules?: Prisma.TurfPriceRuleUncheckedCreateNestedManyWithoutTurfInput
+  slots?: Prisma.TurfSlotUncheckedCreateNestedManyWithoutTurfInput
+  paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUncheckedCreateNestedManyWithoutTurfInput
+  offerDetails?: Prisma.OfferDetailUncheckedCreateNestedManyWithoutTurfInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUncheckedCreateNestedManyWithoutTurfInput
+  accountsControls?: Prisma.AccountsControlUncheckedCreateNestedManyWithoutTurfInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUncheckedCreateNestedManyWithoutTurfInput
+  setupAccounts?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutTurfInput
+}
+
+export type TurfCreateOrConnectWithoutNumberingCountersInput = {
+  where: Prisma.TurfWhereUniqueInput
+  create: Prisma.XOR<Prisma.TurfCreateWithoutNumberingCountersInput, Prisma.TurfUncheckedCreateWithoutNumberingCountersInput>
+}
+
+export type TurfUpsertWithoutNumberingCountersInput = {
+  update: Prisma.XOR<Prisma.TurfUpdateWithoutNumberingCountersInput, Prisma.TurfUncheckedUpdateWithoutNumberingCountersInput>
+  create: Prisma.XOR<Prisma.TurfCreateWithoutNumberingCountersInput, Prisma.TurfUncheckedCreateWithoutNumberingCountersInput>
+  where?: Prisma.TurfWhereInput
+}
+
+export type TurfUpdateToOneWithWhereWithoutNumberingCountersInput = {
+  where?: Prisma.TurfWhereInput
+  data: Prisma.XOR<Prisma.TurfUpdateWithoutNumberingCountersInput, Prisma.TurfUncheckedUpdateWithoutNumberingCountersInput>
+}
+
+export type TurfUpdateWithoutNumberingCountersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  playingFormat?: Prisma.StringFieldUpdateOperationsInput | string
+  allowAdvancePayment?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  advancePaymentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: Prisma.EnumTurfStatusFieldUpdateOperationsInput | $Enums.TurfStatus
+  defaultSlotDuration?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultSlotPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  establishedSince?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  openingTime?: Prisma.IntFieldUpdateOperationsInput | number
+  closingTime?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  packages?: Prisma.PackageUpdateManyWithoutTurfNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutTurfNestedInput
+  facilities?: Prisma.TurfFacilityUpdateManyWithoutTurfNestedInput
+  images?: Prisma.TurfImageUpdateManyWithoutTurfNestedInput
+  managers?: Prisma.TurfManagerUpdateManyWithoutTurfNestedInput
+  priceRules?: Prisma.TurfPriceRuleUpdateManyWithoutTurfNestedInput
+  slots?: Prisma.TurfSlotUpdateManyWithoutTurfNestedInput
+  paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUpdateManyWithoutTurfNestedInput
+  category?: Prisma.TurfCategoryUpdateOneRequiredWithoutTurfsNestedInput
+  owner?: Prisma.UserUpdateOneRequiredWithoutOwnedTurfsNestedInput
+  area?: Prisma.AreaUpdateOneRequiredWithoutTurfNestedInput
+  offerDetails?: Prisma.OfferDetailUpdateManyWithoutTurfNestedInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUpdateManyWithoutTurfNestedInput
+  accountsControls?: Prisma.AccountsControlUpdateManyWithoutTurfNestedInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUpdateManyWithoutTurfNestedInput
+  setupAccounts?: Prisma.SetupAccountsUpdateManyWithoutTurfNestedInput
+}
+
+export type TurfUncheckedUpdateWithoutNumberingCountersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  categoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  playingFormat?: Prisma.StringFieldUpdateOperationsInput | string
+  allowAdvancePayment?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  advancePaymentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: Prisma.EnumTurfStatusFieldUpdateOperationsInput | $Enums.TurfStatus
+  defaultSlotDuration?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultSlotPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  establishedSince?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  openingTime?: Prisma.IntFieldUpdateOperationsInput | number
+  closingTime?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  areaId?: Prisma.StringFieldUpdateOperationsInput | string
+  packages?: Prisma.PackageUncheckedUpdateManyWithoutTurfNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutTurfNestedInput
+  facilities?: Prisma.TurfFacilityUncheckedUpdateManyWithoutTurfNestedInput
+  images?: Prisma.TurfImageUncheckedUpdateManyWithoutTurfNestedInput
+  managers?: Prisma.TurfManagerUncheckedUpdateManyWithoutTurfNestedInput
+  priceRules?: Prisma.TurfPriceRuleUncheckedUpdateManyWithoutTurfNestedInput
+  slots?: Prisma.TurfSlotUncheckedUpdateManyWithoutTurfNestedInput
+  paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUncheckedUpdateManyWithoutTurfNestedInput
+  offerDetails?: Prisma.OfferDetailUncheckedUpdateManyWithoutTurfNestedInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUncheckedUpdateManyWithoutTurfNestedInput
+  accountsControls?: Prisma.AccountsControlUncheckedUpdateManyWithoutTurfNestedInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUncheckedUpdateManyWithoutTurfNestedInput
+  setupAccounts?: Prisma.SetupAccountsUncheckedUpdateManyWithoutTurfNestedInput
 }
 
 export type TurfCreateWithoutFacilitiesInput = {
@@ -1082,6 +2139,7 @@ export type TurfCreateWithoutFacilitiesInput = {
   name: string
   description?: string | null
   address: string
+  playingFormat: string
   allowAdvancePayment?: boolean
   advancePaymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1102,8 +2160,15 @@ export type TurfCreateWithoutFacilitiesInput = {
   priceRules?: Prisma.TurfPriceRuleCreateNestedManyWithoutTurfInput
   slots?: Prisma.TurfSlotCreateNestedManyWithoutTurfInput
   paymentPhoneNumbers?: Prisma.PaymentPhoneNumberCreateNestedManyWithoutTurfInput
+  numberingCounters?: Prisma.TurfNumberingCounterCreateNestedManyWithoutTurfInput
   category: Prisma.TurfCategoryCreateNestedOneWithoutTurfsInput
   owner: Prisma.UserCreateNestedOneWithoutOwnedTurfsInput
+  area: Prisma.AreaCreateNestedOneWithoutTurfInput
+  offerDetails?: Prisma.OfferDetailCreateNestedManyWithoutTurfInput
+  accountsSubGroups?: Prisma.AccountsSubGroupCreateNestedManyWithoutTurfInput
+  accountsControls?: Prisma.AccountsControlCreateNestedManyWithoutTurfInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryCreateNestedManyWithoutTurfInput
+  setupAccounts?: Prisma.SetupAccountsCreateNestedManyWithoutTurfInput
 }
 
 export type TurfUncheckedCreateWithoutFacilitiesInput = {
@@ -1113,6 +2178,7 @@ export type TurfUncheckedCreateWithoutFacilitiesInput = {
   name: string
   description?: string | null
   address: string
+  playingFormat: string
   allowAdvancePayment?: boolean
   advancePaymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1126,6 +2192,7 @@ export type TurfUncheckedCreateWithoutFacilitiesInput = {
   closingTime: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  areaId: string
   packages?: Prisma.PackageUncheckedCreateNestedManyWithoutTurfInput
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutTurfInput
   images?: Prisma.TurfImageUncheckedCreateNestedManyWithoutTurfInput
@@ -1133,6 +2200,12 @@ export type TurfUncheckedCreateWithoutFacilitiesInput = {
   priceRules?: Prisma.TurfPriceRuleUncheckedCreateNestedManyWithoutTurfInput
   slots?: Prisma.TurfSlotUncheckedCreateNestedManyWithoutTurfInput
   paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUncheckedCreateNestedManyWithoutTurfInput
+  numberingCounters?: Prisma.TurfNumberingCounterUncheckedCreateNestedManyWithoutTurfInput
+  offerDetails?: Prisma.OfferDetailUncheckedCreateNestedManyWithoutTurfInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUncheckedCreateNestedManyWithoutTurfInput
+  accountsControls?: Prisma.AccountsControlUncheckedCreateNestedManyWithoutTurfInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUncheckedCreateNestedManyWithoutTurfInput
+  setupAccounts?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutTurfInput
 }
 
 export type TurfCreateOrConnectWithoutFacilitiesInput = {
@@ -1156,6 +2229,7 @@ export type TurfUpdateWithoutFacilitiesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.StringFieldUpdateOperationsInput | string
+  playingFormat?: Prisma.StringFieldUpdateOperationsInput | string
   allowAdvancePayment?: Prisma.BoolFieldUpdateOperationsInput | boolean
   advancePaymentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1176,8 +2250,15 @@ export type TurfUpdateWithoutFacilitiesInput = {
   priceRules?: Prisma.TurfPriceRuleUpdateManyWithoutTurfNestedInput
   slots?: Prisma.TurfSlotUpdateManyWithoutTurfNestedInput
   paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUpdateManyWithoutTurfNestedInput
+  numberingCounters?: Prisma.TurfNumberingCounterUpdateManyWithoutTurfNestedInput
   category?: Prisma.TurfCategoryUpdateOneRequiredWithoutTurfsNestedInput
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedTurfsNestedInput
+  area?: Prisma.AreaUpdateOneRequiredWithoutTurfNestedInput
+  offerDetails?: Prisma.OfferDetailUpdateManyWithoutTurfNestedInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUpdateManyWithoutTurfNestedInput
+  accountsControls?: Prisma.AccountsControlUpdateManyWithoutTurfNestedInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUpdateManyWithoutTurfNestedInput
+  setupAccounts?: Prisma.SetupAccountsUpdateManyWithoutTurfNestedInput
 }
 
 export type TurfUncheckedUpdateWithoutFacilitiesInput = {
@@ -1187,6 +2268,171 @@ export type TurfUncheckedUpdateWithoutFacilitiesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.StringFieldUpdateOperationsInput | string
+  playingFormat?: Prisma.StringFieldUpdateOperationsInput | string
+  allowAdvancePayment?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  advancePaymentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: Prisma.EnumTurfStatusFieldUpdateOperationsInput | $Enums.TurfStatus
+  defaultSlotDuration?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultSlotPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  establishedSince?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  openingTime?: Prisma.IntFieldUpdateOperationsInput | number
+  closingTime?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  areaId?: Prisma.StringFieldUpdateOperationsInput | string
+  packages?: Prisma.PackageUncheckedUpdateManyWithoutTurfNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutTurfNestedInput
+  images?: Prisma.TurfImageUncheckedUpdateManyWithoutTurfNestedInput
+  managers?: Prisma.TurfManagerUncheckedUpdateManyWithoutTurfNestedInput
+  priceRules?: Prisma.TurfPriceRuleUncheckedUpdateManyWithoutTurfNestedInput
+  slots?: Prisma.TurfSlotUncheckedUpdateManyWithoutTurfNestedInput
+  paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUncheckedUpdateManyWithoutTurfNestedInput
+  numberingCounters?: Prisma.TurfNumberingCounterUncheckedUpdateManyWithoutTurfNestedInput
+  offerDetails?: Prisma.OfferDetailUncheckedUpdateManyWithoutTurfNestedInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUncheckedUpdateManyWithoutTurfNestedInput
+  accountsControls?: Prisma.AccountsControlUncheckedUpdateManyWithoutTurfNestedInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUncheckedUpdateManyWithoutTurfNestedInput
+  setupAccounts?: Prisma.SetupAccountsUncheckedUpdateManyWithoutTurfNestedInput
+}
+
+export type TurfCreateWithoutAreaInput = {
+  id?: string
+  name: string
+  description?: string | null
+  address: string
+  playingFormat: string
+  allowAdvancePayment?: boolean
+  advancePaymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
+  longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: $Enums.TurfStatus
+  defaultSlotDuration?: number
+  defaultSlotPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  timezone?: string
+  establishedSince: Date | string
+  openingTime: number
+  closingTime: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  packages?: Prisma.PackageCreateNestedManyWithoutTurfInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutTurfInput
+  facilities?: Prisma.TurfFacilityCreateNestedManyWithoutTurfInput
+  images?: Prisma.TurfImageCreateNestedManyWithoutTurfInput
+  managers?: Prisma.TurfManagerCreateNestedManyWithoutTurfInput
+  priceRules?: Prisma.TurfPriceRuleCreateNestedManyWithoutTurfInput
+  slots?: Prisma.TurfSlotCreateNestedManyWithoutTurfInput
+  paymentPhoneNumbers?: Prisma.PaymentPhoneNumberCreateNestedManyWithoutTurfInput
+  numberingCounters?: Prisma.TurfNumberingCounterCreateNestedManyWithoutTurfInput
+  category: Prisma.TurfCategoryCreateNestedOneWithoutTurfsInput
+  owner: Prisma.UserCreateNestedOneWithoutOwnedTurfsInput
+  offerDetails?: Prisma.OfferDetailCreateNestedManyWithoutTurfInput
+  accountsSubGroups?: Prisma.AccountsSubGroupCreateNestedManyWithoutTurfInput
+  accountsControls?: Prisma.AccountsControlCreateNestedManyWithoutTurfInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryCreateNestedManyWithoutTurfInput
+  setupAccounts?: Prisma.SetupAccountsCreateNestedManyWithoutTurfInput
+}
+
+export type TurfUncheckedCreateWithoutAreaInput = {
+  id?: string
+  ownerId: string
+  categoryId: string
+  name: string
+  description?: string | null
+  address: string
+  playingFormat: string
+  allowAdvancePayment?: boolean
+  advancePaymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
+  longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: $Enums.TurfStatus
+  defaultSlotDuration?: number
+  defaultSlotPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  timezone?: string
+  establishedSince: Date | string
+  openingTime: number
+  closingTime: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  packages?: Prisma.PackageUncheckedCreateNestedManyWithoutTurfInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutTurfInput
+  facilities?: Prisma.TurfFacilityUncheckedCreateNestedManyWithoutTurfInput
+  images?: Prisma.TurfImageUncheckedCreateNestedManyWithoutTurfInput
+  managers?: Prisma.TurfManagerUncheckedCreateNestedManyWithoutTurfInput
+  priceRules?: Prisma.TurfPriceRuleUncheckedCreateNestedManyWithoutTurfInput
+  slots?: Prisma.TurfSlotUncheckedCreateNestedManyWithoutTurfInput
+  paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUncheckedCreateNestedManyWithoutTurfInput
+  numberingCounters?: Prisma.TurfNumberingCounterUncheckedCreateNestedManyWithoutTurfInput
+  offerDetails?: Prisma.OfferDetailUncheckedCreateNestedManyWithoutTurfInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUncheckedCreateNestedManyWithoutTurfInput
+  accountsControls?: Prisma.AccountsControlUncheckedCreateNestedManyWithoutTurfInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUncheckedCreateNestedManyWithoutTurfInput
+  setupAccounts?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutTurfInput
+}
+
+export type TurfCreateOrConnectWithoutAreaInput = {
+  where: Prisma.TurfWhereUniqueInput
+  create: Prisma.XOR<Prisma.TurfCreateWithoutAreaInput, Prisma.TurfUncheckedCreateWithoutAreaInput>
+}
+
+export type TurfUpsertWithoutAreaInput = {
+  update: Prisma.XOR<Prisma.TurfUpdateWithoutAreaInput, Prisma.TurfUncheckedUpdateWithoutAreaInput>
+  create: Prisma.XOR<Prisma.TurfCreateWithoutAreaInput, Prisma.TurfUncheckedCreateWithoutAreaInput>
+  where?: Prisma.TurfWhereInput
+}
+
+export type TurfUpdateToOneWithWhereWithoutAreaInput = {
+  where?: Prisma.TurfWhereInput
+  data: Prisma.XOR<Prisma.TurfUpdateWithoutAreaInput, Prisma.TurfUncheckedUpdateWithoutAreaInput>
+}
+
+export type TurfUpdateWithoutAreaInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  playingFormat?: Prisma.StringFieldUpdateOperationsInput | string
+  allowAdvancePayment?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  advancePaymentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: Prisma.EnumTurfStatusFieldUpdateOperationsInput | $Enums.TurfStatus
+  defaultSlotDuration?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultSlotPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  establishedSince?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  openingTime?: Prisma.IntFieldUpdateOperationsInput | number
+  closingTime?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  packages?: Prisma.PackageUpdateManyWithoutTurfNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutTurfNestedInput
+  facilities?: Prisma.TurfFacilityUpdateManyWithoutTurfNestedInput
+  images?: Prisma.TurfImageUpdateManyWithoutTurfNestedInput
+  managers?: Prisma.TurfManagerUpdateManyWithoutTurfNestedInput
+  priceRules?: Prisma.TurfPriceRuleUpdateManyWithoutTurfNestedInput
+  slots?: Prisma.TurfSlotUpdateManyWithoutTurfNestedInput
+  paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUpdateManyWithoutTurfNestedInput
+  numberingCounters?: Prisma.TurfNumberingCounterUpdateManyWithoutTurfNestedInput
+  category?: Prisma.TurfCategoryUpdateOneRequiredWithoutTurfsNestedInput
+  owner?: Prisma.UserUpdateOneRequiredWithoutOwnedTurfsNestedInput
+  offerDetails?: Prisma.OfferDetailUpdateManyWithoutTurfNestedInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUpdateManyWithoutTurfNestedInput
+  accountsControls?: Prisma.AccountsControlUpdateManyWithoutTurfNestedInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUpdateManyWithoutTurfNestedInput
+  setupAccounts?: Prisma.SetupAccountsUpdateManyWithoutTurfNestedInput
+}
+
+export type TurfUncheckedUpdateWithoutAreaInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  categoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  playingFormat?: Prisma.StringFieldUpdateOperationsInput | string
   allowAdvancePayment?: Prisma.BoolFieldUpdateOperationsInput | boolean
   advancePaymentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1202,11 +2448,18 @@ export type TurfUncheckedUpdateWithoutFacilitiesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   packages?: Prisma.PackageUncheckedUpdateManyWithoutTurfNestedInput
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutTurfNestedInput
+  facilities?: Prisma.TurfFacilityUncheckedUpdateManyWithoutTurfNestedInput
   images?: Prisma.TurfImageUncheckedUpdateManyWithoutTurfNestedInput
   managers?: Prisma.TurfManagerUncheckedUpdateManyWithoutTurfNestedInput
   priceRules?: Prisma.TurfPriceRuleUncheckedUpdateManyWithoutTurfNestedInput
   slots?: Prisma.TurfSlotUncheckedUpdateManyWithoutTurfNestedInput
   paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUncheckedUpdateManyWithoutTurfNestedInput
+  numberingCounters?: Prisma.TurfNumberingCounterUncheckedUpdateManyWithoutTurfNestedInput
+  offerDetails?: Prisma.OfferDetailUncheckedUpdateManyWithoutTurfNestedInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUncheckedUpdateManyWithoutTurfNestedInput
+  accountsControls?: Prisma.AccountsControlUncheckedUpdateManyWithoutTurfNestedInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUncheckedUpdateManyWithoutTurfNestedInput
+  setupAccounts?: Prisma.SetupAccountsUncheckedUpdateManyWithoutTurfNestedInput
 }
 
 export type TurfCreateWithoutManagersInput = {
@@ -1214,6 +2467,7 @@ export type TurfCreateWithoutManagersInput = {
   name: string
   description?: string | null
   address: string
+  playingFormat: string
   allowAdvancePayment?: boolean
   advancePaymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1234,8 +2488,15 @@ export type TurfCreateWithoutManagersInput = {
   priceRules?: Prisma.TurfPriceRuleCreateNestedManyWithoutTurfInput
   slots?: Prisma.TurfSlotCreateNestedManyWithoutTurfInput
   paymentPhoneNumbers?: Prisma.PaymentPhoneNumberCreateNestedManyWithoutTurfInput
+  numberingCounters?: Prisma.TurfNumberingCounterCreateNestedManyWithoutTurfInput
   category: Prisma.TurfCategoryCreateNestedOneWithoutTurfsInput
   owner: Prisma.UserCreateNestedOneWithoutOwnedTurfsInput
+  area: Prisma.AreaCreateNestedOneWithoutTurfInput
+  offerDetails?: Prisma.OfferDetailCreateNestedManyWithoutTurfInput
+  accountsSubGroups?: Prisma.AccountsSubGroupCreateNestedManyWithoutTurfInput
+  accountsControls?: Prisma.AccountsControlCreateNestedManyWithoutTurfInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryCreateNestedManyWithoutTurfInput
+  setupAccounts?: Prisma.SetupAccountsCreateNestedManyWithoutTurfInput
 }
 
 export type TurfUncheckedCreateWithoutManagersInput = {
@@ -1245,6 +2506,7 @@ export type TurfUncheckedCreateWithoutManagersInput = {
   name: string
   description?: string | null
   address: string
+  playingFormat: string
   allowAdvancePayment?: boolean
   advancePaymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1258,6 +2520,7 @@ export type TurfUncheckedCreateWithoutManagersInput = {
   closingTime: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  areaId: string
   packages?: Prisma.PackageUncheckedCreateNestedManyWithoutTurfInput
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutTurfInput
   facilities?: Prisma.TurfFacilityUncheckedCreateNestedManyWithoutTurfInput
@@ -1265,6 +2528,12 @@ export type TurfUncheckedCreateWithoutManagersInput = {
   priceRules?: Prisma.TurfPriceRuleUncheckedCreateNestedManyWithoutTurfInput
   slots?: Prisma.TurfSlotUncheckedCreateNestedManyWithoutTurfInput
   paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUncheckedCreateNestedManyWithoutTurfInput
+  numberingCounters?: Prisma.TurfNumberingCounterUncheckedCreateNestedManyWithoutTurfInput
+  offerDetails?: Prisma.OfferDetailUncheckedCreateNestedManyWithoutTurfInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUncheckedCreateNestedManyWithoutTurfInput
+  accountsControls?: Prisma.AccountsControlUncheckedCreateNestedManyWithoutTurfInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUncheckedCreateNestedManyWithoutTurfInput
+  setupAccounts?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutTurfInput
 }
 
 export type TurfCreateOrConnectWithoutManagersInput = {
@@ -1288,6 +2557,7 @@ export type TurfUpdateWithoutManagersInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.StringFieldUpdateOperationsInput | string
+  playingFormat?: Prisma.StringFieldUpdateOperationsInput | string
   allowAdvancePayment?: Prisma.BoolFieldUpdateOperationsInput | boolean
   advancePaymentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1308,8 +2578,15 @@ export type TurfUpdateWithoutManagersInput = {
   priceRules?: Prisma.TurfPriceRuleUpdateManyWithoutTurfNestedInput
   slots?: Prisma.TurfSlotUpdateManyWithoutTurfNestedInput
   paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUpdateManyWithoutTurfNestedInput
+  numberingCounters?: Prisma.TurfNumberingCounterUpdateManyWithoutTurfNestedInput
   category?: Prisma.TurfCategoryUpdateOneRequiredWithoutTurfsNestedInput
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedTurfsNestedInput
+  area?: Prisma.AreaUpdateOneRequiredWithoutTurfNestedInput
+  offerDetails?: Prisma.OfferDetailUpdateManyWithoutTurfNestedInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUpdateManyWithoutTurfNestedInput
+  accountsControls?: Prisma.AccountsControlUpdateManyWithoutTurfNestedInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUpdateManyWithoutTurfNestedInput
+  setupAccounts?: Prisma.SetupAccountsUpdateManyWithoutTurfNestedInput
 }
 
 export type TurfUncheckedUpdateWithoutManagersInput = {
@@ -1319,6 +2596,7 @@ export type TurfUncheckedUpdateWithoutManagersInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.StringFieldUpdateOperationsInput | string
+  playingFormat?: Prisma.StringFieldUpdateOperationsInput | string
   allowAdvancePayment?: Prisma.BoolFieldUpdateOperationsInput | boolean
   advancePaymentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1332,6 +2610,7 @@ export type TurfUncheckedUpdateWithoutManagersInput = {
   closingTime?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  areaId?: Prisma.StringFieldUpdateOperationsInput | string
   packages?: Prisma.PackageUncheckedUpdateManyWithoutTurfNestedInput
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutTurfNestedInput
   facilities?: Prisma.TurfFacilityUncheckedUpdateManyWithoutTurfNestedInput
@@ -1339,6 +2618,176 @@ export type TurfUncheckedUpdateWithoutManagersInput = {
   priceRules?: Prisma.TurfPriceRuleUncheckedUpdateManyWithoutTurfNestedInput
   slots?: Prisma.TurfSlotUncheckedUpdateManyWithoutTurfNestedInput
   paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUncheckedUpdateManyWithoutTurfNestedInput
+  numberingCounters?: Prisma.TurfNumberingCounterUncheckedUpdateManyWithoutTurfNestedInput
+  offerDetails?: Prisma.OfferDetailUncheckedUpdateManyWithoutTurfNestedInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUncheckedUpdateManyWithoutTurfNestedInput
+  accountsControls?: Prisma.AccountsControlUncheckedUpdateManyWithoutTurfNestedInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUncheckedUpdateManyWithoutTurfNestedInput
+  setupAccounts?: Prisma.SetupAccountsUncheckedUpdateManyWithoutTurfNestedInput
+}
+
+export type TurfCreateWithoutOfferDetailsInput = {
+  id?: string
+  name: string
+  description?: string | null
+  address: string
+  playingFormat: string
+  allowAdvancePayment?: boolean
+  advancePaymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
+  longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: $Enums.TurfStatus
+  defaultSlotDuration?: number
+  defaultSlotPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  timezone?: string
+  establishedSince: Date | string
+  openingTime: number
+  closingTime: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  packages?: Prisma.PackageCreateNestedManyWithoutTurfInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutTurfInput
+  facilities?: Prisma.TurfFacilityCreateNestedManyWithoutTurfInput
+  images?: Prisma.TurfImageCreateNestedManyWithoutTurfInput
+  managers?: Prisma.TurfManagerCreateNestedManyWithoutTurfInput
+  priceRules?: Prisma.TurfPriceRuleCreateNestedManyWithoutTurfInput
+  slots?: Prisma.TurfSlotCreateNestedManyWithoutTurfInput
+  paymentPhoneNumbers?: Prisma.PaymentPhoneNumberCreateNestedManyWithoutTurfInput
+  numberingCounters?: Prisma.TurfNumberingCounterCreateNestedManyWithoutTurfInput
+  category: Prisma.TurfCategoryCreateNestedOneWithoutTurfsInput
+  owner: Prisma.UserCreateNestedOneWithoutOwnedTurfsInput
+  area: Prisma.AreaCreateNestedOneWithoutTurfInput
+  accountsSubGroups?: Prisma.AccountsSubGroupCreateNestedManyWithoutTurfInput
+  accountsControls?: Prisma.AccountsControlCreateNestedManyWithoutTurfInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryCreateNestedManyWithoutTurfInput
+  setupAccounts?: Prisma.SetupAccountsCreateNestedManyWithoutTurfInput
+}
+
+export type TurfUncheckedCreateWithoutOfferDetailsInput = {
+  id?: string
+  ownerId: string
+  categoryId: string
+  name: string
+  description?: string | null
+  address: string
+  playingFormat: string
+  allowAdvancePayment?: boolean
+  advancePaymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
+  longitude: runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: $Enums.TurfStatus
+  defaultSlotDuration?: number
+  defaultSlotPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  timezone?: string
+  establishedSince: Date | string
+  openingTime: number
+  closingTime: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  areaId: string
+  packages?: Prisma.PackageUncheckedCreateNestedManyWithoutTurfInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutTurfInput
+  facilities?: Prisma.TurfFacilityUncheckedCreateNestedManyWithoutTurfInput
+  images?: Prisma.TurfImageUncheckedCreateNestedManyWithoutTurfInput
+  managers?: Prisma.TurfManagerUncheckedCreateNestedManyWithoutTurfInput
+  priceRules?: Prisma.TurfPriceRuleUncheckedCreateNestedManyWithoutTurfInput
+  slots?: Prisma.TurfSlotUncheckedCreateNestedManyWithoutTurfInput
+  paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUncheckedCreateNestedManyWithoutTurfInput
+  numberingCounters?: Prisma.TurfNumberingCounterUncheckedCreateNestedManyWithoutTurfInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUncheckedCreateNestedManyWithoutTurfInput
+  accountsControls?: Prisma.AccountsControlUncheckedCreateNestedManyWithoutTurfInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUncheckedCreateNestedManyWithoutTurfInput
+  setupAccounts?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutTurfInput
+}
+
+export type TurfCreateOrConnectWithoutOfferDetailsInput = {
+  where: Prisma.TurfWhereUniqueInput
+  create: Prisma.XOR<Prisma.TurfCreateWithoutOfferDetailsInput, Prisma.TurfUncheckedCreateWithoutOfferDetailsInput>
+}
+
+export type TurfUpsertWithoutOfferDetailsInput = {
+  update: Prisma.XOR<Prisma.TurfUpdateWithoutOfferDetailsInput, Prisma.TurfUncheckedUpdateWithoutOfferDetailsInput>
+  create: Prisma.XOR<Prisma.TurfCreateWithoutOfferDetailsInput, Prisma.TurfUncheckedCreateWithoutOfferDetailsInput>
+  where?: Prisma.TurfWhereInput
+}
+
+export type TurfUpdateToOneWithWhereWithoutOfferDetailsInput = {
+  where?: Prisma.TurfWhereInput
+  data: Prisma.XOR<Prisma.TurfUpdateWithoutOfferDetailsInput, Prisma.TurfUncheckedUpdateWithoutOfferDetailsInput>
+}
+
+export type TurfUpdateWithoutOfferDetailsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  playingFormat?: Prisma.StringFieldUpdateOperationsInput | string
+  allowAdvancePayment?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  advancePaymentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: Prisma.EnumTurfStatusFieldUpdateOperationsInput | $Enums.TurfStatus
+  defaultSlotDuration?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultSlotPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  establishedSince?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  openingTime?: Prisma.IntFieldUpdateOperationsInput | number
+  closingTime?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  packages?: Prisma.PackageUpdateManyWithoutTurfNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutTurfNestedInput
+  facilities?: Prisma.TurfFacilityUpdateManyWithoutTurfNestedInput
+  images?: Prisma.TurfImageUpdateManyWithoutTurfNestedInput
+  managers?: Prisma.TurfManagerUpdateManyWithoutTurfNestedInput
+  priceRules?: Prisma.TurfPriceRuleUpdateManyWithoutTurfNestedInput
+  slots?: Prisma.TurfSlotUpdateManyWithoutTurfNestedInput
+  paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUpdateManyWithoutTurfNestedInput
+  numberingCounters?: Prisma.TurfNumberingCounterUpdateManyWithoutTurfNestedInput
+  category?: Prisma.TurfCategoryUpdateOneRequiredWithoutTurfsNestedInput
+  owner?: Prisma.UserUpdateOneRequiredWithoutOwnedTurfsNestedInput
+  area?: Prisma.AreaUpdateOneRequiredWithoutTurfNestedInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUpdateManyWithoutTurfNestedInput
+  accountsControls?: Prisma.AccountsControlUpdateManyWithoutTurfNestedInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUpdateManyWithoutTurfNestedInput
+  setupAccounts?: Prisma.SetupAccountsUpdateManyWithoutTurfNestedInput
+}
+
+export type TurfUncheckedUpdateWithoutOfferDetailsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  categoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  playingFormat?: Prisma.StringFieldUpdateOperationsInput | string
+  allowAdvancePayment?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  advancePaymentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  longitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  status?: Prisma.EnumTurfStatusFieldUpdateOperationsInput | $Enums.TurfStatus
+  defaultSlotDuration?: Prisma.IntFieldUpdateOperationsInput | number
+  defaultSlotPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  establishedSince?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  openingTime?: Prisma.IntFieldUpdateOperationsInput | number
+  closingTime?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  areaId?: Prisma.StringFieldUpdateOperationsInput | string
+  packages?: Prisma.PackageUncheckedUpdateManyWithoutTurfNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutTurfNestedInput
+  facilities?: Prisma.TurfFacilityUncheckedUpdateManyWithoutTurfNestedInput
+  images?: Prisma.TurfImageUncheckedUpdateManyWithoutTurfNestedInput
+  managers?: Prisma.TurfManagerUncheckedUpdateManyWithoutTurfNestedInput
+  priceRules?: Prisma.TurfPriceRuleUncheckedUpdateManyWithoutTurfNestedInput
+  slots?: Prisma.TurfSlotUncheckedUpdateManyWithoutTurfNestedInput
+  paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUncheckedUpdateManyWithoutTurfNestedInput
+  numberingCounters?: Prisma.TurfNumberingCounterUncheckedUpdateManyWithoutTurfNestedInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUncheckedUpdateManyWithoutTurfNestedInput
+  accountsControls?: Prisma.AccountsControlUncheckedUpdateManyWithoutTurfNestedInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUncheckedUpdateManyWithoutTurfNestedInput
+  setupAccounts?: Prisma.SetupAccountsUncheckedUpdateManyWithoutTurfNestedInput
 }
 
 export type TurfCreateWithoutReviewsInput = {
@@ -1346,6 +2795,7 @@ export type TurfCreateWithoutReviewsInput = {
   name: string
   description?: string | null
   address: string
+  playingFormat: string
   allowAdvancePayment?: boolean
   advancePaymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1366,8 +2816,15 @@ export type TurfCreateWithoutReviewsInput = {
   priceRules?: Prisma.TurfPriceRuleCreateNestedManyWithoutTurfInput
   slots?: Prisma.TurfSlotCreateNestedManyWithoutTurfInput
   paymentPhoneNumbers?: Prisma.PaymentPhoneNumberCreateNestedManyWithoutTurfInput
+  numberingCounters?: Prisma.TurfNumberingCounterCreateNestedManyWithoutTurfInput
   category: Prisma.TurfCategoryCreateNestedOneWithoutTurfsInput
   owner: Prisma.UserCreateNestedOneWithoutOwnedTurfsInput
+  area: Prisma.AreaCreateNestedOneWithoutTurfInput
+  offerDetails?: Prisma.OfferDetailCreateNestedManyWithoutTurfInput
+  accountsSubGroups?: Prisma.AccountsSubGroupCreateNestedManyWithoutTurfInput
+  accountsControls?: Prisma.AccountsControlCreateNestedManyWithoutTurfInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryCreateNestedManyWithoutTurfInput
+  setupAccounts?: Prisma.SetupAccountsCreateNestedManyWithoutTurfInput
 }
 
 export type TurfUncheckedCreateWithoutReviewsInput = {
@@ -1377,6 +2834,7 @@ export type TurfUncheckedCreateWithoutReviewsInput = {
   name: string
   description?: string | null
   address: string
+  playingFormat: string
   allowAdvancePayment?: boolean
   advancePaymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1390,6 +2848,7 @@ export type TurfUncheckedCreateWithoutReviewsInput = {
   closingTime: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  areaId: string
   packages?: Prisma.PackageUncheckedCreateNestedManyWithoutTurfInput
   facilities?: Prisma.TurfFacilityUncheckedCreateNestedManyWithoutTurfInput
   images?: Prisma.TurfImageUncheckedCreateNestedManyWithoutTurfInput
@@ -1397,6 +2856,12 @@ export type TurfUncheckedCreateWithoutReviewsInput = {
   priceRules?: Prisma.TurfPriceRuleUncheckedCreateNestedManyWithoutTurfInput
   slots?: Prisma.TurfSlotUncheckedCreateNestedManyWithoutTurfInput
   paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUncheckedCreateNestedManyWithoutTurfInput
+  numberingCounters?: Prisma.TurfNumberingCounterUncheckedCreateNestedManyWithoutTurfInput
+  offerDetails?: Prisma.OfferDetailUncheckedCreateNestedManyWithoutTurfInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUncheckedCreateNestedManyWithoutTurfInput
+  accountsControls?: Prisma.AccountsControlUncheckedCreateNestedManyWithoutTurfInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUncheckedCreateNestedManyWithoutTurfInput
+  setupAccounts?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutTurfInput
 }
 
 export type TurfCreateOrConnectWithoutReviewsInput = {
@@ -1420,6 +2885,7 @@ export type TurfUpdateWithoutReviewsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.StringFieldUpdateOperationsInput | string
+  playingFormat?: Prisma.StringFieldUpdateOperationsInput | string
   allowAdvancePayment?: Prisma.BoolFieldUpdateOperationsInput | boolean
   advancePaymentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1440,8 +2906,15 @@ export type TurfUpdateWithoutReviewsInput = {
   priceRules?: Prisma.TurfPriceRuleUpdateManyWithoutTurfNestedInput
   slots?: Prisma.TurfSlotUpdateManyWithoutTurfNestedInput
   paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUpdateManyWithoutTurfNestedInput
+  numberingCounters?: Prisma.TurfNumberingCounterUpdateManyWithoutTurfNestedInput
   category?: Prisma.TurfCategoryUpdateOneRequiredWithoutTurfsNestedInput
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedTurfsNestedInput
+  area?: Prisma.AreaUpdateOneRequiredWithoutTurfNestedInput
+  offerDetails?: Prisma.OfferDetailUpdateManyWithoutTurfNestedInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUpdateManyWithoutTurfNestedInput
+  accountsControls?: Prisma.AccountsControlUpdateManyWithoutTurfNestedInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUpdateManyWithoutTurfNestedInput
+  setupAccounts?: Prisma.SetupAccountsUpdateManyWithoutTurfNestedInput
 }
 
 export type TurfUncheckedUpdateWithoutReviewsInput = {
@@ -1451,6 +2924,7 @@ export type TurfUncheckedUpdateWithoutReviewsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.StringFieldUpdateOperationsInput | string
+  playingFormat?: Prisma.StringFieldUpdateOperationsInput | string
   allowAdvancePayment?: Prisma.BoolFieldUpdateOperationsInput | boolean
   advancePaymentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1464,6 +2938,7 @@ export type TurfUncheckedUpdateWithoutReviewsInput = {
   closingTime?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  areaId?: Prisma.StringFieldUpdateOperationsInput | string
   packages?: Prisma.PackageUncheckedUpdateManyWithoutTurfNestedInput
   facilities?: Prisma.TurfFacilityUncheckedUpdateManyWithoutTurfNestedInput
   images?: Prisma.TurfImageUncheckedUpdateManyWithoutTurfNestedInput
@@ -1471,6 +2946,12 @@ export type TurfUncheckedUpdateWithoutReviewsInput = {
   priceRules?: Prisma.TurfPriceRuleUncheckedUpdateManyWithoutTurfNestedInput
   slots?: Prisma.TurfSlotUncheckedUpdateManyWithoutTurfNestedInput
   paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUncheckedUpdateManyWithoutTurfNestedInput
+  numberingCounters?: Prisma.TurfNumberingCounterUncheckedUpdateManyWithoutTurfNestedInput
+  offerDetails?: Prisma.OfferDetailUncheckedUpdateManyWithoutTurfNestedInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUncheckedUpdateManyWithoutTurfNestedInput
+  accountsControls?: Prisma.AccountsControlUncheckedUpdateManyWithoutTurfNestedInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUncheckedUpdateManyWithoutTurfNestedInput
+  setupAccounts?: Prisma.SetupAccountsUncheckedUpdateManyWithoutTurfNestedInput
 }
 
 export type TurfCreateWithoutPaymentPhoneNumbersInput = {
@@ -1478,6 +2959,7 @@ export type TurfCreateWithoutPaymentPhoneNumbersInput = {
   name: string
   description?: string | null
   address: string
+  playingFormat: string
   allowAdvancePayment?: boolean
   advancePaymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1498,8 +2980,15 @@ export type TurfCreateWithoutPaymentPhoneNumbersInput = {
   managers?: Prisma.TurfManagerCreateNestedManyWithoutTurfInput
   priceRules?: Prisma.TurfPriceRuleCreateNestedManyWithoutTurfInput
   slots?: Prisma.TurfSlotCreateNestedManyWithoutTurfInput
+  numberingCounters?: Prisma.TurfNumberingCounterCreateNestedManyWithoutTurfInput
   category: Prisma.TurfCategoryCreateNestedOneWithoutTurfsInput
   owner: Prisma.UserCreateNestedOneWithoutOwnedTurfsInput
+  area: Prisma.AreaCreateNestedOneWithoutTurfInput
+  offerDetails?: Prisma.OfferDetailCreateNestedManyWithoutTurfInput
+  accountsSubGroups?: Prisma.AccountsSubGroupCreateNestedManyWithoutTurfInput
+  accountsControls?: Prisma.AccountsControlCreateNestedManyWithoutTurfInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryCreateNestedManyWithoutTurfInput
+  setupAccounts?: Prisma.SetupAccountsCreateNestedManyWithoutTurfInput
 }
 
 export type TurfUncheckedCreateWithoutPaymentPhoneNumbersInput = {
@@ -1509,6 +2998,7 @@ export type TurfUncheckedCreateWithoutPaymentPhoneNumbersInput = {
   name: string
   description?: string | null
   address: string
+  playingFormat: string
   allowAdvancePayment?: boolean
   advancePaymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1522,6 +3012,7 @@ export type TurfUncheckedCreateWithoutPaymentPhoneNumbersInput = {
   closingTime: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  areaId: string
   packages?: Prisma.PackageUncheckedCreateNestedManyWithoutTurfInput
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutTurfInput
   facilities?: Prisma.TurfFacilityUncheckedCreateNestedManyWithoutTurfInput
@@ -1529,6 +3020,12 @@ export type TurfUncheckedCreateWithoutPaymentPhoneNumbersInput = {
   managers?: Prisma.TurfManagerUncheckedCreateNestedManyWithoutTurfInput
   priceRules?: Prisma.TurfPriceRuleUncheckedCreateNestedManyWithoutTurfInput
   slots?: Prisma.TurfSlotUncheckedCreateNestedManyWithoutTurfInput
+  numberingCounters?: Prisma.TurfNumberingCounterUncheckedCreateNestedManyWithoutTurfInput
+  offerDetails?: Prisma.OfferDetailUncheckedCreateNestedManyWithoutTurfInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUncheckedCreateNestedManyWithoutTurfInput
+  accountsControls?: Prisma.AccountsControlUncheckedCreateNestedManyWithoutTurfInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUncheckedCreateNestedManyWithoutTurfInput
+  setupAccounts?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutTurfInput
 }
 
 export type TurfCreateOrConnectWithoutPaymentPhoneNumbersInput = {
@@ -1552,6 +3049,7 @@ export type TurfUpdateWithoutPaymentPhoneNumbersInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.StringFieldUpdateOperationsInput | string
+  playingFormat?: Prisma.StringFieldUpdateOperationsInput | string
   allowAdvancePayment?: Prisma.BoolFieldUpdateOperationsInput | boolean
   advancePaymentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1572,8 +3070,15 @@ export type TurfUpdateWithoutPaymentPhoneNumbersInput = {
   managers?: Prisma.TurfManagerUpdateManyWithoutTurfNestedInput
   priceRules?: Prisma.TurfPriceRuleUpdateManyWithoutTurfNestedInput
   slots?: Prisma.TurfSlotUpdateManyWithoutTurfNestedInput
+  numberingCounters?: Prisma.TurfNumberingCounterUpdateManyWithoutTurfNestedInput
   category?: Prisma.TurfCategoryUpdateOneRequiredWithoutTurfsNestedInput
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedTurfsNestedInput
+  area?: Prisma.AreaUpdateOneRequiredWithoutTurfNestedInput
+  offerDetails?: Prisma.OfferDetailUpdateManyWithoutTurfNestedInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUpdateManyWithoutTurfNestedInput
+  accountsControls?: Prisma.AccountsControlUpdateManyWithoutTurfNestedInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUpdateManyWithoutTurfNestedInput
+  setupAccounts?: Prisma.SetupAccountsUpdateManyWithoutTurfNestedInput
 }
 
 export type TurfUncheckedUpdateWithoutPaymentPhoneNumbersInput = {
@@ -1583,6 +3088,7 @@ export type TurfUncheckedUpdateWithoutPaymentPhoneNumbersInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.StringFieldUpdateOperationsInput | string
+  playingFormat?: Prisma.StringFieldUpdateOperationsInput | string
   allowAdvancePayment?: Prisma.BoolFieldUpdateOperationsInput | boolean
   advancePaymentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1596,6 +3102,7 @@ export type TurfUncheckedUpdateWithoutPaymentPhoneNumbersInput = {
   closingTime?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  areaId?: Prisma.StringFieldUpdateOperationsInput | string
   packages?: Prisma.PackageUncheckedUpdateManyWithoutTurfNestedInput
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutTurfNestedInput
   facilities?: Prisma.TurfFacilityUncheckedUpdateManyWithoutTurfNestedInput
@@ -1603,6 +3110,12 @@ export type TurfUncheckedUpdateWithoutPaymentPhoneNumbersInput = {
   managers?: Prisma.TurfManagerUncheckedUpdateManyWithoutTurfNestedInput
   priceRules?: Prisma.TurfPriceRuleUncheckedUpdateManyWithoutTurfNestedInput
   slots?: Prisma.TurfSlotUncheckedUpdateManyWithoutTurfNestedInput
+  numberingCounters?: Prisma.TurfNumberingCounterUncheckedUpdateManyWithoutTurfNestedInput
+  offerDetails?: Prisma.OfferDetailUncheckedUpdateManyWithoutTurfNestedInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUncheckedUpdateManyWithoutTurfNestedInput
+  accountsControls?: Prisma.AccountsControlUncheckedUpdateManyWithoutTurfNestedInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUncheckedUpdateManyWithoutTurfNestedInput
+  setupAccounts?: Prisma.SetupAccountsUncheckedUpdateManyWithoutTurfNestedInput
 }
 
 export type TurfCreateWithoutPriceRulesInput = {
@@ -1610,6 +3123,7 @@ export type TurfCreateWithoutPriceRulesInput = {
   name: string
   description?: string | null
   address: string
+  playingFormat: string
   allowAdvancePayment?: boolean
   advancePaymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1630,8 +3144,15 @@ export type TurfCreateWithoutPriceRulesInput = {
   managers?: Prisma.TurfManagerCreateNestedManyWithoutTurfInput
   slots?: Prisma.TurfSlotCreateNestedManyWithoutTurfInput
   paymentPhoneNumbers?: Prisma.PaymentPhoneNumberCreateNestedManyWithoutTurfInput
+  numberingCounters?: Prisma.TurfNumberingCounterCreateNestedManyWithoutTurfInput
   category: Prisma.TurfCategoryCreateNestedOneWithoutTurfsInput
   owner: Prisma.UserCreateNestedOneWithoutOwnedTurfsInput
+  area: Prisma.AreaCreateNestedOneWithoutTurfInput
+  offerDetails?: Prisma.OfferDetailCreateNestedManyWithoutTurfInput
+  accountsSubGroups?: Prisma.AccountsSubGroupCreateNestedManyWithoutTurfInput
+  accountsControls?: Prisma.AccountsControlCreateNestedManyWithoutTurfInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryCreateNestedManyWithoutTurfInput
+  setupAccounts?: Prisma.SetupAccountsCreateNestedManyWithoutTurfInput
 }
 
 export type TurfUncheckedCreateWithoutPriceRulesInput = {
@@ -1641,6 +3162,7 @@ export type TurfUncheckedCreateWithoutPriceRulesInput = {
   name: string
   description?: string | null
   address: string
+  playingFormat: string
   allowAdvancePayment?: boolean
   advancePaymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1654,6 +3176,7 @@ export type TurfUncheckedCreateWithoutPriceRulesInput = {
   closingTime: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  areaId: string
   packages?: Prisma.PackageUncheckedCreateNestedManyWithoutTurfInput
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutTurfInput
   facilities?: Prisma.TurfFacilityUncheckedCreateNestedManyWithoutTurfInput
@@ -1661,6 +3184,12 @@ export type TurfUncheckedCreateWithoutPriceRulesInput = {
   managers?: Prisma.TurfManagerUncheckedCreateNestedManyWithoutTurfInput
   slots?: Prisma.TurfSlotUncheckedCreateNestedManyWithoutTurfInput
   paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUncheckedCreateNestedManyWithoutTurfInput
+  numberingCounters?: Prisma.TurfNumberingCounterUncheckedCreateNestedManyWithoutTurfInput
+  offerDetails?: Prisma.OfferDetailUncheckedCreateNestedManyWithoutTurfInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUncheckedCreateNestedManyWithoutTurfInput
+  accountsControls?: Prisma.AccountsControlUncheckedCreateNestedManyWithoutTurfInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUncheckedCreateNestedManyWithoutTurfInput
+  setupAccounts?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutTurfInput
 }
 
 export type TurfCreateOrConnectWithoutPriceRulesInput = {
@@ -1684,6 +3213,7 @@ export type TurfUpdateWithoutPriceRulesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.StringFieldUpdateOperationsInput | string
+  playingFormat?: Prisma.StringFieldUpdateOperationsInput | string
   allowAdvancePayment?: Prisma.BoolFieldUpdateOperationsInput | boolean
   advancePaymentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1704,8 +3234,15 @@ export type TurfUpdateWithoutPriceRulesInput = {
   managers?: Prisma.TurfManagerUpdateManyWithoutTurfNestedInput
   slots?: Prisma.TurfSlotUpdateManyWithoutTurfNestedInput
   paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUpdateManyWithoutTurfNestedInput
+  numberingCounters?: Prisma.TurfNumberingCounterUpdateManyWithoutTurfNestedInput
   category?: Prisma.TurfCategoryUpdateOneRequiredWithoutTurfsNestedInput
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedTurfsNestedInput
+  area?: Prisma.AreaUpdateOneRequiredWithoutTurfNestedInput
+  offerDetails?: Prisma.OfferDetailUpdateManyWithoutTurfNestedInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUpdateManyWithoutTurfNestedInput
+  accountsControls?: Prisma.AccountsControlUpdateManyWithoutTurfNestedInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUpdateManyWithoutTurfNestedInput
+  setupAccounts?: Prisma.SetupAccountsUpdateManyWithoutTurfNestedInput
 }
 
 export type TurfUncheckedUpdateWithoutPriceRulesInput = {
@@ -1715,6 +3252,7 @@ export type TurfUncheckedUpdateWithoutPriceRulesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.StringFieldUpdateOperationsInput | string
+  playingFormat?: Prisma.StringFieldUpdateOperationsInput | string
   allowAdvancePayment?: Prisma.BoolFieldUpdateOperationsInput | boolean
   advancePaymentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1728,6 +3266,7 @@ export type TurfUncheckedUpdateWithoutPriceRulesInput = {
   closingTime?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  areaId?: Prisma.StringFieldUpdateOperationsInput | string
   packages?: Prisma.PackageUncheckedUpdateManyWithoutTurfNestedInput
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutTurfNestedInput
   facilities?: Prisma.TurfFacilityUncheckedUpdateManyWithoutTurfNestedInput
@@ -1735,6 +3274,12 @@ export type TurfUncheckedUpdateWithoutPriceRulesInput = {
   managers?: Prisma.TurfManagerUncheckedUpdateManyWithoutTurfNestedInput
   slots?: Prisma.TurfSlotUncheckedUpdateManyWithoutTurfNestedInput
   paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUncheckedUpdateManyWithoutTurfNestedInput
+  numberingCounters?: Prisma.TurfNumberingCounterUncheckedUpdateManyWithoutTurfNestedInput
+  offerDetails?: Prisma.OfferDetailUncheckedUpdateManyWithoutTurfNestedInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUncheckedUpdateManyWithoutTurfNestedInput
+  accountsControls?: Prisma.AccountsControlUncheckedUpdateManyWithoutTurfNestedInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUncheckedUpdateManyWithoutTurfNestedInput
+  setupAccounts?: Prisma.SetupAccountsUncheckedUpdateManyWithoutTurfNestedInput
 }
 
 export type TurfCreateWithoutSlotsInput = {
@@ -1742,6 +3287,7 @@ export type TurfCreateWithoutSlotsInput = {
   name: string
   description?: string | null
   address: string
+  playingFormat: string
   allowAdvancePayment?: boolean
   advancePaymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1762,8 +3308,15 @@ export type TurfCreateWithoutSlotsInput = {
   managers?: Prisma.TurfManagerCreateNestedManyWithoutTurfInput
   priceRules?: Prisma.TurfPriceRuleCreateNestedManyWithoutTurfInput
   paymentPhoneNumbers?: Prisma.PaymentPhoneNumberCreateNestedManyWithoutTurfInput
+  numberingCounters?: Prisma.TurfNumberingCounterCreateNestedManyWithoutTurfInput
   category: Prisma.TurfCategoryCreateNestedOneWithoutTurfsInput
   owner: Prisma.UserCreateNestedOneWithoutOwnedTurfsInput
+  area: Prisma.AreaCreateNestedOneWithoutTurfInput
+  offerDetails?: Prisma.OfferDetailCreateNestedManyWithoutTurfInput
+  accountsSubGroups?: Prisma.AccountsSubGroupCreateNestedManyWithoutTurfInput
+  accountsControls?: Prisma.AccountsControlCreateNestedManyWithoutTurfInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryCreateNestedManyWithoutTurfInput
+  setupAccounts?: Prisma.SetupAccountsCreateNestedManyWithoutTurfInput
 }
 
 export type TurfUncheckedCreateWithoutSlotsInput = {
@@ -1773,6 +3326,7 @@ export type TurfUncheckedCreateWithoutSlotsInput = {
   name: string
   description?: string | null
   address: string
+  playingFormat: string
   allowAdvancePayment?: boolean
   advancePaymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1786,6 +3340,7 @@ export type TurfUncheckedCreateWithoutSlotsInput = {
   closingTime: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  areaId: string
   packages?: Prisma.PackageUncheckedCreateNestedManyWithoutTurfInput
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutTurfInput
   facilities?: Prisma.TurfFacilityUncheckedCreateNestedManyWithoutTurfInput
@@ -1793,6 +3348,12 @@ export type TurfUncheckedCreateWithoutSlotsInput = {
   managers?: Prisma.TurfManagerUncheckedCreateNestedManyWithoutTurfInput
   priceRules?: Prisma.TurfPriceRuleUncheckedCreateNestedManyWithoutTurfInput
   paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUncheckedCreateNestedManyWithoutTurfInput
+  numberingCounters?: Prisma.TurfNumberingCounterUncheckedCreateNestedManyWithoutTurfInput
+  offerDetails?: Prisma.OfferDetailUncheckedCreateNestedManyWithoutTurfInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUncheckedCreateNestedManyWithoutTurfInput
+  accountsControls?: Prisma.AccountsControlUncheckedCreateNestedManyWithoutTurfInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUncheckedCreateNestedManyWithoutTurfInput
+  setupAccounts?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutTurfInput
 }
 
 export type TurfCreateOrConnectWithoutSlotsInput = {
@@ -1816,6 +3377,7 @@ export type TurfUpdateWithoutSlotsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.StringFieldUpdateOperationsInput | string
+  playingFormat?: Prisma.StringFieldUpdateOperationsInput | string
   allowAdvancePayment?: Prisma.BoolFieldUpdateOperationsInput | boolean
   advancePaymentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1836,8 +3398,15 @@ export type TurfUpdateWithoutSlotsInput = {
   managers?: Prisma.TurfManagerUpdateManyWithoutTurfNestedInput
   priceRules?: Prisma.TurfPriceRuleUpdateManyWithoutTurfNestedInput
   paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUpdateManyWithoutTurfNestedInput
+  numberingCounters?: Prisma.TurfNumberingCounterUpdateManyWithoutTurfNestedInput
   category?: Prisma.TurfCategoryUpdateOneRequiredWithoutTurfsNestedInput
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedTurfsNestedInput
+  area?: Prisma.AreaUpdateOneRequiredWithoutTurfNestedInput
+  offerDetails?: Prisma.OfferDetailUpdateManyWithoutTurfNestedInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUpdateManyWithoutTurfNestedInput
+  accountsControls?: Prisma.AccountsControlUpdateManyWithoutTurfNestedInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUpdateManyWithoutTurfNestedInput
+  setupAccounts?: Prisma.SetupAccountsUpdateManyWithoutTurfNestedInput
 }
 
 export type TurfUncheckedUpdateWithoutSlotsInput = {
@@ -1847,6 +3416,7 @@ export type TurfUncheckedUpdateWithoutSlotsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.StringFieldUpdateOperationsInput | string
+  playingFormat?: Prisma.StringFieldUpdateOperationsInput | string
   allowAdvancePayment?: Prisma.BoolFieldUpdateOperationsInput | boolean
   advancePaymentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1860,6 +3430,7 @@ export type TurfUncheckedUpdateWithoutSlotsInput = {
   closingTime?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  areaId?: Prisma.StringFieldUpdateOperationsInput | string
   packages?: Prisma.PackageUncheckedUpdateManyWithoutTurfNestedInput
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutTurfNestedInput
   facilities?: Prisma.TurfFacilityUncheckedUpdateManyWithoutTurfNestedInput
@@ -1867,6 +3438,12 @@ export type TurfUncheckedUpdateWithoutSlotsInput = {
   managers?: Prisma.TurfManagerUncheckedUpdateManyWithoutTurfNestedInput
   priceRules?: Prisma.TurfPriceRuleUncheckedUpdateManyWithoutTurfNestedInput
   paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUncheckedUpdateManyWithoutTurfNestedInput
+  numberingCounters?: Prisma.TurfNumberingCounterUncheckedUpdateManyWithoutTurfNestedInput
+  offerDetails?: Prisma.OfferDetailUncheckedUpdateManyWithoutTurfNestedInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUncheckedUpdateManyWithoutTurfNestedInput
+  accountsControls?: Prisma.AccountsControlUncheckedUpdateManyWithoutTurfNestedInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUncheckedUpdateManyWithoutTurfNestedInput
+  setupAccounts?: Prisma.SetupAccountsUncheckedUpdateManyWithoutTurfNestedInput
 }
 
 export type TurfCreateWithoutImagesInput = {
@@ -1874,6 +3451,7 @@ export type TurfCreateWithoutImagesInput = {
   name: string
   description?: string | null
   address: string
+  playingFormat: string
   allowAdvancePayment?: boolean
   advancePaymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1894,8 +3472,15 @@ export type TurfCreateWithoutImagesInput = {
   priceRules?: Prisma.TurfPriceRuleCreateNestedManyWithoutTurfInput
   slots?: Prisma.TurfSlotCreateNestedManyWithoutTurfInput
   paymentPhoneNumbers?: Prisma.PaymentPhoneNumberCreateNestedManyWithoutTurfInput
+  numberingCounters?: Prisma.TurfNumberingCounterCreateNestedManyWithoutTurfInput
   category: Prisma.TurfCategoryCreateNestedOneWithoutTurfsInput
   owner: Prisma.UserCreateNestedOneWithoutOwnedTurfsInput
+  area: Prisma.AreaCreateNestedOneWithoutTurfInput
+  offerDetails?: Prisma.OfferDetailCreateNestedManyWithoutTurfInput
+  accountsSubGroups?: Prisma.AccountsSubGroupCreateNestedManyWithoutTurfInput
+  accountsControls?: Prisma.AccountsControlCreateNestedManyWithoutTurfInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryCreateNestedManyWithoutTurfInput
+  setupAccounts?: Prisma.SetupAccountsCreateNestedManyWithoutTurfInput
 }
 
 export type TurfUncheckedCreateWithoutImagesInput = {
@@ -1905,6 +3490,7 @@ export type TurfUncheckedCreateWithoutImagesInput = {
   name: string
   description?: string | null
   address: string
+  playingFormat: string
   allowAdvancePayment?: boolean
   advancePaymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1918,6 +3504,7 @@ export type TurfUncheckedCreateWithoutImagesInput = {
   closingTime: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  areaId: string
   packages?: Prisma.PackageUncheckedCreateNestedManyWithoutTurfInput
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutTurfInput
   facilities?: Prisma.TurfFacilityUncheckedCreateNestedManyWithoutTurfInput
@@ -1925,6 +3512,12 @@ export type TurfUncheckedCreateWithoutImagesInput = {
   priceRules?: Prisma.TurfPriceRuleUncheckedCreateNestedManyWithoutTurfInput
   slots?: Prisma.TurfSlotUncheckedCreateNestedManyWithoutTurfInput
   paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUncheckedCreateNestedManyWithoutTurfInput
+  numberingCounters?: Prisma.TurfNumberingCounterUncheckedCreateNestedManyWithoutTurfInput
+  offerDetails?: Prisma.OfferDetailUncheckedCreateNestedManyWithoutTurfInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUncheckedCreateNestedManyWithoutTurfInput
+  accountsControls?: Prisma.AccountsControlUncheckedCreateNestedManyWithoutTurfInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUncheckedCreateNestedManyWithoutTurfInput
+  setupAccounts?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutTurfInput
 }
 
 export type TurfCreateOrConnectWithoutImagesInput = {
@@ -1948,6 +3541,7 @@ export type TurfUpdateWithoutImagesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.StringFieldUpdateOperationsInput | string
+  playingFormat?: Prisma.StringFieldUpdateOperationsInput | string
   allowAdvancePayment?: Prisma.BoolFieldUpdateOperationsInput | boolean
   advancePaymentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1968,8 +3562,15 @@ export type TurfUpdateWithoutImagesInput = {
   priceRules?: Prisma.TurfPriceRuleUpdateManyWithoutTurfNestedInput
   slots?: Prisma.TurfSlotUpdateManyWithoutTurfNestedInput
   paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUpdateManyWithoutTurfNestedInput
+  numberingCounters?: Prisma.TurfNumberingCounterUpdateManyWithoutTurfNestedInput
   category?: Prisma.TurfCategoryUpdateOneRequiredWithoutTurfsNestedInput
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedTurfsNestedInput
+  area?: Prisma.AreaUpdateOneRequiredWithoutTurfNestedInput
+  offerDetails?: Prisma.OfferDetailUpdateManyWithoutTurfNestedInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUpdateManyWithoutTurfNestedInput
+  accountsControls?: Prisma.AccountsControlUpdateManyWithoutTurfNestedInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUpdateManyWithoutTurfNestedInput
+  setupAccounts?: Prisma.SetupAccountsUpdateManyWithoutTurfNestedInput
 }
 
 export type TurfUncheckedUpdateWithoutImagesInput = {
@@ -1979,6 +3580,7 @@ export type TurfUncheckedUpdateWithoutImagesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.StringFieldUpdateOperationsInput | string
+  playingFormat?: Prisma.StringFieldUpdateOperationsInput | string
   allowAdvancePayment?: Prisma.BoolFieldUpdateOperationsInput | boolean
   advancePaymentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1992,6 +3594,7 @@ export type TurfUncheckedUpdateWithoutImagesInput = {
   closingTime?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  areaId?: Prisma.StringFieldUpdateOperationsInput | string
   packages?: Prisma.PackageUncheckedUpdateManyWithoutTurfNestedInput
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutTurfNestedInput
   facilities?: Prisma.TurfFacilityUncheckedUpdateManyWithoutTurfNestedInput
@@ -1999,6 +3602,12 @@ export type TurfUncheckedUpdateWithoutImagesInput = {
   priceRules?: Prisma.TurfPriceRuleUncheckedUpdateManyWithoutTurfNestedInput
   slots?: Prisma.TurfSlotUncheckedUpdateManyWithoutTurfNestedInput
   paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUncheckedUpdateManyWithoutTurfNestedInput
+  numberingCounters?: Prisma.TurfNumberingCounterUncheckedUpdateManyWithoutTurfNestedInput
+  offerDetails?: Prisma.OfferDetailUncheckedUpdateManyWithoutTurfNestedInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUncheckedUpdateManyWithoutTurfNestedInput
+  accountsControls?: Prisma.AccountsControlUncheckedUpdateManyWithoutTurfNestedInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUncheckedUpdateManyWithoutTurfNestedInput
+  setupAccounts?: Prisma.SetupAccountsUncheckedUpdateManyWithoutTurfNestedInput
 }
 
 export type TurfCreateWithoutPackagesInput = {
@@ -2006,6 +3615,7 @@ export type TurfCreateWithoutPackagesInput = {
   name: string
   description?: string | null
   address: string
+  playingFormat: string
   allowAdvancePayment?: boolean
   advancePaymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2026,8 +3636,15 @@ export type TurfCreateWithoutPackagesInput = {
   priceRules?: Prisma.TurfPriceRuleCreateNestedManyWithoutTurfInput
   slots?: Prisma.TurfSlotCreateNestedManyWithoutTurfInput
   paymentPhoneNumbers?: Prisma.PaymentPhoneNumberCreateNestedManyWithoutTurfInput
+  numberingCounters?: Prisma.TurfNumberingCounterCreateNestedManyWithoutTurfInput
   category: Prisma.TurfCategoryCreateNestedOneWithoutTurfsInput
   owner: Prisma.UserCreateNestedOneWithoutOwnedTurfsInput
+  area: Prisma.AreaCreateNestedOneWithoutTurfInput
+  offerDetails?: Prisma.OfferDetailCreateNestedManyWithoutTurfInput
+  accountsSubGroups?: Prisma.AccountsSubGroupCreateNestedManyWithoutTurfInput
+  accountsControls?: Prisma.AccountsControlCreateNestedManyWithoutTurfInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryCreateNestedManyWithoutTurfInput
+  setupAccounts?: Prisma.SetupAccountsCreateNestedManyWithoutTurfInput
 }
 
 export type TurfUncheckedCreateWithoutPackagesInput = {
@@ -2037,6 +3654,7 @@ export type TurfUncheckedCreateWithoutPackagesInput = {
   name: string
   description?: string | null
   address: string
+  playingFormat: string
   allowAdvancePayment?: boolean
   advancePaymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2050,6 +3668,7 @@ export type TurfUncheckedCreateWithoutPackagesInput = {
   closingTime: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  areaId: string
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutTurfInput
   facilities?: Prisma.TurfFacilityUncheckedCreateNestedManyWithoutTurfInput
   images?: Prisma.TurfImageUncheckedCreateNestedManyWithoutTurfInput
@@ -2057,6 +3676,12 @@ export type TurfUncheckedCreateWithoutPackagesInput = {
   priceRules?: Prisma.TurfPriceRuleUncheckedCreateNestedManyWithoutTurfInput
   slots?: Prisma.TurfSlotUncheckedCreateNestedManyWithoutTurfInput
   paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUncheckedCreateNestedManyWithoutTurfInput
+  numberingCounters?: Prisma.TurfNumberingCounterUncheckedCreateNestedManyWithoutTurfInput
+  offerDetails?: Prisma.OfferDetailUncheckedCreateNestedManyWithoutTurfInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUncheckedCreateNestedManyWithoutTurfInput
+  accountsControls?: Prisma.AccountsControlUncheckedCreateNestedManyWithoutTurfInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUncheckedCreateNestedManyWithoutTurfInput
+  setupAccounts?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutTurfInput
 }
 
 export type TurfCreateOrConnectWithoutPackagesInput = {
@@ -2080,6 +3705,7 @@ export type TurfUpdateWithoutPackagesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.StringFieldUpdateOperationsInput | string
+  playingFormat?: Prisma.StringFieldUpdateOperationsInput | string
   allowAdvancePayment?: Prisma.BoolFieldUpdateOperationsInput | boolean
   advancePaymentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2100,8 +3726,15 @@ export type TurfUpdateWithoutPackagesInput = {
   priceRules?: Prisma.TurfPriceRuleUpdateManyWithoutTurfNestedInput
   slots?: Prisma.TurfSlotUpdateManyWithoutTurfNestedInput
   paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUpdateManyWithoutTurfNestedInput
+  numberingCounters?: Prisma.TurfNumberingCounterUpdateManyWithoutTurfNestedInput
   category?: Prisma.TurfCategoryUpdateOneRequiredWithoutTurfsNestedInput
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedTurfsNestedInput
+  area?: Prisma.AreaUpdateOneRequiredWithoutTurfNestedInput
+  offerDetails?: Prisma.OfferDetailUpdateManyWithoutTurfNestedInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUpdateManyWithoutTurfNestedInput
+  accountsControls?: Prisma.AccountsControlUpdateManyWithoutTurfNestedInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUpdateManyWithoutTurfNestedInput
+  setupAccounts?: Prisma.SetupAccountsUpdateManyWithoutTurfNestedInput
 }
 
 export type TurfUncheckedUpdateWithoutPackagesInput = {
@@ -2111,6 +3744,7 @@ export type TurfUncheckedUpdateWithoutPackagesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.StringFieldUpdateOperationsInput | string
+  playingFormat?: Prisma.StringFieldUpdateOperationsInput | string
   allowAdvancePayment?: Prisma.BoolFieldUpdateOperationsInput | boolean
   advancePaymentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2124,6 +3758,7 @@ export type TurfUncheckedUpdateWithoutPackagesInput = {
   closingTime?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  areaId?: Prisma.StringFieldUpdateOperationsInput | string
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutTurfNestedInput
   facilities?: Prisma.TurfFacilityUncheckedUpdateManyWithoutTurfNestedInput
   images?: Prisma.TurfImageUncheckedUpdateManyWithoutTurfNestedInput
@@ -2131,6 +3766,12 @@ export type TurfUncheckedUpdateWithoutPackagesInput = {
   priceRules?: Prisma.TurfPriceRuleUncheckedUpdateManyWithoutTurfNestedInput
   slots?: Prisma.TurfSlotUncheckedUpdateManyWithoutTurfNestedInput
   paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUncheckedUpdateManyWithoutTurfNestedInput
+  numberingCounters?: Prisma.TurfNumberingCounterUncheckedUpdateManyWithoutTurfNestedInput
+  offerDetails?: Prisma.OfferDetailUncheckedUpdateManyWithoutTurfNestedInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUncheckedUpdateManyWithoutTurfNestedInput
+  accountsControls?: Prisma.AccountsControlUncheckedUpdateManyWithoutTurfNestedInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUncheckedUpdateManyWithoutTurfNestedInput
+  setupAccounts?: Prisma.SetupAccountsUncheckedUpdateManyWithoutTurfNestedInput
 }
 
 export type TurfCreateWithoutOwnerInput = {
@@ -2138,6 +3779,7 @@ export type TurfCreateWithoutOwnerInput = {
   name: string
   description?: string | null
   address: string
+  playingFormat: string
   allowAdvancePayment?: boolean
   advancePaymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2159,7 +3801,14 @@ export type TurfCreateWithoutOwnerInput = {
   priceRules?: Prisma.TurfPriceRuleCreateNestedManyWithoutTurfInput
   slots?: Prisma.TurfSlotCreateNestedManyWithoutTurfInput
   paymentPhoneNumbers?: Prisma.PaymentPhoneNumberCreateNestedManyWithoutTurfInput
+  numberingCounters?: Prisma.TurfNumberingCounterCreateNestedManyWithoutTurfInput
   category: Prisma.TurfCategoryCreateNestedOneWithoutTurfsInput
+  area: Prisma.AreaCreateNestedOneWithoutTurfInput
+  offerDetails?: Prisma.OfferDetailCreateNestedManyWithoutTurfInput
+  accountsSubGroups?: Prisma.AccountsSubGroupCreateNestedManyWithoutTurfInput
+  accountsControls?: Prisma.AccountsControlCreateNestedManyWithoutTurfInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryCreateNestedManyWithoutTurfInput
+  setupAccounts?: Prisma.SetupAccountsCreateNestedManyWithoutTurfInput
 }
 
 export type TurfUncheckedCreateWithoutOwnerInput = {
@@ -2168,6 +3817,7 @@ export type TurfUncheckedCreateWithoutOwnerInput = {
   name: string
   description?: string | null
   address: string
+  playingFormat: string
   allowAdvancePayment?: boolean
   advancePaymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2181,6 +3831,7 @@ export type TurfUncheckedCreateWithoutOwnerInput = {
   closingTime: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  areaId: string
   packages?: Prisma.PackageUncheckedCreateNestedManyWithoutTurfInput
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutTurfInput
   facilities?: Prisma.TurfFacilityUncheckedCreateNestedManyWithoutTurfInput
@@ -2189,6 +3840,12 @@ export type TurfUncheckedCreateWithoutOwnerInput = {
   priceRules?: Prisma.TurfPriceRuleUncheckedCreateNestedManyWithoutTurfInput
   slots?: Prisma.TurfSlotUncheckedCreateNestedManyWithoutTurfInput
   paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUncheckedCreateNestedManyWithoutTurfInput
+  numberingCounters?: Prisma.TurfNumberingCounterUncheckedCreateNestedManyWithoutTurfInput
+  offerDetails?: Prisma.OfferDetailUncheckedCreateNestedManyWithoutTurfInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUncheckedCreateNestedManyWithoutTurfInput
+  accountsControls?: Prisma.AccountsControlUncheckedCreateNestedManyWithoutTurfInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUncheckedCreateNestedManyWithoutTurfInput
+  setupAccounts?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutTurfInput
 }
 
 export type TurfCreateOrConnectWithoutOwnerInput = {
@@ -2223,6 +3880,7 @@ export type TurfCreateManyCategoryInput = {
   name: string
   description?: string | null
   address: string
+  playingFormat: string
   allowAdvancePayment?: boolean
   advancePaymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2236,6 +3894,7 @@ export type TurfCreateManyCategoryInput = {
   closingTime: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  areaId: string
 }
 
 export type TurfUpdateWithoutCategoryInput = {
@@ -2243,6 +3902,7 @@ export type TurfUpdateWithoutCategoryInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.StringFieldUpdateOperationsInput | string
+  playingFormat?: Prisma.StringFieldUpdateOperationsInput | string
   allowAdvancePayment?: Prisma.BoolFieldUpdateOperationsInput | boolean
   advancePaymentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2264,7 +3924,14 @@ export type TurfUpdateWithoutCategoryInput = {
   priceRules?: Prisma.TurfPriceRuleUpdateManyWithoutTurfNestedInput
   slots?: Prisma.TurfSlotUpdateManyWithoutTurfNestedInput
   paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUpdateManyWithoutTurfNestedInput
+  numberingCounters?: Prisma.TurfNumberingCounterUpdateManyWithoutTurfNestedInput
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedTurfsNestedInput
+  area?: Prisma.AreaUpdateOneRequiredWithoutTurfNestedInput
+  offerDetails?: Prisma.OfferDetailUpdateManyWithoutTurfNestedInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUpdateManyWithoutTurfNestedInput
+  accountsControls?: Prisma.AccountsControlUpdateManyWithoutTurfNestedInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUpdateManyWithoutTurfNestedInput
+  setupAccounts?: Prisma.SetupAccountsUpdateManyWithoutTurfNestedInput
 }
 
 export type TurfUncheckedUpdateWithoutCategoryInput = {
@@ -2273,6 +3940,7 @@ export type TurfUncheckedUpdateWithoutCategoryInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.StringFieldUpdateOperationsInput | string
+  playingFormat?: Prisma.StringFieldUpdateOperationsInput | string
   allowAdvancePayment?: Prisma.BoolFieldUpdateOperationsInput | boolean
   advancePaymentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2286,6 +3954,7 @@ export type TurfUncheckedUpdateWithoutCategoryInput = {
   closingTime?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  areaId?: Prisma.StringFieldUpdateOperationsInput | string
   packages?: Prisma.PackageUncheckedUpdateManyWithoutTurfNestedInput
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutTurfNestedInput
   facilities?: Prisma.TurfFacilityUncheckedUpdateManyWithoutTurfNestedInput
@@ -2294,6 +3963,12 @@ export type TurfUncheckedUpdateWithoutCategoryInput = {
   priceRules?: Prisma.TurfPriceRuleUncheckedUpdateManyWithoutTurfNestedInput
   slots?: Prisma.TurfSlotUncheckedUpdateManyWithoutTurfNestedInput
   paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUncheckedUpdateManyWithoutTurfNestedInput
+  numberingCounters?: Prisma.TurfNumberingCounterUncheckedUpdateManyWithoutTurfNestedInput
+  offerDetails?: Prisma.OfferDetailUncheckedUpdateManyWithoutTurfNestedInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUncheckedUpdateManyWithoutTurfNestedInput
+  accountsControls?: Prisma.AccountsControlUncheckedUpdateManyWithoutTurfNestedInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUncheckedUpdateManyWithoutTurfNestedInput
+  setupAccounts?: Prisma.SetupAccountsUncheckedUpdateManyWithoutTurfNestedInput
 }
 
 export type TurfUncheckedUpdateManyWithoutCategoryInput = {
@@ -2302,6 +3977,7 @@ export type TurfUncheckedUpdateManyWithoutCategoryInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.StringFieldUpdateOperationsInput | string
+  playingFormat?: Prisma.StringFieldUpdateOperationsInput | string
   allowAdvancePayment?: Prisma.BoolFieldUpdateOperationsInput | boolean
   advancePaymentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2315,6 +3991,7 @@ export type TurfUncheckedUpdateManyWithoutCategoryInput = {
   closingTime?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  areaId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type TurfCreateManyOwnerInput = {
@@ -2323,6 +4000,7 @@ export type TurfCreateManyOwnerInput = {
   name: string
   description?: string | null
   address: string
+  playingFormat: string
   allowAdvancePayment?: boolean
   advancePaymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2336,6 +4014,7 @@ export type TurfCreateManyOwnerInput = {
   closingTime: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  areaId: string
 }
 
 export type TurfUpdateWithoutOwnerInput = {
@@ -2343,6 +4022,7 @@ export type TurfUpdateWithoutOwnerInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.StringFieldUpdateOperationsInput | string
+  playingFormat?: Prisma.StringFieldUpdateOperationsInput | string
   allowAdvancePayment?: Prisma.BoolFieldUpdateOperationsInput | boolean
   advancePaymentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2364,7 +4044,14 @@ export type TurfUpdateWithoutOwnerInput = {
   priceRules?: Prisma.TurfPriceRuleUpdateManyWithoutTurfNestedInput
   slots?: Prisma.TurfSlotUpdateManyWithoutTurfNestedInput
   paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUpdateManyWithoutTurfNestedInput
+  numberingCounters?: Prisma.TurfNumberingCounterUpdateManyWithoutTurfNestedInput
   category?: Prisma.TurfCategoryUpdateOneRequiredWithoutTurfsNestedInput
+  area?: Prisma.AreaUpdateOneRequiredWithoutTurfNestedInput
+  offerDetails?: Prisma.OfferDetailUpdateManyWithoutTurfNestedInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUpdateManyWithoutTurfNestedInput
+  accountsControls?: Prisma.AccountsControlUpdateManyWithoutTurfNestedInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUpdateManyWithoutTurfNestedInput
+  setupAccounts?: Prisma.SetupAccountsUpdateManyWithoutTurfNestedInput
 }
 
 export type TurfUncheckedUpdateWithoutOwnerInput = {
@@ -2373,6 +4060,7 @@ export type TurfUncheckedUpdateWithoutOwnerInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.StringFieldUpdateOperationsInput | string
+  playingFormat?: Prisma.StringFieldUpdateOperationsInput | string
   allowAdvancePayment?: Prisma.BoolFieldUpdateOperationsInput | boolean
   advancePaymentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2386,6 +4074,7 @@ export type TurfUncheckedUpdateWithoutOwnerInput = {
   closingTime?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  areaId?: Prisma.StringFieldUpdateOperationsInput | string
   packages?: Prisma.PackageUncheckedUpdateManyWithoutTurfNestedInput
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutTurfNestedInput
   facilities?: Prisma.TurfFacilityUncheckedUpdateManyWithoutTurfNestedInput
@@ -2394,6 +4083,12 @@ export type TurfUncheckedUpdateWithoutOwnerInput = {
   priceRules?: Prisma.TurfPriceRuleUncheckedUpdateManyWithoutTurfNestedInput
   slots?: Prisma.TurfSlotUncheckedUpdateManyWithoutTurfNestedInput
   paymentPhoneNumbers?: Prisma.PaymentPhoneNumberUncheckedUpdateManyWithoutTurfNestedInput
+  numberingCounters?: Prisma.TurfNumberingCounterUncheckedUpdateManyWithoutTurfNestedInput
+  offerDetails?: Prisma.OfferDetailUncheckedUpdateManyWithoutTurfNestedInput
+  accountsSubGroups?: Prisma.AccountsSubGroupUncheckedUpdateManyWithoutTurfNestedInput
+  accountsControls?: Prisma.AccountsControlUncheckedUpdateManyWithoutTurfNestedInput
+  accountsSubsidiaries?: Prisma.AccountsSubsidiaryUncheckedUpdateManyWithoutTurfNestedInput
+  setupAccounts?: Prisma.SetupAccountsUncheckedUpdateManyWithoutTurfNestedInput
 }
 
 export type TurfUncheckedUpdateManyWithoutOwnerInput = {
@@ -2402,6 +4097,7 @@ export type TurfUncheckedUpdateManyWithoutOwnerInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.StringFieldUpdateOperationsInput | string
+  playingFormat?: Prisma.StringFieldUpdateOperationsInput | string
   allowAdvancePayment?: Prisma.BoolFieldUpdateOperationsInput | boolean
   advancePaymentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   latitude?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2415,6 +4111,7 @@ export type TurfUncheckedUpdateManyWithoutOwnerInput = {
   closingTime?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  areaId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 
@@ -2431,6 +4128,12 @@ export type TurfCountOutputType = {
   priceRules: number
   slots: number
   paymentPhoneNumbers: number
+  numberingCounters: number
+  offerDetails: number
+  accountsSubGroups: number
+  accountsControls: number
+  accountsSubsidiaries: number
+  setupAccounts: number
 }
 
 export type TurfCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2442,6 +4145,12 @@ export type TurfCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   priceRules?: boolean | TurfCountOutputTypeCountPriceRulesArgs
   slots?: boolean | TurfCountOutputTypeCountSlotsArgs
   paymentPhoneNumbers?: boolean | TurfCountOutputTypeCountPaymentPhoneNumbersArgs
+  numberingCounters?: boolean | TurfCountOutputTypeCountNumberingCountersArgs
+  offerDetails?: boolean | TurfCountOutputTypeCountOfferDetailsArgs
+  accountsSubGroups?: boolean | TurfCountOutputTypeCountAccountsSubGroupsArgs
+  accountsControls?: boolean | TurfCountOutputTypeCountAccountsControlsArgs
+  accountsSubsidiaries?: boolean | TurfCountOutputTypeCountAccountsSubsidiariesArgs
+  setupAccounts?: boolean | TurfCountOutputTypeCountSetupAccountsArgs
 }
 
 /**
@@ -2510,6 +4219,48 @@ export type TurfCountOutputTypeCountPaymentPhoneNumbersArgs<ExtArgs extends runt
   where?: Prisma.PaymentPhoneNumberWhereInput
 }
 
+/**
+ * TurfCountOutputType without action
+ */
+export type TurfCountOutputTypeCountNumberingCountersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TurfNumberingCounterWhereInput
+}
+
+/**
+ * TurfCountOutputType without action
+ */
+export type TurfCountOutputTypeCountOfferDetailsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.OfferDetailWhereInput
+}
+
+/**
+ * TurfCountOutputType without action
+ */
+export type TurfCountOutputTypeCountAccountsSubGroupsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AccountsSubGroupWhereInput
+}
+
+/**
+ * TurfCountOutputType without action
+ */
+export type TurfCountOutputTypeCountAccountsControlsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AccountsControlWhereInput
+}
+
+/**
+ * TurfCountOutputType without action
+ */
+export type TurfCountOutputTypeCountAccountsSubsidiariesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AccountsSubsidiaryWhereInput
+}
+
+/**
+ * TurfCountOutputType without action
+ */
+export type TurfCountOutputTypeCountSetupAccountsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SetupAccountsWhereInput
+}
+
 
 export type TurfSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2518,6 +4269,7 @@ export type TurfSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   name?: boolean
   description?: boolean
   address?: boolean
+  playingFormat?: boolean
   allowAdvancePayment?: boolean
   advancePaymentAmount?: boolean
   latitude?: boolean
@@ -2531,6 +4283,7 @@ export type TurfSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   closingTime?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  areaId?: boolean
   packages?: boolean | Prisma.Turf$packagesArgs<ExtArgs>
   reviews?: boolean | Prisma.Turf$reviewsArgs<ExtArgs>
   facilities?: boolean | Prisma.Turf$facilitiesArgs<ExtArgs>
@@ -2539,8 +4292,15 @@ export type TurfSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   priceRules?: boolean | Prisma.Turf$priceRulesArgs<ExtArgs>
   slots?: boolean | Prisma.Turf$slotsArgs<ExtArgs>
   paymentPhoneNumbers?: boolean | Prisma.Turf$paymentPhoneNumbersArgs<ExtArgs>
+  numberingCounters?: boolean | Prisma.Turf$numberingCountersArgs<ExtArgs>
   category?: boolean | Prisma.TurfCategoryDefaultArgs<ExtArgs>
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  area?: boolean | Prisma.AreaDefaultArgs<ExtArgs>
+  offerDetails?: boolean | Prisma.Turf$offerDetailsArgs<ExtArgs>
+  accountsSubGroups?: boolean | Prisma.Turf$accountsSubGroupsArgs<ExtArgs>
+  accountsControls?: boolean | Prisma.Turf$accountsControlsArgs<ExtArgs>
+  accountsSubsidiaries?: boolean | Prisma.Turf$accountsSubsidiariesArgs<ExtArgs>
+  setupAccounts?: boolean | Prisma.Turf$setupAccountsArgs<ExtArgs>
   _count?: boolean | Prisma.TurfCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["turf"]>
 
@@ -2551,6 +4311,7 @@ export type TurfSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   name?: boolean
   description?: boolean
   address?: boolean
+  playingFormat?: boolean
   allowAdvancePayment?: boolean
   advancePaymentAmount?: boolean
   latitude?: boolean
@@ -2564,8 +4325,10 @@ export type TurfSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   closingTime?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  areaId?: boolean
   category?: boolean | Prisma.TurfCategoryDefaultArgs<ExtArgs>
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  area?: boolean | Prisma.AreaDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["turf"]>
 
 export type TurfSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -2575,6 +4338,7 @@ export type TurfSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   name?: boolean
   description?: boolean
   address?: boolean
+  playingFormat?: boolean
   allowAdvancePayment?: boolean
   advancePaymentAmount?: boolean
   latitude?: boolean
@@ -2588,8 +4352,10 @@ export type TurfSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   closingTime?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  areaId?: boolean
   category?: boolean | Prisma.TurfCategoryDefaultArgs<ExtArgs>
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  area?: boolean | Prisma.AreaDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["turf"]>
 
 export type TurfSelectScalar = {
@@ -2599,6 +4365,7 @@ export type TurfSelectScalar = {
   name?: boolean
   description?: boolean
   address?: boolean
+  playingFormat?: boolean
   allowAdvancePayment?: boolean
   advancePaymentAmount?: boolean
   latitude?: boolean
@@ -2612,9 +4379,10 @@ export type TurfSelectScalar = {
   closingTime?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  areaId?: boolean
 }
 
-export type TurfOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "ownerId" | "categoryId" | "name" | "description" | "address" | "allowAdvancePayment" | "advancePaymentAmount" | "latitude" | "longitude" | "status" | "defaultSlotDuration" | "defaultSlotPrice" | "timezone" | "establishedSince" | "openingTime" | "closingTime" | "createdAt" | "updatedAt", ExtArgs["result"]["turf"]>
+export type TurfOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "ownerId" | "categoryId" | "name" | "description" | "address" | "playingFormat" | "allowAdvancePayment" | "advancePaymentAmount" | "latitude" | "longitude" | "status" | "defaultSlotDuration" | "defaultSlotPrice" | "timezone" | "establishedSince" | "openingTime" | "closingTime" | "createdAt" | "updatedAt" | "areaId", ExtArgs["result"]["turf"]>
 export type TurfInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   packages?: boolean | Prisma.Turf$packagesArgs<ExtArgs>
   reviews?: boolean | Prisma.Turf$reviewsArgs<ExtArgs>
@@ -2624,17 +4392,26 @@ export type TurfInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   priceRules?: boolean | Prisma.Turf$priceRulesArgs<ExtArgs>
   slots?: boolean | Prisma.Turf$slotsArgs<ExtArgs>
   paymentPhoneNumbers?: boolean | Prisma.Turf$paymentPhoneNumbersArgs<ExtArgs>
+  numberingCounters?: boolean | Prisma.Turf$numberingCountersArgs<ExtArgs>
   category?: boolean | Prisma.TurfCategoryDefaultArgs<ExtArgs>
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  area?: boolean | Prisma.AreaDefaultArgs<ExtArgs>
+  offerDetails?: boolean | Prisma.Turf$offerDetailsArgs<ExtArgs>
+  accountsSubGroups?: boolean | Prisma.Turf$accountsSubGroupsArgs<ExtArgs>
+  accountsControls?: boolean | Prisma.Turf$accountsControlsArgs<ExtArgs>
+  accountsSubsidiaries?: boolean | Prisma.Turf$accountsSubsidiariesArgs<ExtArgs>
+  setupAccounts?: boolean | Prisma.Turf$setupAccountsArgs<ExtArgs>
   _count?: boolean | Prisma.TurfCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type TurfIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   category?: boolean | Prisma.TurfCategoryDefaultArgs<ExtArgs>
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  area?: boolean | Prisma.AreaDefaultArgs<ExtArgs>
 }
 export type TurfIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   category?: boolean | Prisma.TurfCategoryDefaultArgs<ExtArgs>
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  area?: boolean | Prisma.AreaDefaultArgs<ExtArgs>
 }
 
 export type $TurfPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2648,8 +4425,15 @@ export type $TurfPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     priceRules: Prisma.$TurfPriceRulePayload<ExtArgs>[]
     slots: Prisma.$TurfSlotPayload<ExtArgs>[]
     paymentPhoneNumbers: Prisma.$PaymentPhoneNumberPayload<ExtArgs>[]
+    numberingCounters: Prisma.$TurfNumberingCounterPayload<ExtArgs>[]
     category: Prisma.$TurfCategoryPayload<ExtArgs>
     owner: Prisma.$UserPayload<ExtArgs>
+    area: Prisma.$AreaPayload<ExtArgs>
+    offerDetails: Prisma.$OfferDetailPayload<ExtArgs>[]
+    accountsSubGroups: Prisma.$AccountsSubGroupPayload<ExtArgs>[]
+    accountsControls: Prisma.$AccountsControlPayload<ExtArgs>[]
+    accountsSubsidiaries: Prisma.$AccountsSubsidiaryPayload<ExtArgs>[]
+    setupAccounts: Prisma.$SetupAccountsPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2658,6 +4442,7 @@ export type $TurfPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     name: string
     description: string | null
     address: string
+    playingFormat: string
     allowAdvancePayment: boolean
     advancePaymentAmount: runtime.Decimal
     latitude: runtime.Decimal
@@ -2677,6 +4462,7 @@ export type $TurfPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
      * Stored as the turf's local wall-clock value in the database.
      */
     updatedAt: Date
+    areaId: string
   }, ExtArgs["result"]["turf"]>
   composites: {}
 }
@@ -3079,8 +4865,15 @@ export interface Prisma__TurfClient<T, Null = never, ExtArgs extends runtime.Typ
   priceRules<T extends Prisma.Turf$priceRulesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Turf$priceRulesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TurfPriceRulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   slots<T extends Prisma.Turf$slotsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Turf$slotsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TurfSlotPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   paymentPhoneNumbers<T extends Prisma.Turf$paymentPhoneNumbersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Turf$paymentPhoneNumbersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentPhoneNumberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  numberingCounters<T extends Prisma.Turf$numberingCountersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Turf$numberingCountersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TurfNumberingCounterPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   category<T extends Prisma.TurfCategoryDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TurfCategoryDefaultArgs<ExtArgs>>): Prisma.Prisma__TurfCategoryClient<runtime.Types.Result.GetResult<Prisma.$TurfCategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   owner<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  area<T extends Prisma.AreaDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AreaDefaultArgs<ExtArgs>>): Prisma.Prisma__AreaClient<runtime.Types.Result.GetResult<Prisma.$AreaPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  offerDetails<T extends Prisma.Turf$offerDetailsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Turf$offerDetailsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OfferDetailPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  accountsSubGroups<T extends Prisma.Turf$accountsSubGroupsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Turf$accountsSubGroupsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AccountsSubGroupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  accountsControls<T extends Prisma.Turf$accountsControlsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Turf$accountsControlsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AccountsControlPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  accountsSubsidiaries<T extends Prisma.Turf$accountsSubsidiariesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Turf$accountsSubsidiariesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AccountsSubsidiaryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  setupAccounts<T extends Prisma.Turf$setupAccountsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Turf$setupAccountsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SetupAccountsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3116,6 +4909,7 @@ export interface TurfFieldRefs {
   readonly name: Prisma.FieldRef<"Turf", 'String'>
   readonly description: Prisma.FieldRef<"Turf", 'String'>
   readonly address: Prisma.FieldRef<"Turf", 'String'>
+  readonly playingFormat: Prisma.FieldRef<"Turf", 'String'>
   readonly allowAdvancePayment: Prisma.FieldRef<"Turf", 'Boolean'>
   readonly advancePaymentAmount: Prisma.FieldRef<"Turf", 'Decimal'>
   readonly latitude: Prisma.FieldRef<"Turf", 'Decimal'>
@@ -3129,6 +4923,7 @@ export interface TurfFieldRefs {
   readonly closingTime: Prisma.FieldRef<"Turf", 'Int'>
   readonly createdAt: Prisma.FieldRef<"Turf", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Turf", 'DateTime'>
+  readonly areaId: Prisma.FieldRef<"Turf", 'String'>
 }
     
 
@@ -3719,6 +5514,150 @@ export type Turf$paymentPhoneNumbersArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   distinct?: Prisma.PaymentPhoneNumberScalarFieldEnum | Prisma.PaymentPhoneNumberScalarFieldEnum[]
+}
+
+/**
+ * Turf.numberingCounters
+ */
+export type Turf$numberingCountersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TurfNumberingCounter
+   */
+  select?: Prisma.TurfNumberingCounterSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TurfNumberingCounter
+   */
+  omit?: Prisma.TurfNumberingCounterOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TurfNumberingCounterInclude<ExtArgs> | null
+  where?: Prisma.TurfNumberingCounterWhereInput
+  orderBy?: Prisma.TurfNumberingCounterOrderByWithRelationInput | Prisma.TurfNumberingCounterOrderByWithRelationInput[]
+  cursor?: Prisma.TurfNumberingCounterWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TurfNumberingCounterScalarFieldEnum | Prisma.TurfNumberingCounterScalarFieldEnum[]
+}
+
+/**
+ * Turf.offerDetails
+ */
+export type Turf$offerDetailsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the OfferDetail
+   */
+  select?: Prisma.OfferDetailSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the OfferDetail
+   */
+  omit?: Prisma.OfferDetailOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OfferDetailInclude<ExtArgs> | null
+  where?: Prisma.OfferDetailWhereInput
+  orderBy?: Prisma.OfferDetailOrderByWithRelationInput | Prisma.OfferDetailOrderByWithRelationInput[]
+  cursor?: Prisma.OfferDetailWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.OfferDetailScalarFieldEnum | Prisma.OfferDetailScalarFieldEnum[]
+}
+
+/**
+ * Turf.accountsSubGroups
+ */
+export type Turf$accountsSubGroupsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AccountsSubGroup
+   */
+  select?: Prisma.AccountsSubGroupSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AccountsSubGroup
+   */
+  omit?: Prisma.AccountsSubGroupOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AccountsSubGroupInclude<ExtArgs> | null
+  where?: Prisma.AccountsSubGroupWhereInput
+  orderBy?: Prisma.AccountsSubGroupOrderByWithRelationInput | Prisma.AccountsSubGroupOrderByWithRelationInput[]
+  cursor?: Prisma.AccountsSubGroupWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AccountsSubGroupScalarFieldEnum | Prisma.AccountsSubGroupScalarFieldEnum[]
+}
+
+/**
+ * Turf.accountsControls
+ */
+export type Turf$accountsControlsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AccountsControl
+   */
+  select?: Prisma.AccountsControlSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AccountsControl
+   */
+  omit?: Prisma.AccountsControlOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AccountsControlInclude<ExtArgs> | null
+  where?: Prisma.AccountsControlWhereInput
+  orderBy?: Prisma.AccountsControlOrderByWithRelationInput | Prisma.AccountsControlOrderByWithRelationInput[]
+  cursor?: Prisma.AccountsControlWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AccountsControlScalarFieldEnum | Prisma.AccountsControlScalarFieldEnum[]
+}
+
+/**
+ * Turf.accountsSubsidiaries
+ */
+export type Turf$accountsSubsidiariesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AccountsSubsidiary
+   */
+  select?: Prisma.AccountsSubsidiarySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AccountsSubsidiary
+   */
+  omit?: Prisma.AccountsSubsidiaryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AccountsSubsidiaryInclude<ExtArgs> | null
+  where?: Prisma.AccountsSubsidiaryWhereInput
+  orderBy?: Prisma.AccountsSubsidiaryOrderByWithRelationInput | Prisma.AccountsSubsidiaryOrderByWithRelationInput[]
+  cursor?: Prisma.AccountsSubsidiaryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AccountsSubsidiaryScalarFieldEnum | Prisma.AccountsSubsidiaryScalarFieldEnum[]
+}
+
+/**
+ * Turf.setupAccounts
+ */
+export type Turf$setupAccountsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SetupAccounts
+   */
+  select?: Prisma.SetupAccountsSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SetupAccounts
+   */
+  omit?: Prisma.SetupAccountsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SetupAccountsInclude<ExtArgs> | null
+  where?: Prisma.SetupAccountsWhereInput
+  orderBy?: Prisma.SetupAccountsOrderByWithRelationInput | Prisma.SetupAccountsOrderByWithRelationInput[]
+  cursor?: Prisma.SetupAccountsWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SetupAccountsScalarFieldEnum | Prisma.SetupAccountsScalarFieldEnum[]
 }
 
 /**

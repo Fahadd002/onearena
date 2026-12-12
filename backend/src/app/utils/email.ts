@@ -21,6 +21,7 @@ interface SendEmailOptions {
     subject: string;
     templateName: string;
     templateData: Record<string, any>;
+    replyTo?: string;
     attachments?: {
         filename: string;
         content: Buffer;
@@ -28,7 +29,7 @@ interface SendEmailOptions {
     }[];
 }
 
-export const sendEmail = async ({ subject, templateName, templateData, to, attachments }: SendEmailOptions) => {
+export const sendEmail = async ({ subject, templateName, templateData, to, replyTo, attachments }: SendEmailOptions) => {
     try {
         const templatePath = config.env === 'production' ? path.resolve(process.cwd(), 'dist/app/templates', `${templateName}.ejs`)
             : path.resolve(process.cwd(), `src/app/templates/${templateName}.ejs`);
@@ -36,6 +37,7 @@ export const sendEmail = async ({ subject, templateName, templateData, to, attac
         const info = await transporter.sendMail({
             from: config.emailSenderFrom,
             to: to,
+            replyTo: replyTo,
             subject: subject,
             html: html,
             attachments: attachments?.map(att => ({

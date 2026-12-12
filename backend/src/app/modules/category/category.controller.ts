@@ -7,7 +7,9 @@ import { UserRole } from '../../../generated/prisma/enums';
 import sendResponse from '../../../shared/sendResponse';
 import { CategoryService } from './category.service';
 
-@Controller('api/v1/categories')
+import config from '../../../config/index';
+
+@Controller(`${config.apiPrefix}/categories`)
 export class CategoryController {
   constructor(private readonly service: CategoryService) {}
 

@@ -1,12 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import httpStatus from 'http-status';
-import { PaymentStatus, UserRole, PaymentType, PaymentMethod } from '../../../generated/prisma/enums';
+import { InvoiceFor, PaymentStatus, UserRole, PaymentType, PaymentMethod } from '../../../generated/prisma/enums';
 import { Prisma } from '../../../generated/prisma/client';
 import AppError from '../../../config/errorHelpers/AppError';
 import prisma from '../../../shared/prisma';
 import { IRequestUser } from '../../interfaces/requestUser.interface';
 import { nextDocumentNumber } from '../../utils/document-number';
 import { InvoiceService } from '../invoice/invoice.service';
+import { OfferService } from '../offer/offer.service';
 import { computeInvoiceTotals, filterSuccessfulPayments } from '../../helpers/invoice-payment.helper';
 
 export interface CreateAdvancePaymentData {
@@ -20,14 +21,25 @@ export interface CreateAdvancePaymentData {
 
 @Injectable()
 export class BookingPaymentService {
-  constructor(private readonly invoiceService: InvoiceService) {}
+  constructor(
+    private readonly invoiceService: InvoiceService,
+    private readonly offerService: OfferService,
+  ) {}
 
   async createAdvancePayment(
     data: CreateAdvancePaymentData,
     tx?: Prisma.TransactionClient
   ) {
     const client = tx ?? prisma;
-    const paymentNumber = await nextDocumentNumber(client, 'PAY');
+    const invoiceBooking = await client.invoice.findUnique({
+      where: { id: data.invoiceId },
+      select: { booking: { select: { bookingSlots: { take: 1, select: { slot: { select: { turfId: true } } } } } } },
+    });
+    const paymentNumber = await nextDocumentNumber(
+      client,
+      'PAY',
+      invoiceBooking?.booking?.bookingSlots[0]?.slot.turfId,
+    );
     return client.payment.create({
       data: {
         paymentNumber,
@@ -103,13 +115,14 @@ export class BookingPaymentService {
       throw new AppError(httpStatus.BAD_REQUEST, `Payment amount exceeds remaining balance of ${remaining}`);
     }
 
-    return prisma.$transaction(async (tx) => {
-      const paymentNumber = await nextDocumentNumber(tx, 'PAY');
+    const primaryTurfId = primarySlot?.turfId;
+    const payment = await prisma.$transaction(async (tx) => {
+      const paymentNumber = await nextDocumentNumber(tx, 'PAY', primaryTurfId);
       const payment = await tx.payment.create({
         data: {
           paymentNumber,
           invoiceId: booking.invoice!.id,
-          type: Number(paidAmount) === 0 ? PaymentType.ADVANCE : PaymentType.REMAINING,
+          type: amount === remaining ? PaymentType.FULL : PaymentType.REMAINING,
           method: PaymentMethod.CASH,
           status: PaymentStatus.SUCCEEDED,
           amount,
@@ -131,13 +144,21 @@ export class BookingPaymentService {
         where: { id: booking.invoice!.id },
         data: {
           paidAmount: totals.paidAmount,
+          totalPaid: totals.totalPaid,
           status: totals.status,
           isFullPaid: totals.isFullPaid,
         },
       });
 
+      if (totals.isFullPaid) {
+        await this.offerService.redeemInvoiceOffersForInvoice(tx, booking.invoice!.id);
+      }
+
       return payment;
     });
+
+    void this.invoiceService.sendBookingInvoiceEmail(booking.invoice.id);
+    return payment;
   }
 
   async listPaymentsByInvoice(user: IRequestUser, invoiceId: string) {
@@ -169,11 +190,17 @@ export class BookingPaymentService {
       }
     }
 
-    return prisma.payment.findMany({
-      where: { invoiceId },
-      orderBy: { createdAt: 'desc' },
-      include: { receivedBy: { select: { id: true, name: true, email: true } } },
-    });
+    return {
+      timezone: primarySlot?.turf.timezone ?? 'Asia/Dhaka',
+      payments: await prisma.payment.findMany({
+        where: { invoiceId },
+        orderBy: [
+          { paidAt: 'asc' },
+          { createdAt: 'asc' },
+        ],
+        include: { receivedBy: { select: { id: true, name: true, email: true } } },
+      }),
+    };
   }
 
   async updatePaymentStatus(
@@ -187,6 +214,9 @@ export class BookingPaymentService {
     });
 
     if (!payment) throw new AppError(httpStatus.NOT_FOUND, 'Payment not found');
+    if (payment.invoice.invoiceFor === InvoiceFor.O || payment.invoice.subscriptionLogId) {
+      throw new AppError(httpStatus.BAD_REQUEST, 'Subscription payments must be verified by SSLCommerz');
+    }
 
     const primarySlot = payment.invoice.booking?.bookingSlots[0]?.slot ?? null;
 
@@ -224,6 +254,7 @@ export class BookingPaymentService {
       });
 
       if (
+        payload.status === PaymentStatus.SUCCEEDED ||
         payload.status === PaymentStatus.REFUNDED ||
         payload.status === PaymentStatus.FAILED ||
         payload.status === PaymentStatus.CANCELLED
@@ -237,10 +268,15 @@ export class BookingPaymentService {
             where: { id: payment.invoiceId },
             data: {
               paidAmount: totals.paidAmount,
+              totalPaid: totals.totalPaid,
               status: totals.status,
               isFullPaid: totals.isFullPaid,
             },
           });
+
+          if (totals.isFullPaid) {
+            await this.offerService.redeemInvoiceOffersForInvoice(tx, payment.invoiceId);
+          }
         }
       }
 

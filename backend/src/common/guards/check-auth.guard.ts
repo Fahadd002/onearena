@@ -7,13 +7,33 @@ import {
 import { Reflector } from '@nestjs/core';
 import { Request, Response } from 'express';
 import status from 'http-status';
-import { UserRole, UserStatus } from '../../generated/prisma/enums';
+import { SubscriptionStatus, UserRole, UserStatus } from '../../generated/prisma/enums';
 import { cookieUtils } from '../../app/utils/cookie';
 import prisma from '../../shared/prisma';
 import AppError from '../../config/errorHelpers/AppError';
 import { jwtUtils } from '../../app/utils/jwt';
 import config from '../../config/index';
 import { AUTH_ROLES_KEY } from '../decorators/auth-roles.decorator';
+import { activateDueSubscription } from '../../app/modules/subscription/scheduled-subscription';
+
+const EXPIRED_OWNER_ALLOWED_REQUESTS = new Set([
+  `GET:/${config.apiPrefix}/auth/me`,
+  `POST:/${config.apiPrefix}/auth/logout`,
+  `GET:/${config.apiPrefix}/my-subscription`,
+  `GET:/${config.apiPrefix}/subscription/history`,
+  `GET:/${config.apiPrefix}/owner-profile`,
+  `POST:/${config.apiPrefix}/sslcommerz/subscription/initiate`,
+]);
+
+const isSubscriptionInvoicePreview = (req: Request): boolean => {
+  const prefix = `/${config.apiPrefix}/subscription-invoices/`;
+  const suffix = '/download';
+  if (req.method !== 'GET' || !req.path.startsWith(prefix) || !req.path.endsWith(suffix)) {
+    return false;
+  }
+  const id = req.path.slice(prefix.length, -suffix.length);
+  return id.length > 0 && !id.includes('/');
+};
 
 @Injectable()
 export class CheckAuthGuard implements CanActivate {
@@ -108,6 +128,28 @@ export class CheckAuthGuard implements CanActivate {
               status.FORBIDDEN,
               'Forbidden access! You do not have permission to access this resource.',
             );
+          }
+
+          if (user.role === UserRole.ADMIN) {
+            await activateDueSubscription(user.id);
+          }
+
+          if (
+            user.role === UserRole.ADMIN &&
+            !EXPIRED_OWNER_ALLOWED_REQUESTS.has(`${req.method}:${req.path}`) &&
+            !isSubscriptionInvoicePreview(req)
+          ) {
+            const subscription = await prisma.subscription.findUnique({
+              where: { userId: user.id },
+              select: { status: true },
+            });
+
+            if (subscription?.status === SubscriptionStatus.EXPIRED) {
+              throw new AppError(
+                status.FORBIDDEN,
+                'Your subscription has expired. Renew your subscription to continue.',
+              );
+            }
           }
 
           req.user = {

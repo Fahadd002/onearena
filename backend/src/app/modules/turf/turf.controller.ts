@@ -23,7 +23,9 @@ import sendResponse from '../../../shared/sendResponse';
 import { IRequestUser } from '../../interfaces/requestUser.interface';
 import { TurfPayload, TurfService } from './turf.service';
 
-@Controller('api/v1')
+import config from '../../../config/index';
+
+@Controller(config.apiPrefix)
 export class TurfController {
   constructor(
     private readonly turfService: TurfService,
@@ -51,7 +53,7 @@ export class TurfController {
   @Patch('super-admin/turfs/:id/status')
   @AuthRoles(UserRole.SUPER_ADMIN)
   @UseGuards(CheckAuthGuard)
-  async updateStatus(@Param('id') id: string, @Body('status') nextStatus: string, @Res() res: Response) {
+  async updateStatusForAdmin(@Param('id') id: string, @Body('status') nextStatus: string, @Res() res: Response) {
     const data = await this.turfService.updateStatus(id, nextStatus);
     sendResponse(res, { statusCode: status.OK, success: true, message: 'Turf status updated successfully', data });
   }
@@ -67,6 +69,10 @@ export class TurfController {
       user,
       {
         area: query.area,
+        divisionId: query.divisionId,
+        districtId: query.districtId,
+        thanaId: query.thanaId,
+        areaId: query.areaId,
         categoryId: query.categoryId,
         minPrice: query.minPrice ? Number(query.minPrice) : undefined,
         maxPrice: query.maxPrice ? Number(query.maxPrice) : undefined,
@@ -78,12 +84,36 @@ export class TurfController {
         sortBy: query.sortBy,
         sortOrder: query.sortOrder as "asc" | "desc" | undefined,
         date: query.date,
+        available: query.available === "true",
+        turfId: query.turfId,
       });
 
     sendResponse(res, {
       statusCode: status.OK,
       success: true,
       message: "Turfs fetched successfully",
+      data,
+    });
+  }
+
+  @Get('turfs/slots-calendar')
+  @AuthRoles(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.MANAGER)
+  @UseGuards(CheckAuthGuard)
+  async slotsCalendar(
+    @CurrentUser() user: IRequestUser,
+    @Query() query: Record<string, string>,
+    @Res() res: Response,
+  ) {
+    const data = await this.turfService.listSlotsCalendar(user, {
+      from: query.from,
+      to: query.to,
+      turfId: query.turfId,
+    });
+
+    sendResponse(res, {
+      statusCode: status.OK,
+      success: true,
+      message: 'Slots calendar fetched successfully',
       data,
     });
   }
@@ -199,5 +229,13 @@ export class TurfController {
   ) {
     const data = await this.turfService.findMineById(user, turfId);
     sendResponse(res, { statusCode: status.OK, success: true, message: 'Turf fetched successfully', data });
+  }
+
+  @Patch('owner/turfs/:id/status')
+  @AuthRoles(UserRole.ADMIN)
+  @UseGuards(CheckAuthGuard)
+  async updateStatus(@Param('id') id: string, @Body('status') nextStatus: string, @Res() res: Response) {
+    const data = await this.turfService.updateStatus(id, nextStatus);
+    sendResponse(res, { statusCode: status.OK, success: true, message: 'Turf status updated successfully', data });
   }
 }

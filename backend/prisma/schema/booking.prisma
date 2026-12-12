@@ -1,7 +1,8 @@
 model Booking {
   id            String        @id @default(uuid())
   bookingNumber String        @unique @default(cuid())
-  mobile        String?
+  bookingName   String?
+  bookingPhone  String?
   status        BookingStatus @default(PREBOOKED)
 
   baseAmount     Decimal @db.Decimal(12, 2)
@@ -29,19 +30,25 @@ model Booking {
   // One Booking has zero or one Invoice
   invoice Invoice?
 
-  refunds Refund[]
+  // One Booking can have at most one applied offer
+  offerId String? @unique
+  offer   Offer?  @relation(fields: [offerId], references: [id])
+
+  refunds      Refund[]
+  offerRewards OfferReward[]
 
   @@index([userId, createdAt])
   @@index([bookedById])
   @@index([status, createdAt])
   @@index([bookingExpiresAt])
+  @@index([bookingNumber])
   @@map("booking")
 }
 
 model BookingSlot {
-  id        String   @id @default(uuid())
+  id        String @id @default(uuid())
   bookingId String
-  slotId    String   @unique
+  slotId    String @unique
 
   createdAt DateTime @default(now())
 

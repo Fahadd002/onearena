@@ -1,25 +1,30 @@
-import { Controller, Get, Param, Patch, Post, Res, UseGuards, Body } from '@nestjs/common';
+import { Controller, Get, Param, Patch, Post, Query, Res, UseGuards, Body } from '@nestjs/common';
 import { Response } from 'express';
 import status from 'http-status';
 import { AuthRoles } from '../../../common/decorators/auth-roles.decorator';
 import { CurrentUser } from '../../../common/decorators/current-user.decorator';
+import { RequireManagerPermission } from '../../../common/decorators/manager-permission.decorator';
 import { CheckAuthGuard } from '../../../common/guards/check-auth.guard';
-import { FixedPeriod, PaymentMethod, PaymentStatus, UserRole } from '../../../generated/prisma/enums';
+import { ManagerPermissionGuard } from '../../../common/guards/manager-permission.guard';
+import { ManagerPermission, PaymentStatus, UserRole } from '../../../generated/prisma/enums';
 import sendResponse from '../../../shared/sendResponse';
 import { IRequestUser } from '../../interfaces/requestUser.interface';
 import { BookingPaymentService } from './booking-payment.service';
-import { SubscriptionPaymentService } from './subscription-payment.service';
+import { InvoiceService } from '../invoice/invoice.service';
 
-@Controller('api/v1')
+import config from '../../../config/index';
+
+@Controller(config.apiPrefix)
 export class PaymentController {
   constructor(
     private readonly bookingPaymentService: BookingPaymentService,
-    private readonly subscriptionPaymentService: SubscriptionPaymentService
+    private readonly invoiceService: InvoiceService
   ) { }
 
   @Post('bookings/:bookingId/manual-payment')
   @AuthRoles(UserRole.ADMIN, UserRole.MANAGER, UserRole.SUPER_ADMIN)
-  @UseGuards(CheckAuthGuard)
+  @RequireManagerPermission(ManagerPermission.BOOKING_MANAGE)
+  @UseGuards(CheckAuthGuard, ManagerPermissionGuard)
   async manualPayment(
     @CurrentUser() user: IRequestUser,
     @Param('bookingId') bookingId: string,
@@ -37,7 +42,8 @@ export class PaymentController {
 
   @Get('invoices/:invoiceId/payments')
   @AuthRoles(UserRole.USER, UserRole.ADMIN, UserRole.MANAGER, UserRole.SUPER_ADMIN)
-  @UseGuards(CheckAuthGuard)
+  @RequireManagerPermission(ManagerPermission.BOOKING_MANAGE)
+  @UseGuards(CheckAuthGuard, ManagerPermissionGuard)
   async listPaymentsByInvoice(
     @CurrentUser() user: IRequestUser,
     @Param('invoiceId') invoiceId: string,
@@ -52,9 +58,29 @@ export class PaymentController {
     });
   }
 
+  @Get('payments/:paymentId/receipt')
+  @AuthRoles(UserRole.USER, UserRole.ADMIN, UserRole.MANAGER, UserRole.SUPER_ADMIN)
+  @RequireManagerPermission(ManagerPermission.BOOKING_MANAGE)
+  @UseGuards(CheckAuthGuard, ManagerPermissionGuard)
+  async downloadPaymentReceipt(
+    @CurrentUser() user: IRequestUser,
+    @Param('paymentId') paymentId: string,
+    @Query('format') format: 'A4' | 'A5' | '80mm' | '58mm' | '76mm' = 'A4',
+    @Res() res: Response,
+  ) {
+    const pdf = await this.invoiceService.generatePaymentReceiptPdf(user, paymentId, format);
+    res.set({
+      'Content-Type': 'application/pdf',
+      'Content-Disposition': `inline; filename="payment-receipt-${paymentId}.pdf"`,
+      'Content-Length': pdf.length.toString(),
+    });
+    res.send(pdf);
+  }
+
   @Patch('payments/:paymentId/status')
   @AuthRoles(UserRole.ADMIN, UserRole.MANAGER, UserRole.SUPER_ADMIN)
-  @UseGuards(CheckAuthGuard)
+  @RequireManagerPermission(ManagerPermission.BOOKING_MANAGE)
+  @UseGuards(CheckAuthGuard, ManagerPermissionGuard)
   async updatePaymentStatus(
     @CurrentUser() user: IRequestUser,
     @Param('paymentId') paymentId: string,
@@ -70,110 +96,4 @@ export class PaymentController {
     });
   }
 
-  // Subscription Payment Starts
-  @Post('subscription/payment/initiate')
-  @AuthRoles(UserRole.ADMIN)
-  @UseGuards(CheckAuthGuard)
-  async initiateSubscriptionPayment(
-    @CurrentUser() user: IRequestUser,
-    @Body()
-    body: {
-      planId: string;
-      billingPeriod: FixedPeriod;
-      paymentMethod: PaymentMethod;
-      providerTransactionId?: string;
-      payerMobileNumber?: string;
-    },
-    @Res() res: Response,
-  ) {
-    const data = await this.subscriptionPaymentService.initiateSubscriptionPayment(
-      user,
-      body.planId,
-      body.billingPeriod,
-      body.paymentMethod,
-      body.providerTransactionId,
-      body.payerMobileNumber,
-    );
-    sendResponse(res, {
-      statusCode: status.CREATED,
-      success: true,
-      message: 'Payment initiated successfully',
-      data,
-    });
-  }
-
-  @Post('subscription/payment/verify')
-  @AuthRoles(UserRole.ADMIN)
-  @UseGuards(CheckAuthGuard)
-  async verifySubscriptionPayment(
-    @CurrentUser() user: IRequestUser,
-    @Body()
-    body: {
-      invoiceId: string;
-      providerTransactionId: string;
-      paymentMethod: PaymentMethod;
-    },
-    @Res() res: Response,
-  ) {
-    const data = await this.subscriptionPaymentService.verifySubscriptionPayment(
-      user,
-      body.invoiceId,
-      body.providerTransactionId,
-      body.paymentMethod,
-    );
-    sendResponse(res, {
-      statusCode: status.OK,
-      success: true,
-      message: 'Payment verified successfully',
-      data,
-    });
-  }
-
-  @Post("subscriptions/:subscriptionId/take-cash-payment")
-  @AuthRoles(UserRole.SUPER_ADMIN)
-  @UseGuards(CheckAuthGuard)
-  async takeCashPaymentForSubscription(
-    @Param("subscriptionId") subscriptionId: string,
-    @CurrentUser() user: IRequestUser,
-    @Body()
-    body: {
-      amount?: number;
-      reference?: string;
-      note?: string;
-    },
-    @Res() res: Response,
-  ) {
-    const result = await this.subscriptionPaymentService.takeCashPaymentForSubscription(
-      subscriptionId,
-      user,
-      body,
-    );
-    sendResponse(res, {
-      statusCode: status.OK,
-      success: true,
-      message: "Cash payment recorded and subscription activated",
-      data: result,
-    });
-  }
-
-  @Post("subscriptions/:subscriptionId/confirm-online-payment")
-  @AuthRoles(UserRole.SUPER_ADMIN)
-  @UseGuards(CheckAuthGuard)
-  async confirmOnlinePaymentForSubscription(
-    @Param("subscriptionId") subscriptionId: string,
-    @CurrentUser() user: IRequestUser,
-    @Res() res: Response,
-  ) {
-    const result =
-      await this.subscriptionPaymentService.confirmOnlinePaymentForSubscription(
-        subscriptionId,
-        user,
-      );
-    sendResponse(res, {
-      statusCode: status.OK,
-      success: true,
-      message: "Online subscription payment confirmed and subscription activated",
-      data: result,
-    });
-  }
 }

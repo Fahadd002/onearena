@@ -30,6 +30,10 @@ export type UserMinAggregateOutputType = {
   name: string | null
   image: string | null
   phoneNumber: string | null
+  address: string | null
+  dateOfBirth: Date | null
+  gender: $Enums.Gender | null
+  erpCustomerId: string | null
   role: $Enums.UserRole | null
   status: $Enums.UserStatus | null
   emailVerified: boolean | null
@@ -46,6 +50,10 @@ export type UserMaxAggregateOutputType = {
   name: string | null
   image: string | null
   phoneNumber: string | null
+  address: string | null
+  dateOfBirth: Date | null
+  gender: $Enums.Gender | null
+  erpCustomerId: string | null
   role: $Enums.UserRole | null
   status: $Enums.UserStatus | null
   emailVerified: boolean | null
@@ -62,6 +70,10 @@ export type UserCountAggregateOutputType = {
   name: number
   image: number
   phoneNumber: number
+  address: number
+  dateOfBirth: number
+  gender: number
+  erpCustomerId: number
   role: number
   status: number
   emailVerified: number
@@ -80,6 +92,10 @@ export type UserMinAggregateInputType = {
   name?: true
   image?: true
   phoneNumber?: true
+  address?: true
+  dateOfBirth?: true
+  gender?: true
+  erpCustomerId?: true
   role?: true
   status?: true
   emailVerified?: true
@@ -96,6 +112,10 @@ export type UserMaxAggregateInputType = {
   name?: true
   image?: true
   phoneNumber?: true
+  address?: true
+  dateOfBirth?: true
+  gender?: true
+  erpCustomerId?: true
   role?: true
   status?: true
   emailVerified?: true
@@ -112,6 +132,10 @@ export type UserCountAggregateInputType = {
   name?: true
   image?: true
   phoneNumber?: true
+  address?: true
+  dateOfBirth?: true
+  gender?: true
+  erpCustomerId?: true
   role?: true
   status?: true
   emailVerified?: true
@@ -201,6 +225,10 @@ export type UserGroupByOutputType = {
   name: string
   image: string | null
   phoneNumber: string | null
+  address: string | null
+  dateOfBirth: Date | null
+  gender: $Enums.Gender | null
+  erpCustomerId: string | null
   role: $Enums.UserRole
   status: $Enums.UserStatus
   emailVerified: boolean
@@ -238,6 +266,10 @@ export type UserWhereInput = {
   name?: Prisma.StringFilter<"User"> | string
   image?: Prisma.StringNullableFilter<"User"> | string | null
   phoneNumber?: Prisma.StringNullableFilter<"User"> | string | null
+  address?: Prisma.StringNullableFilter<"User"> | string | null
+  dateOfBirth?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  gender?: Prisma.EnumGenderNullableFilter<"User"> | $Enums.Gender | null
+  erpCustomerId?: Prisma.StringNullableFilter<"User"> | string | null
   role?: Prisma.EnumUserRoleFilter<"User"> | $Enums.UserRole
   status?: Prisma.EnumUserStatusFilter<"User"> | $Enums.UserStatus
   emailVerified?: Prisma.BoolFilter<"User"> | boolean
@@ -252,14 +284,21 @@ export type UserWhereInput = {
   sessions?: Prisma.SessionListRelationFilter
   reviews?: Prisma.ReviewListRelationFilter
   reviewReplies?: Prisma.ReviewReplyListRelationFilter
-  managedTurfs?: Prisma.TurfManagerListRelationFilter
   ownedTurfs?: Prisma.TurfListRelationFilter
   invoices?: Prisma.InvoiceListRelationFilter
   slotTimeSetups?: Prisma.SlotTimeSetupListRelationFilter
   subscriptions?: Prisma.XOR<Prisma.SubscriptionNullableScalarRelationFilter, Prisma.SubscriptionWhereInput> | null
   ownerProfile?: Prisma.XOR<Prisma.OwnerProfileNullableScalarRelationFilter, Prisma.OwnerProfileWhereInput> | null
-  managerProfile?: Prisma.XOR<Prisma.ManagerProfileNullableScalarRelationFilter, Prisma.ManagerProfileWhereInput> | null
+  managedTurfs?: Prisma.TurfManagerListRelationFilter
+  declaredOffers?: Prisma.OfferListRelationFilter
+  invoiceOfferApplications?: Prisma.InvoiceOfferListRelationFilter
+  offerRewards?: Prisma.OfferRewardListRelationFilter
   paymentsReceived?: Prisma.PaymentListRelationFilter
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupListRelationFilter
+  accountsControlEntries?: Prisma.AccountsControlListRelationFilter
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryListRelationFilter
+  setupAccountsEntries?: Prisma.SetupAccountsListRelationFilter
+  setupAccountsEdited?: Prisma.SetupAccountsListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -268,6 +307,10 @@ export type UserOrderByWithRelationInput = {
   name?: Prisma.SortOrder
   image?: Prisma.SortOrderInput | Prisma.SortOrder
   phoneNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  address?: Prisma.SortOrderInput | Prisma.SortOrder
+  dateOfBirth?: Prisma.SortOrderInput | Prisma.SortOrder
+  gender?: Prisma.SortOrderInput | Prisma.SortOrder
+  erpCustomerId?: Prisma.SortOrderInput | Prisma.SortOrder
   role?: Prisma.SortOrder
   status?: Prisma.SortOrder
   emailVerified?: Prisma.SortOrder
@@ -282,14 +325,21 @@ export type UserOrderByWithRelationInput = {
   sessions?: Prisma.SessionOrderByRelationAggregateInput
   reviews?: Prisma.ReviewOrderByRelationAggregateInput
   reviewReplies?: Prisma.ReviewReplyOrderByRelationAggregateInput
-  managedTurfs?: Prisma.TurfManagerOrderByRelationAggregateInput
   ownedTurfs?: Prisma.TurfOrderByRelationAggregateInput
   invoices?: Prisma.InvoiceOrderByRelationAggregateInput
   slotTimeSetups?: Prisma.SlotTimeSetupOrderByRelationAggregateInput
   subscriptions?: Prisma.SubscriptionOrderByWithRelationInput
   ownerProfile?: Prisma.OwnerProfileOrderByWithRelationInput
-  managerProfile?: Prisma.ManagerProfileOrderByWithRelationInput
+  managedTurfs?: Prisma.TurfManagerOrderByRelationAggregateInput
+  declaredOffers?: Prisma.OfferOrderByRelationAggregateInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferOrderByRelationAggregateInput
+  offerRewards?: Prisma.OfferRewardOrderByRelationAggregateInput
   paymentsReceived?: Prisma.PaymentOrderByRelationAggregateInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupOrderByRelationAggregateInput
+  accountsControlEntries?: Prisma.AccountsControlOrderByRelationAggregateInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryOrderByRelationAggregateInput
+  setupAccountsEntries?: Prisma.SetupAccountsOrderByRelationAggregateInput
+  setupAccountsEdited?: Prisma.SetupAccountsOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -301,6 +351,10 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
   name?: Prisma.StringFilter<"User"> | string
   image?: Prisma.StringNullableFilter<"User"> | string | null
+  address?: Prisma.StringNullableFilter<"User"> | string | null
+  dateOfBirth?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  gender?: Prisma.EnumGenderNullableFilter<"User"> | $Enums.Gender | null
+  erpCustomerId?: Prisma.StringNullableFilter<"User"> | string | null
   role?: Prisma.EnumUserRoleFilter<"User"> | $Enums.UserRole
   status?: Prisma.EnumUserStatusFilter<"User"> | $Enums.UserStatus
   emailVerified?: Prisma.BoolFilter<"User"> | boolean
@@ -315,14 +369,21 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   sessions?: Prisma.SessionListRelationFilter
   reviews?: Prisma.ReviewListRelationFilter
   reviewReplies?: Prisma.ReviewReplyListRelationFilter
-  managedTurfs?: Prisma.TurfManagerListRelationFilter
   ownedTurfs?: Prisma.TurfListRelationFilter
   invoices?: Prisma.InvoiceListRelationFilter
   slotTimeSetups?: Prisma.SlotTimeSetupListRelationFilter
   subscriptions?: Prisma.XOR<Prisma.SubscriptionNullableScalarRelationFilter, Prisma.SubscriptionWhereInput> | null
   ownerProfile?: Prisma.XOR<Prisma.OwnerProfileNullableScalarRelationFilter, Prisma.OwnerProfileWhereInput> | null
-  managerProfile?: Prisma.XOR<Prisma.ManagerProfileNullableScalarRelationFilter, Prisma.ManagerProfileWhereInput> | null
+  managedTurfs?: Prisma.TurfManagerListRelationFilter
+  declaredOffers?: Prisma.OfferListRelationFilter
+  invoiceOfferApplications?: Prisma.InvoiceOfferListRelationFilter
+  offerRewards?: Prisma.OfferRewardListRelationFilter
   paymentsReceived?: Prisma.PaymentListRelationFilter
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupListRelationFilter
+  accountsControlEntries?: Prisma.AccountsControlListRelationFilter
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryListRelationFilter
+  setupAccountsEntries?: Prisma.SetupAccountsListRelationFilter
+  setupAccountsEdited?: Prisma.SetupAccountsListRelationFilter
 }, "id" | "email" | "phoneNumber">
 
 export type UserOrderByWithAggregationInput = {
@@ -331,6 +392,10 @@ export type UserOrderByWithAggregationInput = {
   name?: Prisma.SortOrder
   image?: Prisma.SortOrderInput | Prisma.SortOrder
   phoneNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  address?: Prisma.SortOrderInput | Prisma.SortOrder
+  dateOfBirth?: Prisma.SortOrderInput | Prisma.SortOrder
+  gender?: Prisma.SortOrderInput | Prisma.SortOrder
+  erpCustomerId?: Prisma.SortOrderInput | Prisma.SortOrder
   role?: Prisma.SortOrder
   status?: Prisma.SortOrder
   emailVerified?: Prisma.SortOrder
@@ -353,6 +418,10 @@ export type UserScalarWhereWithAggregatesInput = {
   name?: Prisma.StringWithAggregatesFilter<"User"> | string
   image?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   phoneNumber?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  address?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  dateOfBirth?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
+  gender?: Prisma.EnumGenderNullableWithAggregatesFilter<"User"> | $Enums.Gender | null
+  erpCustomerId?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   role?: Prisma.EnumUserRoleWithAggregatesFilter<"User"> | $Enums.UserRole
   status?: Prisma.EnumUserStatusWithAggregatesFilter<"User"> | $Enums.UserStatus
   emailVerified?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
@@ -369,6 +438,10 @@ export type UserCreateInput = {
   name: string
   image?: string | null
   phoneNumber?: string | null
+  address?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.Gender | null
+  erpCustomerId?: string | null
   role?: $Enums.UserRole
   status?: $Enums.UserStatus
   emailVerified?: boolean
@@ -383,14 +456,21 @@ export type UserCreateInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutUserInput
   reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutUserInput
-  managedTurfs?: Prisma.TurfManagerCreateNestedManyWithoutManagerInput
   ownedTurfs?: Prisma.TurfCreateNestedManyWithoutOwnerInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
   slotTimeSetups?: Prisma.SlotTimeSetupCreateNestedManyWithoutOwnerInput
   subscriptions?: Prisma.SubscriptionCreateNestedOneWithoutUserInput
   ownerProfile?: Prisma.OwnerProfileCreateNestedOneWithoutUserInput
-  managerProfile?: Prisma.ManagerProfileCreateNestedOneWithoutUserInput
+  managedTurfs?: Prisma.TurfManagerCreateNestedManyWithoutUserInput
+  declaredOffers?: Prisma.OfferCreateNestedManyWithoutDeclaredByUserInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferCreateNestedManyWithoutUserInput
+  offerRewards?: Prisma.OfferRewardCreateNestedManyWithoutUserInput
   paymentsReceived?: Prisma.PaymentCreateNestedManyWithoutReceivedByInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupCreateNestedManyWithoutEntryByUserInput
+  accountsControlEntries?: Prisma.AccountsControlCreateNestedManyWithoutEntryByUserInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEntries?: Prisma.SetupAccountsCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEdited?: Prisma.SetupAccountsCreateNestedManyWithoutEditedByUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -399,6 +479,10 @@ export type UserUncheckedCreateInput = {
   name: string
   image?: string | null
   phoneNumber?: string | null
+  address?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.Gender | null
+  erpCustomerId?: string | null
   role?: $Enums.UserRole
   status?: $Enums.UserStatus
   emailVerified?: boolean
@@ -413,14 +497,21 @@ export type UserUncheckedCreateInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutUserInput
   reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutUserInput
-  managedTurfs?: Prisma.TurfManagerUncheckedCreateNestedManyWithoutManagerInput
   ownedTurfs?: Prisma.TurfUncheckedCreateNestedManyWithoutOwnerInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
   slotTimeSetups?: Prisma.SlotTimeSetupUncheckedCreateNestedManyWithoutOwnerInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutUserInput
   ownerProfile?: Prisma.OwnerProfileUncheckedCreateNestedOneWithoutUserInput
-  managerProfile?: Prisma.ManagerProfileUncheckedCreateNestedOneWithoutUserInput
+  managedTurfs?: Prisma.TurfManagerUncheckedCreateNestedManyWithoutUserInput
+  declaredOffers?: Prisma.OfferUncheckedCreateNestedManyWithoutDeclaredByUserInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUncheckedCreateNestedManyWithoutUserInput
+  offerRewards?: Prisma.OfferRewardUncheckedCreateNestedManyWithoutUserInput
   paymentsReceived?: Prisma.PaymentUncheckedCreateNestedManyWithoutReceivedByInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUncheckedCreateNestedManyWithoutEntryByUserInput
+  accountsControlEntries?: Prisma.AccountsControlUncheckedCreateNestedManyWithoutEntryByUserInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUncheckedCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEntries?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEdited?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutEditedByUserInput
 }
 
 export type UserUpdateInput = {
@@ -429,6 +520,10 @@ export type UserUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -443,14 +538,21 @@ export type UserUpdateInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutUserNestedInput
   reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutUserNestedInput
-  managedTurfs?: Prisma.TurfManagerUpdateManyWithoutManagerNestedInput
   ownedTurfs?: Prisma.TurfUpdateManyWithoutOwnerNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
   slotTimeSetups?: Prisma.SlotTimeSetupUpdateManyWithoutOwnerNestedInput
   subscriptions?: Prisma.SubscriptionUpdateOneWithoutUserNestedInput
   ownerProfile?: Prisma.OwnerProfileUpdateOneWithoutUserNestedInput
-  managerProfile?: Prisma.ManagerProfileUpdateOneWithoutUserNestedInput
+  managedTurfs?: Prisma.TurfManagerUpdateManyWithoutUserNestedInput
+  declaredOffers?: Prisma.OfferUpdateManyWithoutDeclaredByUserNestedInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUpdateManyWithoutUserNestedInput
+  offerRewards?: Prisma.OfferRewardUpdateManyWithoutUserNestedInput
   paymentsReceived?: Prisma.PaymentUpdateManyWithoutReceivedByNestedInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUpdateManyWithoutEntryByUserNestedInput
+  accountsControlEntries?: Prisma.AccountsControlUpdateManyWithoutEntryByUserNestedInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEntries?: Prisma.SetupAccountsUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEdited?: Prisma.SetupAccountsUpdateManyWithoutEditedByUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -459,6 +561,10 @@ export type UserUncheckedUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -473,14 +579,21 @@ export type UserUncheckedUpdateInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutUserNestedInput
   reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutUserNestedInput
-  managedTurfs?: Prisma.TurfManagerUncheckedUpdateManyWithoutManagerNestedInput
   ownedTurfs?: Prisma.TurfUncheckedUpdateManyWithoutOwnerNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
   slotTimeSetups?: Prisma.SlotTimeSetupUncheckedUpdateManyWithoutOwnerNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateOneWithoutUserNestedInput
   ownerProfile?: Prisma.OwnerProfileUncheckedUpdateOneWithoutUserNestedInput
-  managerProfile?: Prisma.ManagerProfileUncheckedUpdateOneWithoutUserNestedInput
+  managedTurfs?: Prisma.TurfManagerUncheckedUpdateManyWithoutUserNestedInput
+  declaredOffers?: Prisma.OfferUncheckedUpdateManyWithoutDeclaredByUserNestedInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUncheckedUpdateManyWithoutUserNestedInput
+  offerRewards?: Prisma.OfferRewardUncheckedUpdateManyWithoutUserNestedInput
   paymentsReceived?: Prisma.PaymentUncheckedUpdateManyWithoutReceivedByNestedInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUncheckedUpdateManyWithoutEntryByUserNestedInput
+  accountsControlEntries?: Prisma.AccountsControlUncheckedUpdateManyWithoutEntryByUserNestedInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUncheckedUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEntries?: Prisma.SetupAccountsUncheckedUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEdited?: Prisma.SetupAccountsUncheckedUpdateManyWithoutEditedByUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -489,6 +602,10 @@ export type UserCreateManyInput = {
   name: string
   image?: string | null
   phoneNumber?: string | null
+  address?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.Gender | null
+  erpCustomerId?: string | null
   role?: $Enums.UserRole
   status?: $Enums.UserStatus
   emailVerified?: boolean
@@ -505,6 +622,10 @@ export type UserUpdateManyMutationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -521,6 +642,10 @@ export type UserUncheckedUpdateManyInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -547,6 +672,10 @@ export type UserCountOrderByAggregateInput = {
   name?: Prisma.SortOrder
   image?: Prisma.SortOrder
   phoneNumber?: Prisma.SortOrder
+  address?: Prisma.SortOrder
+  dateOfBirth?: Prisma.SortOrder
+  gender?: Prisma.SortOrder
+  erpCustomerId?: Prisma.SortOrder
   role?: Prisma.SortOrder
   status?: Prisma.SortOrder
   emailVerified?: Prisma.SortOrder
@@ -563,6 +692,10 @@ export type UserMaxOrderByAggregateInput = {
   name?: Prisma.SortOrder
   image?: Prisma.SortOrder
   phoneNumber?: Prisma.SortOrder
+  address?: Prisma.SortOrder
+  dateOfBirth?: Prisma.SortOrder
+  gender?: Prisma.SortOrder
+  erpCustomerId?: Prisma.SortOrder
   role?: Prisma.SortOrder
   status?: Prisma.SortOrder
   emailVerified?: Prisma.SortOrder
@@ -579,6 +712,10 @@ export type UserMinOrderByAggregateInput = {
   name?: Prisma.SortOrder
   image?: Prisma.SortOrder
   phoneNumber?: Prisma.SortOrder
+  address?: Prisma.SortOrder
+  dateOfBirth?: Prisma.SortOrder
+  gender?: Prisma.SortOrder
+  erpCustomerId?: Prisma.SortOrder
   role?: Prisma.SortOrder
   status?: Prisma.SortOrder
   emailVerified?: Prisma.SortOrder
@@ -587,6 +724,78 @@ export type UserMinOrderByAggregateInput = {
   deletedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type UserCreateNestedOneWithoutAccountsSubGroupEntriesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAccountsSubGroupEntriesInput, Prisma.UserUncheckedCreateWithoutAccountsSubGroupEntriesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAccountsSubGroupEntriesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutAccountsSubGroupEntriesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAccountsSubGroupEntriesInput, Prisma.UserUncheckedCreateWithoutAccountsSubGroupEntriesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAccountsSubGroupEntriesInput
+  upsert?: Prisma.UserUpsertWithoutAccountsSubGroupEntriesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAccountsSubGroupEntriesInput, Prisma.UserUpdateWithoutAccountsSubGroupEntriesInput>, Prisma.UserUncheckedUpdateWithoutAccountsSubGroupEntriesInput>
+}
+
+export type UserCreateNestedOneWithoutAccountsControlEntriesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAccountsControlEntriesInput, Prisma.UserUncheckedCreateWithoutAccountsControlEntriesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAccountsControlEntriesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutAccountsControlEntriesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAccountsControlEntriesInput, Prisma.UserUncheckedCreateWithoutAccountsControlEntriesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAccountsControlEntriesInput
+  upsert?: Prisma.UserUpsertWithoutAccountsControlEntriesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAccountsControlEntriesInput, Prisma.UserUpdateWithoutAccountsControlEntriesInput>, Prisma.UserUncheckedUpdateWithoutAccountsControlEntriesInput>
+}
+
+export type UserCreateNestedOneWithoutAccountsSubsidiaryEntriesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAccountsSubsidiaryEntriesInput, Prisma.UserUncheckedCreateWithoutAccountsSubsidiaryEntriesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAccountsSubsidiaryEntriesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutAccountsSubsidiaryEntriesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAccountsSubsidiaryEntriesInput, Prisma.UserUncheckedCreateWithoutAccountsSubsidiaryEntriesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAccountsSubsidiaryEntriesInput
+  upsert?: Prisma.UserUpsertWithoutAccountsSubsidiaryEntriesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAccountsSubsidiaryEntriesInput, Prisma.UserUpdateWithoutAccountsSubsidiaryEntriesInput>, Prisma.UserUncheckedUpdateWithoutAccountsSubsidiaryEntriesInput>
+}
+
+export type UserCreateNestedOneWithoutSetupAccountsEntriesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSetupAccountsEntriesInput, Prisma.UserUncheckedCreateWithoutSetupAccountsEntriesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSetupAccountsEntriesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutSetupAccountsEditedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSetupAccountsEditedInput, Prisma.UserUncheckedCreateWithoutSetupAccountsEditedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSetupAccountsEditedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutSetupAccountsEntriesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSetupAccountsEntriesInput, Prisma.UserUncheckedCreateWithoutSetupAccountsEntriesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSetupAccountsEntriesInput
+  upsert?: Prisma.UserUpsertWithoutSetupAccountsEntriesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSetupAccountsEntriesInput, Prisma.UserUpdateWithoutSetupAccountsEntriesInput>, Prisma.UserUncheckedUpdateWithoutSetupAccountsEntriesInput>
+}
+
+export type UserUpdateOneWithoutSetupAccountsEditedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSetupAccountsEditedInput, Prisma.UserUncheckedCreateWithoutSetupAccountsEditedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSetupAccountsEditedInput
+  upsert?: Prisma.UserUpsertWithoutSetupAccountsEditedInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSetupAccountsEditedInput, Prisma.UserUpdateWithoutSetupAccountsEditedInput>, Prisma.UserUncheckedUpdateWithoutSetupAccountsEditedInput>
 }
 
 export type UserCreateNestedOneWithoutBookingsInput = {
@@ -649,20 +858,6 @@ export type UserUpdateOneWithoutPaymentsReceivedNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPaymentsReceivedInput, Prisma.UserUpdateWithoutPaymentsReceivedInput>, Prisma.UserUncheckedUpdateWithoutPaymentsReceivedInput>
 }
 
-export type UserCreateNestedOneWithoutManagerProfileInput = {
-  create?: Prisma.XOR<Prisma.UserCreateWithoutManagerProfileInput, Prisma.UserUncheckedCreateWithoutManagerProfileInput>
-  connectOrCreate?: Prisma.UserCreateOrConnectWithoutManagerProfileInput
-  connect?: Prisma.UserWhereUniqueInput
-}
-
-export type UserUpdateOneRequiredWithoutManagerProfileNestedInput = {
-  create?: Prisma.XOR<Prisma.UserCreateWithoutManagerProfileInput, Prisma.UserUncheckedCreateWithoutManagerProfileInput>
-  connectOrCreate?: Prisma.UserCreateOrConnectWithoutManagerProfileInput
-  upsert?: Prisma.UserUpsertWithoutManagerProfileInput
-  connect?: Prisma.UserWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutManagerProfileInput, Prisma.UserUpdateWithoutManagerProfileInput>, Prisma.UserUncheckedUpdateWithoutManagerProfileInput>
-}
-
 export type UserCreateNestedOneWithoutManagedTurfsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutManagedTurfsInput, Prisma.UserUncheckedCreateWithoutManagedTurfsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutManagedTurfsInput
@@ -675,6 +870,48 @@ export type UserUpdateOneRequiredWithoutManagedTurfsNestedInput = {
   upsert?: Prisma.UserUpsertWithoutManagedTurfsInput
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutManagedTurfsInput, Prisma.UserUpdateWithoutManagedTurfsInput>, Prisma.UserUncheckedUpdateWithoutManagedTurfsInput>
+}
+
+export type UserCreateNestedOneWithoutDeclaredOffersInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDeclaredOffersInput, Prisma.UserUncheckedCreateWithoutDeclaredOffersInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDeclaredOffersInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutDeclaredOffersNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDeclaredOffersInput, Prisma.UserUncheckedCreateWithoutDeclaredOffersInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDeclaredOffersInput
+  upsert?: Prisma.UserUpsertWithoutDeclaredOffersInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutDeclaredOffersInput, Prisma.UserUpdateWithoutDeclaredOffersInput>, Prisma.UserUncheckedUpdateWithoutDeclaredOffersInput>
+}
+
+export type UserCreateNestedOneWithoutInvoiceOfferApplicationsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutInvoiceOfferApplicationsInput, Prisma.UserUncheckedCreateWithoutInvoiceOfferApplicationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutInvoiceOfferApplicationsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutInvoiceOfferApplicationsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutInvoiceOfferApplicationsInput, Prisma.UserUncheckedCreateWithoutInvoiceOfferApplicationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutInvoiceOfferApplicationsInput
+  upsert?: Prisma.UserUpsertWithoutInvoiceOfferApplicationsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutInvoiceOfferApplicationsInput, Prisma.UserUpdateWithoutInvoiceOfferApplicationsInput>, Prisma.UserUncheckedUpdateWithoutInvoiceOfferApplicationsInput>
+}
+
+export type UserCreateNestedOneWithoutOfferRewardsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutOfferRewardsInput, Prisma.UserUncheckedCreateWithoutOfferRewardsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutOfferRewardsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutOfferRewardsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutOfferRewardsInput, Prisma.UserUncheckedCreateWithoutOfferRewardsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutOfferRewardsInput
+  upsert?: Prisma.UserUpsertWithoutOfferRewardsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutOfferRewardsInput, Prisma.UserUpdateWithoutOfferRewardsInput>, Prisma.UserUncheckedUpdateWithoutOfferRewardsInput>
 }
 
 export type UserCreateNestedOneWithoutOwnerProfileInput = {
@@ -761,6 +998,10 @@ export type UserUpdateOneRequiredWithoutSlotTimeSetupsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSlotTimeSetupsInput, Prisma.UserUpdateWithoutSlotTimeSetupsInput>, Prisma.UserUncheckedUpdateWithoutSlotTimeSetupsInput>
 }
 
+export type NullableEnumGenderFieldUpdateOperationsInput = {
+  set?: $Enums.Gender | null
+}
+
 export type EnumUserRoleFieldUpdateOperationsInput = {
   set?: $Enums.UserRole
 }
@@ -797,12 +1038,896 @@ export type UserUpdateOneRequiredWithoutAccountsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAccountsInput, Prisma.UserUpdateWithoutAccountsInput>, Prisma.UserUncheckedUpdateWithoutAccountsInput>
 }
 
+export type UserCreateWithoutAccountsSubGroupEntriesInput = {
+  id?: string
+  email?: string | null
+  name: string
+  image?: string | null
+  phoneNumber?: string | null
+  address?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.Gender | null
+  erpCustomerId?: string | null
+  role?: $Enums.UserRole
+  status?: $Enums.UserStatus
+  emailVerified?: boolean
+  needPasswordChange?: boolean
+  isDeleted?: boolean
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutUserInput
+  bookedForOthers?: Prisma.BookingCreateNestedManyWithoutBookedByInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutUserInput
+  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutUserInput
+  ownedTurfs?: Prisma.TurfCreateNestedManyWithoutOwnerInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
+  slotTimeSetups?: Prisma.SlotTimeSetupCreateNestedManyWithoutOwnerInput
+  subscriptions?: Prisma.SubscriptionCreateNestedOneWithoutUserInput
+  ownerProfile?: Prisma.OwnerProfileCreateNestedOneWithoutUserInput
+  managedTurfs?: Prisma.TurfManagerCreateNestedManyWithoutUserInput
+  declaredOffers?: Prisma.OfferCreateNestedManyWithoutDeclaredByUserInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferCreateNestedManyWithoutUserInput
+  offerRewards?: Prisma.OfferRewardCreateNestedManyWithoutUserInput
+  paymentsReceived?: Prisma.PaymentCreateNestedManyWithoutReceivedByInput
+  accountsControlEntries?: Prisma.AccountsControlCreateNestedManyWithoutEntryByUserInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEntries?: Prisma.SetupAccountsCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEdited?: Prisma.SetupAccountsCreateNestedManyWithoutEditedByUserInput
+}
+
+export type UserUncheckedCreateWithoutAccountsSubGroupEntriesInput = {
+  id?: string
+  email?: string | null
+  name: string
+  image?: string | null
+  phoneNumber?: string | null
+  address?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.Gender | null
+  erpCustomerId?: string | null
+  role?: $Enums.UserRole
+  status?: $Enums.UserStatus
+  emailVerified?: boolean
+  needPasswordChange?: boolean
+  isDeleted?: boolean
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutUserInput
+  bookedForOthers?: Prisma.BookingUncheckedCreateNestedManyWithoutBookedByInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutUserInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutUserInput
+  ownedTurfs?: Prisma.TurfUncheckedCreateNestedManyWithoutOwnerInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
+  slotTimeSetups?: Prisma.SlotTimeSetupUncheckedCreateNestedManyWithoutOwnerInput
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutUserInput
+  ownerProfile?: Prisma.OwnerProfileUncheckedCreateNestedOneWithoutUserInput
+  managedTurfs?: Prisma.TurfManagerUncheckedCreateNestedManyWithoutUserInput
+  declaredOffers?: Prisma.OfferUncheckedCreateNestedManyWithoutDeclaredByUserInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUncheckedCreateNestedManyWithoutUserInput
+  offerRewards?: Prisma.OfferRewardUncheckedCreateNestedManyWithoutUserInput
+  paymentsReceived?: Prisma.PaymentUncheckedCreateNestedManyWithoutReceivedByInput
+  accountsControlEntries?: Prisma.AccountsControlUncheckedCreateNestedManyWithoutEntryByUserInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUncheckedCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEntries?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEdited?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutEditedByUserInput
+}
+
+export type UserCreateOrConnectWithoutAccountsSubGroupEntriesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAccountsSubGroupEntriesInput, Prisma.UserUncheckedCreateWithoutAccountsSubGroupEntriesInput>
+}
+
+export type UserUpsertWithoutAccountsSubGroupEntriesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAccountsSubGroupEntriesInput, Prisma.UserUncheckedUpdateWithoutAccountsSubGroupEntriesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAccountsSubGroupEntriesInput, Prisma.UserUncheckedCreateWithoutAccountsSubGroupEntriesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAccountsSubGroupEntriesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAccountsSubGroupEntriesInput, Prisma.UserUncheckedUpdateWithoutAccountsSubGroupEntriesInput>
+}
+
+export type UserUpdateWithoutAccountsSubGroupEntriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutUserNestedInput
+  bookedForOthers?: Prisma.BookingUpdateManyWithoutBookedByNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutUserNestedInput
+  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutUserNestedInput
+  ownedTurfs?: Prisma.TurfUpdateManyWithoutOwnerNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
+  slotTimeSetups?: Prisma.SlotTimeSetupUpdateManyWithoutOwnerNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateOneWithoutUserNestedInput
+  ownerProfile?: Prisma.OwnerProfileUpdateOneWithoutUserNestedInput
+  managedTurfs?: Prisma.TurfManagerUpdateManyWithoutUserNestedInput
+  declaredOffers?: Prisma.OfferUpdateManyWithoutDeclaredByUserNestedInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUpdateManyWithoutUserNestedInput
+  offerRewards?: Prisma.OfferRewardUpdateManyWithoutUserNestedInput
+  paymentsReceived?: Prisma.PaymentUpdateManyWithoutReceivedByNestedInput
+  accountsControlEntries?: Prisma.AccountsControlUpdateManyWithoutEntryByUserNestedInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEntries?: Prisma.SetupAccountsUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEdited?: Prisma.SetupAccountsUpdateManyWithoutEditedByUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAccountsSubGroupEntriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutUserNestedInput
+  bookedForOthers?: Prisma.BookingUncheckedUpdateManyWithoutBookedByNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutUserNestedInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutUserNestedInput
+  ownedTurfs?: Prisma.TurfUncheckedUpdateManyWithoutOwnerNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
+  slotTimeSetups?: Prisma.SlotTimeSetupUncheckedUpdateManyWithoutOwnerNestedInput
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateOneWithoutUserNestedInput
+  ownerProfile?: Prisma.OwnerProfileUncheckedUpdateOneWithoutUserNestedInput
+  managedTurfs?: Prisma.TurfManagerUncheckedUpdateManyWithoutUserNestedInput
+  declaredOffers?: Prisma.OfferUncheckedUpdateManyWithoutDeclaredByUserNestedInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUncheckedUpdateManyWithoutUserNestedInput
+  offerRewards?: Prisma.OfferRewardUncheckedUpdateManyWithoutUserNestedInput
+  paymentsReceived?: Prisma.PaymentUncheckedUpdateManyWithoutReceivedByNestedInput
+  accountsControlEntries?: Prisma.AccountsControlUncheckedUpdateManyWithoutEntryByUserNestedInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUncheckedUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEntries?: Prisma.SetupAccountsUncheckedUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEdited?: Prisma.SetupAccountsUncheckedUpdateManyWithoutEditedByUserNestedInput
+}
+
+export type UserCreateWithoutAccountsControlEntriesInput = {
+  id?: string
+  email?: string | null
+  name: string
+  image?: string | null
+  phoneNumber?: string | null
+  address?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.Gender | null
+  erpCustomerId?: string | null
+  role?: $Enums.UserRole
+  status?: $Enums.UserStatus
+  emailVerified?: boolean
+  needPasswordChange?: boolean
+  isDeleted?: boolean
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutUserInput
+  bookedForOthers?: Prisma.BookingCreateNestedManyWithoutBookedByInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutUserInput
+  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutUserInput
+  ownedTurfs?: Prisma.TurfCreateNestedManyWithoutOwnerInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
+  slotTimeSetups?: Prisma.SlotTimeSetupCreateNestedManyWithoutOwnerInput
+  subscriptions?: Prisma.SubscriptionCreateNestedOneWithoutUserInput
+  ownerProfile?: Prisma.OwnerProfileCreateNestedOneWithoutUserInput
+  managedTurfs?: Prisma.TurfManagerCreateNestedManyWithoutUserInput
+  declaredOffers?: Prisma.OfferCreateNestedManyWithoutDeclaredByUserInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferCreateNestedManyWithoutUserInput
+  offerRewards?: Prisma.OfferRewardCreateNestedManyWithoutUserInput
+  paymentsReceived?: Prisma.PaymentCreateNestedManyWithoutReceivedByInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupCreateNestedManyWithoutEntryByUserInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEntries?: Prisma.SetupAccountsCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEdited?: Prisma.SetupAccountsCreateNestedManyWithoutEditedByUserInput
+}
+
+export type UserUncheckedCreateWithoutAccountsControlEntriesInput = {
+  id?: string
+  email?: string | null
+  name: string
+  image?: string | null
+  phoneNumber?: string | null
+  address?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.Gender | null
+  erpCustomerId?: string | null
+  role?: $Enums.UserRole
+  status?: $Enums.UserStatus
+  emailVerified?: boolean
+  needPasswordChange?: boolean
+  isDeleted?: boolean
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutUserInput
+  bookedForOthers?: Prisma.BookingUncheckedCreateNestedManyWithoutBookedByInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutUserInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutUserInput
+  ownedTurfs?: Prisma.TurfUncheckedCreateNestedManyWithoutOwnerInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
+  slotTimeSetups?: Prisma.SlotTimeSetupUncheckedCreateNestedManyWithoutOwnerInput
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutUserInput
+  ownerProfile?: Prisma.OwnerProfileUncheckedCreateNestedOneWithoutUserInput
+  managedTurfs?: Prisma.TurfManagerUncheckedCreateNestedManyWithoutUserInput
+  declaredOffers?: Prisma.OfferUncheckedCreateNestedManyWithoutDeclaredByUserInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUncheckedCreateNestedManyWithoutUserInput
+  offerRewards?: Prisma.OfferRewardUncheckedCreateNestedManyWithoutUserInput
+  paymentsReceived?: Prisma.PaymentUncheckedCreateNestedManyWithoutReceivedByInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUncheckedCreateNestedManyWithoutEntryByUserInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUncheckedCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEntries?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEdited?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutEditedByUserInput
+}
+
+export type UserCreateOrConnectWithoutAccountsControlEntriesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAccountsControlEntriesInput, Prisma.UserUncheckedCreateWithoutAccountsControlEntriesInput>
+}
+
+export type UserUpsertWithoutAccountsControlEntriesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAccountsControlEntriesInput, Prisma.UserUncheckedUpdateWithoutAccountsControlEntriesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAccountsControlEntriesInput, Prisma.UserUncheckedCreateWithoutAccountsControlEntriesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAccountsControlEntriesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAccountsControlEntriesInput, Prisma.UserUncheckedUpdateWithoutAccountsControlEntriesInput>
+}
+
+export type UserUpdateWithoutAccountsControlEntriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutUserNestedInput
+  bookedForOthers?: Prisma.BookingUpdateManyWithoutBookedByNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutUserNestedInput
+  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutUserNestedInput
+  ownedTurfs?: Prisma.TurfUpdateManyWithoutOwnerNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
+  slotTimeSetups?: Prisma.SlotTimeSetupUpdateManyWithoutOwnerNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateOneWithoutUserNestedInput
+  ownerProfile?: Prisma.OwnerProfileUpdateOneWithoutUserNestedInput
+  managedTurfs?: Prisma.TurfManagerUpdateManyWithoutUserNestedInput
+  declaredOffers?: Prisma.OfferUpdateManyWithoutDeclaredByUserNestedInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUpdateManyWithoutUserNestedInput
+  offerRewards?: Prisma.OfferRewardUpdateManyWithoutUserNestedInput
+  paymentsReceived?: Prisma.PaymentUpdateManyWithoutReceivedByNestedInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUpdateManyWithoutEntryByUserNestedInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEntries?: Prisma.SetupAccountsUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEdited?: Prisma.SetupAccountsUpdateManyWithoutEditedByUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAccountsControlEntriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutUserNestedInput
+  bookedForOthers?: Prisma.BookingUncheckedUpdateManyWithoutBookedByNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutUserNestedInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutUserNestedInput
+  ownedTurfs?: Prisma.TurfUncheckedUpdateManyWithoutOwnerNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
+  slotTimeSetups?: Prisma.SlotTimeSetupUncheckedUpdateManyWithoutOwnerNestedInput
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateOneWithoutUserNestedInput
+  ownerProfile?: Prisma.OwnerProfileUncheckedUpdateOneWithoutUserNestedInput
+  managedTurfs?: Prisma.TurfManagerUncheckedUpdateManyWithoutUserNestedInput
+  declaredOffers?: Prisma.OfferUncheckedUpdateManyWithoutDeclaredByUserNestedInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUncheckedUpdateManyWithoutUserNestedInput
+  offerRewards?: Prisma.OfferRewardUncheckedUpdateManyWithoutUserNestedInput
+  paymentsReceived?: Prisma.PaymentUncheckedUpdateManyWithoutReceivedByNestedInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUncheckedUpdateManyWithoutEntryByUserNestedInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUncheckedUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEntries?: Prisma.SetupAccountsUncheckedUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEdited?: Prisma.SetupAccountsUncheckedUpdateManyWithoutEditedByUserNestedInput
+}
+
+export type UserCreateWithoutAccountsSubsidiaryEntriesInput = {
+  id?: string
+  email?: string | null
+  name: string
+  image?: string | null
+  phoneNumber?: string | null
+  address?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.Gender | null
+  erpCustomerId?: string | null
+  role?: $Enums.UserRole
+  status?: $Enums.UserStatus
+  emailVerified?: boolean
+  needPasswordChange?: boolean
+  isDeleted?: boolean
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutUserInput
+  bookedForOthers?: Prisma.BookingCreateNestedManyWithoutBookedByInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutUserInput
+  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutUserInput
+  ownedTurfs?: Prisma.TurfCreateNestedManyWithoutOwnerInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
+  slotTimeSetups?: Prisma.SlotTimeSetupCreateNestedManyWithoutOwnerInput
+  subscriptions?: Prisma.SubscriptionCreateNestedOneWithoutUserInput
+  ownerProfile?: Prisma.OwnerProfileCreateNestedOneWithoutUserInput
+  managedTurfs?: Prisma.TurfManagerCreateNestedManyWithoutUserInput
+  declaredOffers?: Prisma.OfferCreateNestedManyWithoutDeclaredByUserInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferCreateNestedManyWithoutUserInput
+  offerRewards?: Prisma.OfferRewardCreateNestedManyWithoutUserInput
+  paymentsReceived?: Prisma.PaymentCreateNestedManyWithoutReceivedByInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupCreateNestedManyWithoutEntryByUserInput
+  accountsControlEntries?: Prisma.AccountsControlCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEntries?: Prisma.SetupAccountsCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEdited?: Prisma.SetupAccountsCreateNestedManyWithoutEditedByUserInput
+}
+
+export type UserUncheckedCreateWithoutAccountsSubsidiaryEntriesInput = {
+  id?: string
+  email?: string | null
+  name: string
+  image?: string | null
+  phoneNumber?: string | null
+  address?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.Gender | null
+  erpCustomerId?: string | null
+  role?: $Enums.UserRole
+  status?: $Enums.UserStatus
+  emailVerified?: boolean
+  needPasswordChange?: boolean
+  isDeleted?: boolean
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutUserInput
+  bookedForOthers?: Prisma.BookingUncheckedCreateNestedManyWithoutBookedByInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutUserInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutUserInput
+  ownedTurfs?: Prisma.TurfUncheckedCreateNestedManyWithoutOwnerInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
+  slotTimeSetups?: Prisma.SlotTimeSetupUncheckedCreateNestedManyWithoutOwnerInput
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutUserInput
+  ownerProfile?: Prisma.OwnerProfileUncheckedCreateNestedOneWithoutUserInput
+  managedTurfs?: Prisma.TurfManagerUncheckedCreateNestedManyWithoutUserInput
+  declaredOffers?: Prisma.OfferUncheckedCreateNestedManyWithoutDeclaredByUserInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUncheckedCreateNestedManyWithoutUserInput
+  offerRewards?: Prisma.OfferRewardUncheckedCreateNestedManyWithoutUserInput
+  paymentsReceived?: Prisma.PaymentUncheckedCreateNestedManyWithoutReceivedByInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUncheckedCreateNestedManyWithoutEntryByUserInput
+  accountsControlEntries?: Prisma.AccountsControlUncheckedCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEntries?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEdited?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutEditedByUserInput
+}
+
+export type UserCreateOrConnectWithoutAccountsSubsidiaryEntriesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAccountsSubsidiaryEntriesInput, Prisma.UserUncheckedCreateWithoutAccountsSubsidiaryEntriesInput>
+}
+
+export type UserUpsertWithoutAccountsSubsidiaryEntriesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAccountsSubsidiaryEntriesInput, Prisma.UserUncheckedUpdateWithoutAccountsSubsidiaryEntriesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAccountsSubsidiaryEntriesInput, Prisma.UserUncheckedCreateWithoutAccountsSubsidiaryEntriesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAccountsSubsidiaryEntriesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAccountsSubsidiaryEntriesInput, Prisma.UserUncheckedUpdateWithoutAccountsSubsidiaryEntriesInput>
+}
+
+export type UserUpdateWithoutAccountsSubsidiaryEntriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutUserNestedInput
+  bookedForOthers?: Prisma.BookingUpdateManyWithoutBookedByNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutUserNestedInput
+  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutUserNestedInput
+  ownedTurfs?: Prisma.TurfUpdateManyWithoutOwnerNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
+  slotTimeSetups?: Prisma.SlotTimeSetupUpdateManyWithoutOwnerNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateOneWithoutUserNestedInput
+  ownerProfile?: Prisma.OwnerProfileUpdateOneWithoutUserNestedInput
+  managedTurfs?: Prisma.TurfManagerUpdateManyWithoutUserNestedInput
+  declaredOffers?: Prisma.OfferUpdateManyWithoutDeclaredByUserNestedInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUpdateManyWithoutUserNestedInput
+  offerRewards?: Prisma.OfferRewardUpdateManyWithoutUserNestedInput
+  paymentsReceived?: Prisma.PaymentUpdateManyWithoutReceivedByNestedInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUpdateManyWithoutEntryByUserNestedInput
+  accountsControlEntries?: Prisma.AccountsControlUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEntries?: Prisma.SetupAccountsUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEdited?: Prisma.SetupAccountsUpdateManyWithoutEditedByUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAccountsSubsidiaryEntriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutUserNestedInput
+  bookedForOthers?: Prisma.BookingUncheckedUpdateManyWithoutBookedByNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutUserNestedInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutUserNestedInput
+  ownedTurfs?: Prisma.TurfUncheckedUpdateManyWithoutOwnerNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
+  slotTimeSetups?: Prisma.SlotTimeSetupUncheckedUpdateManyWithoutOwnerNestedInput
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateOneWithoutUserNestedInput
+  ownerProfile?: Prisma.OwnerProfileUncheckedUpdateOneWithoutUserNestedInput
+  managedTurfs?: Prisma.TurfManagerUncheckedUpdateManyWithoutUserNestedInput
+  declaredOffers?: Prisma.OfferUncheckedUpdateManyWithoutDeclaredByUserNestedInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUncheckedUpdateManyWithoutUserNestedInput
+  offerRewards?: Prisma.OfferRewardUncheckedUpdateManyWithoutUserNestedInput
+  paymentsReceived?: Prisma.PaymentUncheckedUpdateManyWithoutReceivedByNestedInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUncheckedUpdateManyWithoutEntryByUserNestedInput
+  accountsControlEntries?: Prisma.AccountsControlUncheckedUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEntries?: Prisma.SetupAccountsUncheckedUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEdited?: Prisma.SetupAccountsUncheckedUpdateManyWithoutEditedByUserNestedInput
+}
+
+export type UserCreateWithoutSetupAccountsEntriesInput = {
+  id?: string
+  email?: string | null
+  name: string
+  image?: string | null
+  phoneNumber?: string | null
+  address?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.Gender | null
+  erpCustomerId?: string | null
+  role?: $Enums.UserRole
+  status?: $Enums.UserStatus
+  emailVerified?: boolean
+  needPasswordChange?: boolean
+  isDeleted?: boolean
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutUserInput
+  bookedForOthers?: Prisma.BookingCreateNestedManyWithoutBookedByInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutUserInput
+  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutUserInput
+  ownedTurfs?: Prisma.TurfCreateNestedManyWithoutOwnerInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
+  slotTimeSetups?: Prisma.SlotTimeSetupCreateNestedManyWithoutOwnerInput
+  subscriptions?: Prisma.SubscriptionCreateNestedOneWithoutUserInput
+  ownerProfile?: Prisma.OwnerProfileCreateNestedOneWithoutUserInput
+  managedTurfs?: Prisma.TurfManagerCreateNestedManyWithoutUserInput
+  declaredOffers?: Prisma.OfferCreateNestedManyWithoutDeclaredByUserInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferCreateNestedManyWithoutUserInput
+  offerRewards?: Prisma.OfferRewardCreateNestedManyWithoutUserInput
+  paymentsReceived?: Prisma.PaymentCreateNestedManyWithoutReceivedByInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupCreateNestedManyWithoutEntryByUserInput
+  accountsControlEntries?: Prisma.AccountsControlCreateNestedManyWithoutEntryByUserInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEdited?: Prisma.SetupAccountsCreateNestedManyWithoutEditedByUserInput
+}
+
+export type UserUncheckedCreateWithoutSetupAccountsEntriesInput = {
+  id?: string
+  email?: string | null
+  name: string
+  image?: string | null
+  phoneNumber?: string | null
+  address?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.Gender | null
+  erpCustomerId?: string | null
+  role?: $Enums.UserRole
+  status?: $Enums.UserStatus
+  emailVerified?: boolean
+  needPasswordChange?: boolean
+  isDeleted?: boolean
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutUserInput
+  bookedForOthers?: Prisma.BookingUncheckedCreateNestedManyWithoutBookedByInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutUserInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutUserInput
+  ownedTurfs?: Prisma.TurfUncheckedCreateNestedManyWithoutOwnerInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
+  slotTimeSetups?: Prisma.SlotTimeSetupUncheckedCreateNestedManyWithoutOwnerInput
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutUserInput
+  ownerProfile?: Prisma.OwnerProfileUncheckedCreateNestedOneWithoutUserInput
+  managedTurfs?: Prisma.TurfManagerUncheckedCreateNestedManyWithoutUserInput
+  declaredOffers?: Prisma.OfferUncheckedCreateNestedManyWithoutDeclaredByUserInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUncheckedCreateNestedManyWithoutUserInput
+  offerRewards?: Prisma.OfferRewardUncheckedCreateNestedManyWithoutUserInput
+  paymentsReceived?: Prisma.PaymentUncheckedCreateNestedManyWithoutReceivedByInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUncheckedCreateNestedManyWithoutEntryByUserInput
+  accountsControlEntries?: Prisma.AccountsControlUncheckedCreateNestedManyWithoutEntryByUserInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUncheckedCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEdited?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutEditedByUserInput
+}
+
+export type UserCreateOrConnectWithoutSetupAccountsEntriesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutSetupAccountsEntriesInput, Prisma.UserUncheckedCreateWithoutSetupAccountsEntriesInput>
+}
+
+export type UserCreateWithoutSetupAccountsEditedInput = {
+  id?: string
+  email?: string | null
+  name: string
+  image?: string | null
+  phoneNumber?: string | null
+  address?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.Gender | null
+  erpCustomerId?: string | null
+  role?: $Enums.UserRole
+  status?: $Enums.UserStatus
+  emailVerified?: boolean
+  needPasswordChange?: boolean
+  isDeleted?: boolean
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutUserInput
+  bookedForOthers?: Prisma.BookingCreateNestedManyWithoutBookedByInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutUserInput
+  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutUserInput
+  ownedTurfs?: Prisma.TurfCreateNestedManyWithoutOwnerInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
+  slotTimeSetups?: Prisma.SlotTimeSetupCreateNestedManyWithoutOwnerInput
+  subscriptions?: Prisma.SubscriptionCreateNestedOneWithoutUserInput
+  ownerProfile?: Prisma.OwnerProfileCreateNestedOneWithoutUserInput
+  managedTurfs?: Prisma.TurfManagerCreateNestedManyWithoutUserInput
+  declaredOffers?: Prisma.OfferCreateNestedManyWithoutDeclaredByUserInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferCreateNestedManyWithoutUserInput
+  offerRewards?: Prisma.OfferRewardCreateNestedManyWithoutUserInput
+  paymentsReceived?: Prisma.PaymentCreateNestedManyWithoutReceivedByInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupCreateNestedManyWithoutEntryByUserInput
+  accountsControlEntries?: Prisma.AccountsControlCreateNestedManyWithoutEntryByUserInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEntries?: Prisma.SetupAccountsCreateNestedManyWithoutEntryByUserInput
+}
+
+export type UserUncheckedCreateWithoutSetupAccountsEditedInput = {
+  id?: string
+  email?: string | null
+  name: string
+  image?: string | null
+  phoneNumber?: string | null
+  address?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.Gender | null
+  erpCustomerId?: string | null
+  role?: $Enums.UserRole
+  status?: $Enums.UserStatus
+  emailVerified?: boolean
+  needPasswordChange?: boolean
+  isDeleted?: boolean
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutUserInput
+  bookedForOthers?: Prisma.BookingUncheckedCreateNestedManyWithoutBookedByInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutUserInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutUserInput
+  ownedTurfs?: Prisma.TurfUncheckedCreateNestedManyWithoutOwnerInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
+  slotTimeSetups?: Prisma.SlotTimeSetupUncheckedCreateNestedManyWithoutOwnerInput
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutUserInput
+  ownerProfile?: Prisma.OwnerProfileUncheckedCreateNestedOneWithoutUserInput
+  managedTurfs?: Prisma.TurfManagerUncheckedCreateNestedManyWithoutUserInput
+  declaredOffers?: Prisma.OfferUncheckedCreateNestedManyWithoutDeclaredByUserInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUncheckedCreateNestedManyWithoutUserInput
+  offerRewards?: Prisma.OfferRewardUncheckedCreateNestedManyWithoutUserInput
+  paymentsReceived?: Prisma.PaymentUncheckedCreateNestedManyWithoutReceivedByInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUncheckedCreateNestedManyWithoutEntryByUserInput
+  accountsControlEntries?: Prisma.AccountsControlUncheckedCreateNestedManyWithoutEntryByUserInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUncheckedCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEntries?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutEntryByUserInput
+}
+
+export type UserCreateOrConnectWithoutSetupAccountsEditedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutSetupAccountsEditedInput, Prisma.UserUncheckedCreateWithoutSetupAccountsEditedInput>
+}
+
+export type UserUpsertWithoutSetupAccountsEntriesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutSetupAccountsEntriesInput, Prisma.UserUncheckedUpdateWithoutSetupAccountsEntriesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutSetupAccountsEntriesInput, Prisma.UserUncheckedCreateWithoutSetupAccountsEntriesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutSetupAccountsEntriesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutSetupAccountsEntriesInput, Prisma.UserUncheckedUpdateWithoutSetupAccountsEntriesInput>
+}
+
+export type UserUpdateWithoutSetupAccountsEntriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutUserNestedInput
+  bookedForOthers?: Prisma.BookingUpdateManyWithoutBookedByNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutUserNestedInput
+  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutUserNestedInput
+  ownedTurfs?: Prisma.TurfUpdateManyWithoutOwnerNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
+  slotTimeSetups?: Prisma.SlotTimeSetupUpdateManyWithoutOwnerNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateOneWithoutUserNestedInput
+  ownerProfile?: Prisma.OwnerProfileUpdateOneWithoutUserNestedInput
+  managedTurfs?: Prisma.TurfManagerUpdateManyWithoutUserNestedInput
+  declaredOffers?: Prisma.OfferUpdateManyWithoutDeclaredByUserNestedInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUpdateManyWithoutUserNestedInput
+  offerRewards?: Prisma.OfferRewardUpdateManyWithoutUserNestedInput
+  paymentsReceived?: Prisma.PaymentUpdateManyWithoutReceivedByNestedInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUpdateManyWithoutEntryByUserNestedInput
+  accountsControlEntries?: Prisma.AccountsControlUpdateManyWithoutEntryByUserNestedInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEdited?: Prisma.SetupAccountsUpdateManyWithoutEditedByUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutSetupAccountsEntriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutUserNestedInput
+  bookedForOthers?: Prisma.BookingUncheckedUpdateManyWithoutBookedByNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutUserNestedInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutUserNestedInput
+  ownedTurfs?: Prisma.TurfUncheckedUpdateManyWithoutOwnerNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
+  slotTimeSetups?: Prisma.SlotTimeSetupUncheckedUpdateManyWithoutOwnerNestedInput
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateOneWithoutUserNestedInput
+  ownerProfile?: Prisma.OwnerProfileUncheckedUpdateOneWithoutUserNestedInput
+  managedTurfs?: Prisma.TurfManagerUncheckedUpdateManyWithoutUserNestedInput
+  declaredOffers?: Prisma.OfferUncheckedUpdateManyWithoutDeclaredByUserNestedInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUncheckedUpdateManyWithoutUserNestedInput
+  offerRewards?: Prisma.OfferRewardUncheckedUpdateManyWithoutUserNestedInput
+  paymentsReceived?: Prisma.PaymentUncheckedUpdateManyWithoutReceivedByNestedInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUncheckedUpdateManyWithoutEntryByUserNestedInput
+  accountsControlEntries?: Prisma.AccountsControlUncheckedUpdateManyWithoutEntryByUserNestedInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUncheckedUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEdited?: Prisma.SetupAccountsUncheckedUpdateManyWithoutEditedByUserNestedInput
+}
+
+export type UserUpsertWithoutSetupAccountsEditedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutSetupAccountsEditedInput, Prisma.UserUncheckedUpdateWithoutSetupAccountsEditedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutSetupAccountsEditedInput, Prisma.UserUncheckedCreateWithoutSetupAccountsEditedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutSetupAccountsEditedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutSetupAccountsEditedInput, Prisma.UserUncheckedUpdateWithoutSetupAccountsEditedInput>
+}
+
+export type UserUpdateWithoutSetupAccountsEditedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutUserNestedInput
+  bookedForOthers?: Prisma.BookingUpdateManyWithoutBookedByNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutUserNestedInput
+  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutUserNestedInput
+  ownedTurfs?: Prisma.TurfUpdateManyWithoutOwnerNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
+  slotTimeSetups?: Prisma.SlotTimeSetupUpdateManyWithoutOwnerNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateOneWithoutUserNestedInput
+  ownerProfile?: Prisma.OwnerProfileUpdateOneWithoutUserNestedInput
+  managedTurfs?: Prisma.TurfManagerUpdateManyWithoutUserNestedInput
+  declaredOffers?: Prisma.OfferUpdateManyWithoutDeclaredByUserNestedInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUpdateManyWithoutUserNestedInput
+  offerRewards?: Prisma.OfferRewardUpdateManyWithoutUserNestedInput
+  paymentsReceived?: Prisma.PaymentUpdateManyWithoutReceivedByNestedInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUpdateManyWithoutEntryByUserNestedInput
+  accountsControlEntries?: Prisma.AccountsControlUpdateManyWithoutEntryByUserNestedInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEntries?: Prisma.SetupAccountsUpdateManyWithoutEntryByUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutSetupAccountsEditedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutUserNestedInput
+  bookedForOthers?: Prisma.BookingUncheckedUpdateManyWithoutBookedByNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutUserNestedInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutUserNestedInput
+  ownedTurfs?: Prisma.TurfUncheckedUpdateManyWithoutOwnerNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
+  slotTimeSetups?: Prisma.SlotTimeSetupUncheckedUpdateManyWithoutOwnerNestedInput
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateOneWithoutUserNestedInput
+  ownerProfile?: Prisma.OwnerProfileUncheckedUpdateOneWithoutUserNestedInput
+  managedTurfs?: Prisma.TurfManagerUncheckedUpdateManyWithoutUserNestedInput
+  declaredOffers?: Prisma.OfferUncheckedUpdateManyWithoutDeclaredByUserNestedInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUncheckedUpdateManyWithoutUserNestedInput
+  offerRewards?: Prisma.OfferRewardUncheckedUpdateManyWithoutUserNestedInput
+  paymentsReceived?: Prisma.PaymentUncheckedUpdateManyWithoutReceivedByNestedInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUncheckedUpdateManyWithoutEntryByUserNestedInput
+  accountsControlEntries?: Prisma.AccountsControlUncheckedUpdateManyWithoutEntryByUserNestedInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUncheckedUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEntries?: Prisma.SetupAccountsUncheckedUpdateManyWithoutEntryByUserNestedInput
+}
+
 export type UserCreateWithoutBookingsInput = {
   id?: string
   email?: string | null
   name: string
   image?: string | null
   phoneNumber?: string | null
+  address?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.Gender | null
+  erpCustomerId?: string | null
   role?: $Enums.UserRole
   status?: $Enums.UserStatus
   emailVerified?: boolean
@@ -816,14 +1941,21 @@ export type UserCreateWithoutBookingsInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutUserInput
   reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutUserInput
-  managedTurfs?: Prisma.TurfManagerCreateNestedManyWithoutManagerInput
   ownedTurfs?: Prisma.TurfCreateNestedManyWithoutOwnerInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
   slotTimeSetups?: Prisma.SlotTimeSetupCreateNestedManyWithoutOwnerInput
   subscriptions?: Prisma.SubscriptionCreateNestedOneWithoutUserInput
   ownerProfile?: Prisma.OwnerProfileCreateNestedOneWithoutUserInput
-  managerProfile?: Prisma.ManagerProfileCreateNestedOneWithoutUserInput
+  managedTurfs?: Prisma.TurfManagerCreateNestedManyWithoutUserInput
+  declaredOffers?: Prisma.OfferCreateNestedManyWithoutDeclaredByUserInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferCreateNestedManyWithoutUserInput
+  offerRewards?: Prisma.OfferRewardCreateNestedManyWithoutUserInput
   paymentsReceived?: Prisma.PaymentCreateNestedManyWithoutReceivedByInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupCreateNestedManyWithoutEntryByUserInput
+  accountsControlEntries?: Prisma.AccountsControlCreateNestedManyWithoutEntryByUserInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEntries?: Prisma.SetupAccountsCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEdited?: Prisma.SetupAccountsCreateNestedManyWithoutEditedByUserInput
 }
 
 export type UserUncheckedCreateWithoutBookingsInput = {
@@ -832,6 +1964,10 @@ export type UserUncheckedCreateWithoutBookingsInput = {
   name: string
   image?: string | null
   phoneNumber?: string | null
+  address?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.Gender | null
+  erpCustomerId?: string | null
   role?: $Enums.UserRole
   status?: $Enums.UserStatus
   emailVerified?: boolean
@@ -845,14 +1981,21 @@ export type UserUncheckedCreateWithoutBookingsInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutUserInput
   reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutUserInput
-  managedTurfs?: Prisma.TurfManagerUncheckedCreateNestedManyWithoutManagerInput
   ownedTurfs?: Prisma.TurfUncheckedCreateNestedManyWithoutOwnerInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
   slotTimeSetups?: Prisma.SlotTimeSetupUncheckedCreateNestedManyWithoutOwnerInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutUserInput
   ownerProfile?: Prisma.OwnerProfileUncheckedCreateNestedOneWithoutUserInput
-  managerProfile?: Prisma.ManagerProfileUncheckedCreateNestedOneWithoutUserInput
+  managedTurfs?: Prisma.TurfManagerUncheckedCreateNestedManyWithoutUserInput
+  declaredOffers?: Prisma.OfferUncheckedCreateNestedManyWithoutDeclaredByUserInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUncheckedCreateNestedManyWithoutUserInput
+  offerRewards?: Prisma.OfferRewardUncheckedCreateNestedManyWithoutUserInput
   paymentsReceived?: Prisma.PaymentUncheckedCreateNestedManyWithoutReceivedByInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUncheckedCreateNestedManyWithoutEntryByUserInput
+  accountsControlEntries?: Prisma.AccountsControlUncheckedCreateNestedManyWithoutEntryByUserInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUncheckedCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEntries?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEdited?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutEditedByUserInput
 }
 
 export type UserCreateOrConnectWithoutBookingsInput = {
@@ -866,6 +2009,10 @@ export type UserCreateWithoutBookedForOthersInput = {
   name: string
   image?: string | null
   phoneNumber?: string | null
+  address?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.Gender | null
+  erpCustomerId?: string | null
   role?: $Enums.UserRole
   status?: $Enums.UserStatus
   emailVerified?: boolean
@@ -879,14 +2026,21 @@ export type UserCreateWithoutBookedForOthersInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutUserInput
   reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutUserInput
-  managedTurfs?: Prisma.TurfManagerCreateNestedManyWithoutManagerInput
   ownedTurfs?: Prisma.TurfCreateNestedManyWithoutOwnerInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
   slotTimeSetups?: Prisma.SlotTimeSetupCreateNestedManyWithoutOwnerInput
   subscriptions?: Prisma.SubscriptionCreateNestedOneWithoutUserInput
   ownerProfile?: Prisma.OwnerProfileCreateNestedOneWithoutUserInput
-  managerProfile?: Prisma.ManagerProfileCreateNestedOneWithoutUserInput
+  managedTurfs?: Prisma.TurfManagerCreateNestedManyWithoutUserInput
+  declaredOffers?: Prisma.OfferCreateNestedManyWithoutDeclaredByUserInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferCreateNestedManyWithoutUserInput
+  offerRewards?: Prisma.OfferRewardCreateNestedManyWithoutUserInput
   paymentsReceived?: Prisma.PaymentCreateNestedManyWithoutReceivedByInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupCreateNestedManyWithoutEntryByUserInput
+  accountsControlEntries?: Prisma.AccountsControlCreateNestedManyWithoutEntryByUserInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEntries?: Prisma.SetupAccountsCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEdited?: Prisma.SetupAccountsCreateNestedManyWithoutEditedByUserInput
 }
 
 export type UserUncheckedCreateWithoutBookedForOthersInput = {
@@ -895,6 +2049,10 @@ export type UserUncheckedCreateWithoutBookedForOthersInput = {
   name: string
   image?: string | null
   phoneNumber?: string | null
+  address?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.Gender | null
+  erpCustomerId?: string | null
   role?: $Enums.UserRole
   status?: $Enums.UserStatus
   emailVerified?: boolean
@@ -908,14 +2066,21 @@ export type UserUncheckedCreateWithoutBookedForOthersInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutUserInput
   reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutUserInput
-  managedTurfs?: Prisma.TurfManagerUncheckedCreateNestedManyWithoutManagerInput
   ownedTurfs?: Prisma.TurfUncheckedCreateNestedManyWithoutOwnerInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
   slotTimeSetups?: Prisma.SlotTimeSetupUncheckedCreateNestedManyWithoutOwnerInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutUserInput
   ownerProfile?: Prisma.OwnerProfileUncheckedCreateNestedOneWithoutUserInput
-  managerProfile?: Prisma.ManagerProfileUncheckedCreateNestedOneWithoutUserInput
+  managedTurfs?: Prisma.TurfManagerUncheckedCreateNestedManyWithoutUserInput
+  declaredOffers?: Prisma.OfferUncheckedCreateNestedManyWithoutDeclaredByUserInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUncheckedCreateNestedManyWithoutUserInput
+  offerRewards?: Prisma.OfferRewardUncheckedCreateNestedManyWithoutUserInput
   paymentsReceived?: Prisma.PaymentUncheckedCreateNestedManyWithoutReceivedByInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUncheckedCreateNestedManyWithoutEntryByUserInput
+  accountsControlEntries?: Prisma.AccountsControlUncheckedCreateNestedManyWithoutEntryByUserInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUncheckedCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEntries?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEdited?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutEditedByUserInput
 }
 
 export type UserCreateOrConnectWithoutBookedForOthersInput = {
@@ -940,6 +2105,10 @@ export type UserUpdateWithoutBookingsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -953,14 +2122,21 @@ export type UserUpdateWithoutBookingsInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutUserNestedInput
   reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutUserNestedInput
-  managedTurfs?: Prisma.TurfManagerUpdateManyWithoutManagerNestedInput
   ownedTurfs?: Prisma.TurfUpdateManyWithoutOwnerNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
   slotTimeSetups?: Prisma.SlotTimeSetupUpdateManyWithoutOwnerNestedInput
   subscriptions?: Prisma.SubscriptionUpdateOneWithoutUserNestedInput
   ownerProfile?: Prisma.OwnerProfileUpdateOneWithoutUserNestedInput
-  managerProfile?: Prisma.ManagerProfileUpdateOneWithoutUserNestedInput
+  managedTurfs?: Prisma.TurfManagerUpdateManyWithoutUserNestedInput
+  declaredOffers?: Prisma.OfferUpdateManyWithoutDeclaredByUserNestedInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUpdateManyWithoutUserNestedInput
+  offerRewards?: Prisma.OfferRewardUpdateManyWithoutUserNestedInput
   paymentsReceived?: Prisma.PaymentUpdateManyWithoutReceivedByNestedInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUpdateManyWithoutEntryByUserNestedInput
+  accountsControlEntries?: Prisma.AccountsControlUpdateManyWithoutEntryByUserNestedInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEntries?: Prisma.SetupAccountsUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEdited?: Prisma.SetupAccountsUpdateManyWithoutEditedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBookingsInput = {
@@ -969,6 +2145,10 @@ export type UserUncheckedUpdateWithoutBookingsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -982,14 +2162,21 @@ export type UserUncheckedUpdateWithoutBookingsInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutUserNestedInput
   reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutUserNestedInput
-  managedTurfs?: Prisma.TurfManagerUncheckedUpdateManyWithoutManagerNestedInput
   ownedTurfs?: Prisma.TurfUncheckedUpdateManyWithoutOwnerNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
   slotTimeSetups?: Prisma.SlotTimeSetupUncheckedUpdateManyWithoutOwnerNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateOneWithoutUserNestedInput
   ownerProfile?: Prisma.OwnerProfileUncheckedUpdateOneWithoutUserNestedInput
-  managerProfile?: Prisma.ManagerProfileUncheckedUpdateOneWithoutUserNestedInput
+  managedTurfs?: Prisma.TurfManagerUncheckedUpdateManyWithoutUserNestedInput
+  declaredOffers?: Prisma.OfferUncheckedUpdateManyWithoutDeclaredByUserNestedInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUncheckedUpdateManyWithoutUserNestedInput
+  offerRewards?: Prisma.OfferRewardUncheckedUpdateManyWithoutUserNestedInput
   paymentsReceived?: Prisma.PaymentUncheckedUpdateManyWithoutReceivedByNestedInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUncheckedUpdateManyWithoutEntryByUserNestedInput
+  accountsControlEntries?: Prisma.AccountsControlUncheckedUpdateManyWithoutEntryByUserNestedInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUncheckedUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEntries?: Prisma.SetupAccountsUncheckedUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEdited?: Prisma.SetupAccountsUncheckedUpdateManyWithoutEditedByUserNestedInput
 }
 
 export type UserUpsertWithoutBookedForOthersInput = {
@@ -1009,6 +2196,10 @@ export type UserUpdateWithoutBookedForOthersInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1022,14 +2213,21 @@ export type UserUpdateWithoutBookedForOthersInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutUserNestedInput
   reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutUserNestedInput
-  managedTurfs?: Prisma.TurfManagerUpdateManyWithoutManagerNestedInput
   ownedTurfs?: Prisma.TurfUpdateManyWithoutOwnerNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
   slotTimeSetups?: Prisma.SlotTimeSetupUpdateManyWithoutOwnerNestedInput
   subscriptions?: Prisma.SubscriptionUpdateOneWithoutUserNestedInput
   ownerProfile?: Prisma.OwnerProfileUpdateOneWithoutUserNestedInput
-  managerProfile?: Prisma.ManagerProfileUpdateOneWithoutUserNestedInput
+  managedTurfs?: Prisma.TurfManagerUpdateManyWithoutUserNestedInput
+  declaredOffers?: Prisma.OfferUpdateManyWithoutDeclaredByUserNestedInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUpdateManyWithoutUserNestedInput
+  offerRewards?: Prisma.OfferRewardUpdateManyWithoutUserNestedInput
   paymentsReceived?: Prisma.PaymentUpdateManyWithoutReceivedByNestedInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUpdateManyWithoutEntryByUserNestedInput
+  accountsControlEntries?: Prisma.AccountsControlUpdateManyWithoutEntryByUserNestedInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEntries?: Prisma.SetupAccountsUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEdited?: Prisma.SetupAccountsUpdateManyWithoutEditedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBookedForOthersInput = {
@@ -1038,6 +2236,10 @@ export type UserUncheckedUpdateWithoutBookedForOthersInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1051,14 +2253,21 @@ export type UserUncheckedUpdateWithoutBookedForOthersInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutUserNestedInput
   reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutUserNestedInput
-  managedTurfs?: Prisma.TurfManagerUncheckedUpdateManyWithoutManagerNestedInput
   ownedTurfs?: Prisma.TurfUncheckedUpdateManyWithoutOwnerNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
   slotTimeSetups?: Prisma.SlotTimeSetupUncheckedUpdateManyWithoutOwnerNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateOneWithoutUserNestedInput
   ownerProfile?: Prisma.OwnerProfileUncheckedUpdateOneWithoutUserNestedInput
-  managerProfile?: Prisma.ManagerProfileUncheckedUpdateOneWithoutUserNestedInput
+  managedTurfs?: Prisma.TurfManagerUncheckedUpdateManyWithoutUserNestedInput
+  declaredOffers?: Prisma.OfferUncheckedUpdateManyWithoutDeclaredByUserNestedInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUncheckedUpdateManyWithoutUserNestedInput
+  offerRewards?: Prisma.OfferRewardUncheckedUpdateManyWithoutUserNestedInput
   paymentsReceived?: Prisma.PaymentUncheckedUpdateManyWithoutReceivedByNestedInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUncheckedUpdateManyWithoutEntryByUserNestedInput
+  accountsControlEntries?: Prisma.AccountsControlUncheckedUpdateManyWithoutEntryByUserNestedInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUncheckedUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEntries?: Prisma.SetupAccountsUncheckedUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEdited?: Prisma.SetupAccountsUncheckedUpdateManyWithoutEditedByUserNestedInput
 }
 
 export type UserCreateWithoutInvoicesInput = {
@@ -1067,6 +2276,10 @@ export type UserCreateWithoutInvoicesInput = {
   name: string
   image?: string | null
   phoneNumber?: string | null
+  address?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.Gender | null
+  erpCustomerId?: string | null
   role?: $Enums.UserRole
   status?: $Enums.UserStatus
   emailVerified?: boolean
@@ -1081,13 +2294,20 @@ export type UserCreateWithoutInvoicesInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutUserInput
   reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutUserInput
-  managedTurfs?: Prisma.TurfManagerCreateNestedManyWithoutManagerInput
   ownedTurfs?: Prisma.TurfCreateNestedManyWithoutOwnerInput
   slotTimeSetups?: Prisma.SlotTimeSetupCreateNestedManyWithoutOwnerInput
   subscriptions?: Prisma.SubscriptionCreateNestedOneWithoutUserInput
   ownerProfile?: Prisma.OwnerProfileCreateNestedOneWithoutUserInput
-  managerProfile?: Prisma.ManagerProfileCreateNestedOneWithoutUserInput
+  managedTurfs?: Prisma.TurfManagerCreateNestedManyWithoutUserInput
+  declaredOffers?: Prisma.OfferCreateNestedManyWithoutDeclaredByUserInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferCreateNestedManyWithoutUserInput
+  offerRewards?: Prisma.OfferRewardCreateNestedManyWithoutUserInput
   paymentsReceived?: Prisma.PaymentCreateNestedManyWithoutReceivedByInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupCreateNestedManyWithoutEntryByUserInput
+  accountsControlEntries?: Prisma.AccountsControlCreateNestedManyWithoutEntryByUserInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEntries?: Prisma.SetupAccountsCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEdited?: Prisma.SetupAccountsCreateNestedManyWithoutEditedByUserInput
 }
 
 export type UserUncheckedCreateWithoutInvoicesInput = {
@@ -1096,6 +2316,10 @@ export type UserUncheckedCreateWithoutInvoicesInput = {
   name: string
   image?: string | null
   phoneNumber?: string | null
+  address?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.Gender | null
+  erpCustomerId?: string | null
   role?: $Enums.UserRole
   status?: $Enums.UserStatus
   emailVerified?: boolean
@@ -1110,13 +2334,20 @@ export type UserUncheckedCreateWithoutInvoicesInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutUserInput
   reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutUserInput
-  managedTurfs?: Prisma.TurfManagerUncheckedCreateNestedManyWithoutManagerInput
   ownedTurfs?: Prisma.TurfUncheckedCreateNestedManyWithoutOwnerInput
   slotTimeSetups?: Prisma.SlotTimeSetupUncheckedCreateNestedManyWithoutOwnerInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutUserInput
   ownerProfile?: Prisma.OwnerProfileUncheckedCreateNestedOneWithoutUserInput
-  managerProfile?: Prisma.ManagerProfileUncheckedCreateNestedOneWithoutUserInput
+  managedTurfs?: Prisma.TurfManagerUncheckedCreateNestedManyWithoutUserInput
+  declaredOffers?: Prisma.OfferUncheckedCreateNestedManyWithoutDeclaredByUserInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUncheckedCreateNestedManyWithoutUserInput
+  offerRewards?: Prisma.OfferRewardUncheckedCreateNestedManyWithoutUserInput
   paymentsReceived?: Prisma.PaymentUncheckedCreateNestedManyWithoutReceivedByInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUncheckedCreateNestedManyWithoutEntryByUserInput
+  accountsControlEntries?: Prisma.AccountsControlUncheckedCreateNestedManyWithoutEntryByUserInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUncheckedCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEntries?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEdited?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutEditedByUserInput
 }
 
 export type UserCreateOrConnectWithoutInvoicesInput = {
@@ -1141,6 +2372,10 @@ export type UserUpdateWithoutInvoicesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1155,13 +2390,20 @@ export type UserUpdateWithoutInvoicesInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutUserNestedInput
   reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutUserNestedInput
-  managedTurfs?: Prisma.TurfManagerUpdateManyWithoutManagerNestedInput
   ownedTurfs?: Prisma.TurfUpdateManyWithoutOwnerNestedInput
   slotTimeSetups?: Prisma.SlotTimeSetupUpdateManyWithoutOwnerNestedInput
   subscriptions?: Prisma.SubscriptionUpdateOneWithoutUserNestedInput
   ownerProfile?: Prisma.OwnerProfileUpdateOneWithoutUserNestedInput
-  managerProfile?: Prisma.ManagerProfileUpdateOneWithoutUserNestedInput
+  managedTurfs?: Prisma.TurfManagerUpdateManyWithoutUserNestedInput
+  declaredOffers?: Prisma.OfferUpdateManyWithoutDeclaredByUserNestedInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUpdateManyWithoutUserNestedInput
+  offerRewards?: Prisma.OfferRewardUpdateManyWithoutUserNestedInput
   paymentsReceived?: Prisma.PaymentUpdateManyWithoutReceivedByNestedInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUpdateManyWithoutEntryByUserNestedInput
+  accountsControlEntries?: Prisma.AccountsControlUpdateManyWithoutEntryByUserNestedInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEntries?: Prisma.SetupAccountsUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEdited?: Prisma.SetupAccountsUpdateManyWithoutEditedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutInvoicesInput = {
@@ -1170,6 +2412,10 @@ export type UserUncheckedUpdateWithoutInvoicesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1184,13 +2430,20 @@ export type UserUncheckedUpdateWithoutInvoicesInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutUserNestedInput
   reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutUserNestedInput
-  managedTurfs?: Prisma.TurfManagerUncheckedUpdateManyWithoutManagerNestedInput
   ownedTurfs?: Prisma.TurfUncheckedUpdateManyWithoutOwnerNestedInput
   slotTimeSetups?: Prisma.SlotTimeSetupUncheckedUpdateManyWithoutOwnerNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateOneWithoutUserNestedInput
   ownerProfile?: Prisma.OwnerProfileUncheckedUpdateOneWithoutUserNestedInput
-  managerProfile?: Prisma.ManagerProfileUncheckedUpdateOneWithoutUserNestedInput
+  managedTurfs?: Prisma.TurfManagerUncheckedUpdateManyWithoutUserNestedInput
+  declaredOffers?: Prisma.OfferUncheckedUpdateManyWithoutDeclaredByUserNestedInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUncheckedUpdateManyWithoutUserNestedInput
+  offerRewards?: Prisma.OfferRewardUncheckedUpdateManyWithoutUserNestedInput
   paymentsReceived?: Prisma.PaymentUncheckedUpdateManyWithoutReceivedByNestedInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUncheckedUpdateManyWithoutEntryByUserNestedInput
+  accountsControlEntries?: Prisma.AccountsControlUncheckedUpdateManyWithoutEntryByUserNestedInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUncheckedUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEntries?: Prisma.SetupAccountsUncheckedUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEdited?: Prisma.SetupAccountsUncheckedUpdateManyWithoutEditedByUserNestedInput
 }
 
 export type UserCreateWithoutPaymentsReceivedInput = {
@@ -1199,6 +2452,10 @@ export type UserCreateWithoutPaymentsReceivedInput = {
   name: string
   image?: string | null
   phoneNumber?: string | null
+  address?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.Gender | null
+  erpCustomerId?: string | null
   role?: $Enums.UserRole
   status?: $Enums.UserStatus
   emailVerified?: boolean
@@ -1213,13 +2470,20 @@ export type UserCreateWithoutPaymentsReceivedInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutUserInput
   reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutUserInput
-  managedTurfs?: Prisma.TurfManagerCreateNestedManyWithoutManagerInput
   ownedTurfs?: Prisma.TurfCreateNestedManyWithoutOwnerInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
   slotTimeSetups?: Prisma.SlotTimeSetupCreateNestedManyWithoutOwnerInput
   subscriptions?: Prisma.SubscriptionCreateNestedOneWithoutUserInput
   ownerProfile?: Prisma.OwnerProfileCreateNestedOneWithoutUserInput
-  managerProfile?: Prisma.ManagerProfileCreateNestedOneWithoutUserInput
+  managedTurfs?: Prisma.TurfManagerCreateNestedManyWithoutUserInput
+  declaredOffers?: Prisma.OfferCreateNestedManyWithoutDeclaredByUserInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferCreateNestedManyWithoutUserInput
+  offerRewards?: Prisma.OfferRewardCreateNestedManyWithoutUserInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupCreateNestedManyWithoutEntryByUserInput
+  accountsControlEntries?: Prisma.AccountsControlCreateNestedManyWithoutEntryByUserInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEntries?: Prisma.SetupAccountsCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEdited?: Prisma.SetupAccountsCreateNestedManyWithoutEditedByUserInput
 }
 
 export type UserUncheckedCreateWithoutPaymentsReceivedInput = {
@@ -1228,6 +2492,10 @@ export type UserUncheckedCreateWithoutPaymentsReceivedInput = {
   name: string
   image?: string | null
   phoneNumber?: string | null
+  address?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.Gender | null
+  erpCustomerId?: string | null
   role?: $Enums.UserRole
   status?: $Enums.UserStatus
   emailVerified?: boolean
@@ -1242,13 +2510,20 @@ export type UserUncheckedCreateWithoutPaymentsReceivedInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutUserInput
   reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutUserInput
-  managedTurfs?: Prisma.TurfManagerUncheckedCreateNestedManyWithoutManagerInput
   ownedTurfs?: Prisma.TurfUncheckedCreateNestedManyWithoutOwnerInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
   slotTimeSetups?: Prisma.SlotTimeSetupUncheckedCreateNestedManyWithoutOwnerInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutUserInput
   ownerProfile?: Prisma.OwnerProfileUncheckedCreateNestedOneWithoutUserInput
-  managerProfile?: Prisma.ManagerProfileUncheckedCreateNestedOneWithoutUserInput
+  managedTurfs?: Prisma.TurfManagerUncheckedCreateNestedManyWithoutUserInput
+  declaredOffers?: Prisma.OfferUncheckedCreateNestedManyWithoutDeclaredByUserInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUncheckedCreateNestedManyWithoutUserInput
+  offerRewards?: Prisma.OfferRewardUncheckedCreateNestedManyWithoutUserInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUncheckedCreateNestedManyWithoutEntryByUserInput
+  accountsControlEntries?: Prisma.AccountsControlUncheckedCreateNestedManyWithoutEntryByUserInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUncheckedCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEntries?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEdited?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutEditedByUserInput
 }
 
 export type UserCreateOrConnectWithoutPaymentsReceivedInput = {
@@ -1273,6 +2548,10 @@ export type UserUpdateWithoutPaymentsReceivedInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1287,13 +2566,20 @@ export type UserUpdateWithoutPaymentsReceivedInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutUserNestedInput
   reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutUserNestedInput
-  managedTurfs?: Prisma.TurfManagerUpdateManyWithoutManagerNestedInput
   ownedTurfs?: Prisma.TurfUpdateManyWithoutOwnerNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
   slotTimeSetups?: Prisma.SlotTimeSetupUpdateManyWithoutOwnerNestedInput
   subscriptions?: Prisma.SubscriptionUpdateOneWithoutUserNestedInput
   ownerProfile?: Prisma.OwnerProfileUpdateOneWithoutUserNestedInput
-  managerProfile?: Prisma.ManagerProfileUpdateOneWithoutUserNestedInput
+  managedTurfs?: Prisma.TurfManagerUpdateManyWithoutUserNestedInput
+  declaredOffers?: Prisma.OfferUpdateManyWithoutDeclaredByUserNestedInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUpdateManyWithoutUserNestedInput
+  offerRewards?: Prisma.OfferRewardUpdateManyWithoutUserNestedInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUpdateManyWithoutEntryByUserNestedInput
+  accountsControlEntries?: Prisma.AccountsControlUpdateManyWithoutEntryByUserNestedInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEntries?: Prisma.SetupAccountsUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEdited?: Prisma.SetupAccountsUpdateManyWithoutEditedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPaymentsReceivedInput = {
@@ -1302,6 +2588,10 @@ export type UserUncheckedUpdateWithoutPaymentsReceivedInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1316,145 +2606,20 @@ export type UserUncheckedUpdateWithoutPaymentsReceivedInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutUserNestedInput
   reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutUserNestedInput
-  managedTurfs?: Prisma.TurfManagerUncheckedUpdateManyWithoutManagerNestedInput
   ownedTurfs?: Prisma.TurfUncheckedUpdateManyWithoutOwnerNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
   slotTimeSetups?: Prisma.SlotTimeSetupUncheckedUpdateManyWithoutOwnerNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateOneWithoutUserNestedInput
   ownerProfile?: Prisma.OwnerProfileUncheckedUpdateOneWithoutUserNestedInput
-  managerProfile?: Prisma.ManagerProfileUncheckedUpdateOneWithoutUserNestedInput
-}
-
-export type UserCreateWithoutManagerProfileInput = {
-  id?: string
-  email?: string | null
-  name: string
-  image?: string | null
-  phoneNumber?: string | null
-  role?: $Enums.UserRole
-  status?: $Enums.UserStatus
-  emailVerified?: boolean
-  needPasswordChange?: boolean
-  isDeleted?: boolean
-  deletedAt?: Date | string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
-  bookings?: Prisma.BookingCreateNestedManyWithoutUserInput
-  bookedForOthers?: Prisma.BookingCreateNestedManyWithoutBookedByInput
-  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
-  reviews?: Prisma.ReviewCreateNestedManyWithoutUserInput
-  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutUserInput
-  managedTurfs?: Prisma.TurfManagerCreateNestedManyWithoutManagerInput
-  ownedTurfs?: Prisma.TurfCreateNestedManyWithoutOwnerInput
-  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
-  slotTimeSetups?: Prisma.SlotTimeSetupCreateNestedManyWithoutOwnerInput
-  subscriptions?: Prisma.SubscriptionCreateNestedOneWithoutUserInput
-  ownerProfile?: Prisma.OwnerProfileCreateNestedOneWithoutUserInput
-  paymentsReceived?: Prisma.PaymentCreateNestedManyWithoutReceivedByInput
-}
-
-export type UserUncheckedCreateWithoutManagerProfileInput = {
-  id?: string
-  email?: string | null
-  name: string
-  image?: string | null
-  phoneNumber?: string | null
-  role?: $Enums.UserRole
-  status?: $Enums.UserStatus
-  emailVerified?: boolean
-  needPasswordChange?: boolean
-  isDeleted?: boolean
-  deletedAt?: Date | string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
-  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutUserInput
-  bookedForOthers?: Prisma.BookingUncheckedCreateNestedManyWithoutBookedByInput
-  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
-  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutUserInput
-  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutUserInput
-  managedTurfs?: Prisma.TurfManagerUncheckedCreateNestedManyWithoutManagerInput
-  ownedTurfs?: Prisma.TurfUncheckedCreateNestedManyWithoutOwnerInput
-  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
-  slotTimeSetups?: Prisma.SlotTimeSetupUncheckedCreateNestedManyWithoutOwnerInput
-  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutUserInput
-  ownerProfile?: Prisma.OwnerProfileUncheckedCreateNestedOneWithoutUserInput
-  paymentsReceived?: Prisma.PaymentUncheckedCreateNestedManyWithoutReceivedByInput
-}
-
-export type UserCreateOrConnectWithoutManagerProfileInput = {
-  where: Prisma.UserWhereUniqueInput
-  create: Prisma.XOR<Prisma.UserCreateWithoutManagerProfileInput, Prisma.UserUncheckedCreateWithoutManagerProfileInput>
-}
-
-export type UserUpsertWithoutManagerProfileInput = {
-  update: Prisma.XOR<Prisma.UserUpdateWithoutManagerProfileInput, Prisma.UserUncheckedUpdateWithoutManagerProfileInput>
-  create: Prisma.XOR<Prisma.UserCreateWithoutManagerProfileInput, Prisma.UserUncheckedCreateWithoutManagerProfileInput>
-  where?: Prisma.UserWhereInput
-}
-
-export type UserUpdateToOneWithWhereWithoutManagerProfileInput = {
-  where?: Prisma.UserWhereInput
-  data: Prisma.XOR<Prisma.UserUpdateWithoutManagerProfileInput, Prisma.UserUncheckedUpdateWithoutManagerProfileInput>
-}
-
-export type UserUpdateWithoutManagerProfileInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
-  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
-  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
-  bookings?: Prisma.BookingUpdateManyWithoutUserNestedInput
-  bookedForOthers?: Prisma.BookingUpdateManyWithoutBookedByNestedInput
-  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
-  reviews?: Prisma.ReviewUpdateManyWithoutUserNestedInput
-  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutUserNestedInput
-  managedTurfs?: Prisma.TurfManagerUpdateManyWithoutManagerNestedInput
-  ownedTurfs?: Prisma.TurfUpdateManyWithoutOwnerNestedInput
-  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
-  slotTimeSetups?: Prisma.SlotTimeSetupUpdateManyWithoutOwnerNestedInput
-  subscriptions?: Prisma.SubscriptionUpdateOneWithoutUserNestedInput
-  ownerProfile?: Prisma.OwnerProfileUpdateOneWithoutUserNestedInput
-  paymentsReceived?: Prisma.PaymentUpdateManyWithoutReceivedByNestedInput
-}
-
-export type UserUncheckedUpdateWithoutManagerProfileInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
-  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
-  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
-  bookings?: Prisma.BookingUncheckedUpdateManyWithoutUserNestedInput
-  bookedForOthers?: Prisma.BookingUncheckedUpdateManyWithoutBookedByNestedInput
-  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
-  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutUserNestedInput
-  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutUserNestedInput
-  managedTurfs?: Prisma.TurfManagerUncheckedUpdateManyWithoutManagerNestedInput
-  ownedTurfs?: Prisma.TurfUncheckedUpdateManyWithoutOwnerNestedInput
-  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
-  slotTimeSetups?: Prisma.SlotTimeSetupUncheckedUpdateManyWithoutOwnerNestedInput
-  subscriptions?: Prisma.SubscriptionUncheckedUpdateOneWithoutUserNestedInput
-  ownerProfile?: Prisma.OwnerProfileUncheckedUpdateOneWithoutUserNestedInput
-  paymentsReceived?: Prisma.PaymentUncheckedUpdateManyWithoutReceivedByNestedInput
+  managedTurfs?: Prisma.TurfManagerUncheckedUpdateManyWithoutUserNestedInput
+  declaredOffers?: Prisma.OfferUncheckedUpdateManyWithoutDeclaredByUserNestedInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUncheckedUpdateManyWithoutUserNestedInput
+  offerRewards?: Prisma.OfferRewardUncheckedUpdateManyWithoutUserNestedInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUncheckedUpdateManyWithoutEntryByUserNestedInput
+  accountsControlEntries?: Prisma.AccountsControlUncheckedUpdateManyWithoutEntryByUserNestedInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUncheckedUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEntries?: Prisma.SetupAccountsUncheckedUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEdited?: Prisma.SetupAccountsUncheckedUpdateManyWithoutEditedByUserNestedInput
 }
 
 export type UserCreateWithoutManagedTurfsInput = {
@@ -1463,6 +2628,10 @@ export type UserCreateWithoutManagedTurfsInput = {
   name: string
   image?: string | null
   phoneNumber?: string | null
+  address?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.Gender | null
+  erpCustomerId?: string | null
   role?: $Enums.UserRole
   status?: $Enums.UserStatus
   emailVerified?: boolean
@@ -1482,8 +2651,15 @@ export type UserCreateWithoutManagedTurfsInput = {
   slotTimeSetups?: Prisma.SlotTimeSetupCreateNestedManyWithoutOwnerInput
   subscriptions?: Prisma.SubscriptionCreateNestedOneWithoutUserInput
   ownerProfile?: Prisma.OwnerProfileCreateNestedOneWithoutUserInput
-  managerProfile?: Prisma.ManagerProfileCreateNestedOneWithoutUserInput
+  declaredOffers?: Prisma.OfferCreateNestedManyWithoutDeclaredByUserInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferCreateNestedManyWithoutUserInput
+  offerRewards?: Prisma.OfferRewardCreateNestedManyWithoutUserInput
   paymentsReceived?: Prisma.PaymentCreateNestedManyWithoutReceivedByInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupCreateNestedManyWithoutEntryByUserInput
+  accountsControlEntries?: Prisma.AccountsControlCreateNestedManyWithoutEntryByUserInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEntries?: Prisma.SetupAccountsCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEdited?: Prisma.SetupAccountsCreateNestedManyWithoutEditedByUserInput
 }
 
 export type UserUncheckedCreateWithoutManagedTurfsInput = {
@@ -1492,6 +2668,10 @@ export type UserUncheckedCreateWithoutManagedTurfsInput = {
   name: string
   image?: string | null
   phoneNumber?: string | null
+  address?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.Gender | null
+  erpCustomerId?: string | null
   role?: $Enums.UserRole
   status?: $Enums.UserStatus
   emailVerified?: boolean
@@ -1511,8 +2691,15 @@ export type UserUncheckedCreateWithoutManagedTurfsInput = {
   slotTimeSetups?: Prisma.SlotTimeSetupUncheckedCreateNestedManyWithoutOwnerInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutUserInput
   ownerProfile?: Prisma.OwnerProfileUncheckedCreateNestedOneWithoutUserInput
-  managerProfile?: Prisma.ManagerProfileUncheckedCreateNestedOneWithoutUserInput
+  declaredOffers?: Prisma.OfferUncheckedCreateNestedManyWithoutDeclaredByUserInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUncheckedCreateNestedManyWithoutUserInput
+  offerRewards?: Prisma.OfferRewardUncheckedCreateNestedManyWithoutUserInput
   paymentsReceived?: Prisma.PaymentUncheckedCreateNestedManyWithoutReceivedByInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUncheckedCreateNestedManyWithoutEntryByUserInput
+  accountsControlEntries?: Prisma.AccountsControlUncheckedCreateNestedManyWithoutEntryByUserInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUncheckedCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEntries?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEdited?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutEditedByUserInput
 }
 
 export type UserCreateOrConnectWithoutManagedTurfsInput = {
@@ -1537,6 +2724,10 @@ export type UserUpdateWithoutManagedTurfsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1556,8 +2747,15 @@ export type UserUpdateWithoutManagedTurfsInput = {
   slotTimeSetups?: Prisma.SlotTimeSetupUpdateManyWithoutOwnerNestedInput
   subscriptions?: Prisma.SubscriptionUpdateOneWithoutUserNestedInput
   ownerProfile?: Prisma.OwnerProfileUpdateOneWithoutUserNestedInput
-  managerProfile?: Prisma.ManagerProfileUpdateOneWithoutUserNestedInput
+  declaredOffers?: Prisma.OfferUpdateManyWithoutDeclaredByUserNestedInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUpdateManyWithoutUserNestedInput
+  offerRewards?: Prisma.OfferRewardUpdateManyWithoutUserNestedInput
   paymentsReceived?: Prisma.PaymentUpdateManyWithoutReceivedByNestedInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUpdateManyWithoutEntryByUserNestedInput
+  accountsControlEntries?: Prisma.AccountsControlUpdateManyWithoutEntryByUserNestedInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEntries?: Prisma.SetupAccountsUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEdited?: Prisma.SetupAccountsUpdateManyWithoutEditedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutManagedTurfsInput = {
@@ -1566,6 +2764,10 @@ export type UserUncheckedUpdateWithoutManagedTurfsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1585,16 +2787,27 @@ export type UserUncheckedUpdateWithoutManagedTurfsInput = {
   slotTimeSetups?: Prisma.SlotTimeSetupUncheckedUpdateManyWithoutOwnerNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateOneWithoutUserNestedInput
   ownerProfile?: Prisma.OwnerProfileUncheckedUpdateOneWithoutUserNestedInput
-  managerProfile?: Prisma.ManagerProfileUncheckedUpdateOneWithoutUserNestedInput
+  declaredOffers?: Prisma.OfferUncheckedUpdateManyWithoutDeclaredByUserNestedInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUncheckedUpdateManyWithoutUserNestedInput
+  offerRewards?: Prisma.OfferRewardUncheckedUpdateManyWithoutUserNestedInput
   paymentsReceived?: Prisma.PaymentUncheckedUpdateManyWithoutReceivedByNestedInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUncheckedUpdateManyWithoutEntryByUserNestedInput
+  accountsControlEntries?: Prisma.AccountsControlUncheckedUpdateManyWithoutEntryByUserNestedInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUncheckedUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEntries?: Prisma.SetupAccountsUncheckedUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEdited?: Prisma.SetupAccountsUncheckedUpdateManyWithoutEditedByUserNestedInput
 }
 
-export type UserCreateWithoutOwnerProfileInput = {
+export type UserCreateWithoutDeclaredOffersInput = {
   id?: string
   email?: string | null
   name: string
   image?: string | null
   phoneNumber?: string | null
+  address?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.Gender | null
+  erpCustomerId?: string | null
   role?: $Enums.UserRole
   status?: $Enums.UserStatus
   emailVerified?: boolean
@@ -1609,21 +2822,32 @@ export type UserCreateWithoutOwnerProfileInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutUserInput
   reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutUserInput
-  managedTurfs?: Prisma.TurfManagerCreateNestedManyWithoutManagerInput
   ownedTurfs?: Prisma.TurfCreateNestedManyWithoutOwnerInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
   slotTimeSetups?: Prisma.SlotTimeSetupCreateNestedManyWithoutOwnerInput
   subscriptions?: Prisma.SubscriptionCreateNestedOneWithoutUserInput
-  managerProfile?: Prisma.ManagerProfileCreateNestedOneWithoutUserInput
+  ownerProfile?: Prisma.OwnerProfileCreateNestedOneWithoutUserInput
+  managedTurfs?: Prisma.TurfManagerCreateNestedManyWithoutUserInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferCreateNestedManyWithoutUserInput
+  offerRewards?: Prisma.OfferRewardCreateNestedManyWithoutUserInput
   paymentsReceived?: Prisma.PaymentCreateNestedManyWithoutReceivedByInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupCreateNestedManyWithoutEntryByUserInput
+  accountsControlEntries?: Prisma.AccountsControlCreateNestedManyWithoutEntryByUserInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEntries?: Prisma.SetupAccountsCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEdited?: Prisma.SetupAccountsCreateNestedManyWithoutEditedByUserInput
 }
 
-export type UserUncheckedCreateWithoutOwnerProfileInput = {
+export type UserUncheckedCreateWithoutDeclaredOffersInput = {
   id?: string
   email?: string | null
   name: string
   image?: string | null
   phoneNumber?: string | null
+  address?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.Gender | null
+  erpCustomerId?: string | null
   role?: $Enums.UserRole
   status?: $Enums.UserStatus
   emailVerified?: boolean
@@ -1638,13 +2862,548 @@ export type UserUncheckedCreateWithoutOwnerProfileInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutUserInput
   reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutUserInput
-  managedTurfs?: Prisma.TurfManagerUncheckedCreateNestedManyWithoutManagerInput
   ownedTurfs?: Prisma.TurfUncheckedCreateNestedManyWithoutOwnerInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
   slotTimeSetups?: Prisma.SlotTimeSetupUncheckedCreateNestedManyWithoutOwnerInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutUserInput
-  managerProfile?: Prisma.ManagerProfileUncheckedCreateNestedOneWithoutUserInput
+  ownerProfile?: Prisma.OwnerProfileUncheckedCreateNestedOneWithoutUserInput
+  managedTurfs?: Prisma.TurfManagerUncheckedCreateNestedManyWithoutUserInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUncheckedCreateNestedManyWithoutUserInput
+  offerRewards?: Prisma.OfferRewardUncheckedCreateNestedManyWithoutUserInput
   paymentsReceived?: Prisma.PaymentUncheckedCreateNestedManyWithoutReceivedByInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUncheckedCreateNestedManyWithoutEntryByUserInput
+  accountsControlEntries?: Prisma.AccountsControlUncheckedCreateNestedManyWithoutEntryByUserInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUncheckedCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEntries?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEdited?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutEditedByUserInput
+}
+
+export type UserCreateOrConnectWithoutDeclaredOffersInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutDeclaredOffersInput, Prisma.UserUncheckedCreateWithoutDeclaredOffersInput>
+}
+
+export type UserUpsertWithoutDeclaredOffersInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutDeclaredOffersInput, Prisma.UserUncheckedUpdateWithoutDeclaredOffersInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutDeclaredOffersInput, Prisma.UserUncheckedCreateWithoutDeclaredOffersInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutDeclaredOffersInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutDeclaredOffersInput, Prisma.UserUncheckedUpdateWithoutDeclaredOffersInput>
+}
+
+export type UserUpdateWithoutDeclaredOffersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutUserNestedInput
+  bookedForOthers?: Prisma.BookingUpdateManyWithoutBookedByNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutUserNestedInput
+  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutUserNestedInput
+  ownedTurfs?: Prisma.TurfUpdateManyWithoutOwnerNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
+  slotTimeSetups?: Prisma.SlotTimeSetupUpdateManyWithoutOwnerNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateOneWithoutUserNestedInput
+  ownerProfile?: Prisma.OwnerProfileUpdateOneWithoutUserNestedInput
+  managedTurfs?: Prisma.TurfManagerUpdateManyWithoutUserNestedInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUpdateManyWithoutUserNestedInput
+  offerRewards?: Prisma.OfferRewardUpdateManyWithoutUserNestedInput
+  paymentsReceived?: Prisma.PaymentUpdateManyWithoutReceivedByNestedInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUpdateManyWithoutEntryByUserNestedInput
+  accountsControlEntries?: Prisma.AccountsControlUpdateManyWithoutEntryByUserNestedInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEntries?: Prisma.SetupAccountsUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEdited?: Prisma.SetupAccountsUpdateManyWithoutEditedByUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutDeclaredOffersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutUserNestedInput
+  bookedForOthers?: Prisma.BookingUncheckedUpdateManyWithoutBookedByNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutUserNestedInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutUserNestedInput
+  ownedTurfs?: Prisma.TurfUncheckedUpdateManyWithoutOwnerNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
+  slotTimeSetups?: Prisma.SlotTimeSetupUncheckedUpdateManyWithoutOwnerNestedInput
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateOneWithoutUserNestedInput
+  ownerProfile?: Prisma.OwnerProfileUncheckedUpdateOneWithoutUserNestedInput
+  managedTurfs?: Prisma.TurfManagerUncheckedUpdateManyWithoutUserNestedInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUncheckedUpdateManyWithoutUserNestedInput
+  offerRewards?: Prisma.OfferRewardUncheckedUpdateManyWithoutUserNestedInput
+  paymentsReceived?: Prisma.PaymentUncheckedUpdateManyWithoutReceivedByNestedInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUncheckedUpdateManyWithoutEntryByUserNestedInput
+  accountsControlEntries?: Prisma.AccountsControlUncheckedUpdateManyWithoutEntryByUserNestedInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUncheckedUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEntries?: Prisma.SetupAccountsUncheckedUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEdited?: Prisma.SetupAccountsUncheckedUpdateManyWithoutEditedByUserNestedInput
+}
+
+export type UserCreateWithoutInvoiceOfferApplicationsInput = {
+  id?: string
+  email?: string | null
+  name: string
+  image?: string | null
+  phoneNumber?: string | null
+  address?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.Gender | null
+  erpCustomerId?: string | null
+  role?: $Enums.UserRole
+  status?: $Enums.UserStatus
+  emailVerified?: boolean
+  needPasswordChange?: boolean
+  isDeleted?: boolean
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutUserInput
+  bookedForOthers?: Prisma.BookingCreateNestedManyWithoutBookedByInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutUserInput
+  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutUserInput
+  ownedTurfs?: Prisma.TurfCreateNestedManyWithoutOwnerInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
+  slotTimeSetups?: Prisma.SlotTimeSetupCreateNestedManyWithoutOwnerInput
+  subscriptions?: Prisma.SubscriptionCreateNestedOneWithoutUserInput
+  ownerProfile?: Prisma.OwnerProfileCreateNestedOneWithoutUserInput
+  managedTurfs?: Prisma.TurfManagerCreateNestedManyWithoutUserInput
+  declaredOffers?: Prisma.OfferCreateNestedManyWithoutDeclaredByUserInput
+  offerRewards?: Prisma.OfferRewardCreateNestedManyWithoutUserInput
+  paymentsReceived?: Prisma.PaymentCreateNestedManyWithoutReceivedByInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupCreateNestedManyWithoutEntryByUserInput
+  accountsControlEntries?: Prisma.AccountsControlCreateNestedManyWithoutEntryByUserInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEntries?: Prisma.SetupAccountsCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEdited?: Prisma.SetupAccountsCreateNestedManyWithoutEditedByUserInput
+}
+
+export type UserUncheckedCreateWithoutInvoiceOfferApplicationsInput = {
+  id?: string
+  email?: string | null
+  name: string
+  image?: string | null
+  phoneNumber?: string | null
+  address?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.Gender | null
+  erpCustomerId?: string | null
+  role?: $Enums.UserRole
+  status?: $Enums.UserStatus
+  emailVerified?: boolean
+  needPasswordChange?: boolean
+  isDeleted?: boolean
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutUserInput
+  bookedForOthers?: Prisma.BookingUncheckedCreateNestedManyWithoutBookedByInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutUserInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutUserInput
+  ownedTurfs?: Prisma.TurfUncheckedCreateNestedManyWithoutOwnerInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
+  slotTimeSetups?: Prisma.SlotTimeSetupUncheckedCreateNestedManyWithoutOwnerInput
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutUserInput
+  ownerProfile?: Prisma.OwnerProfileUncheckedCreateNestedOneWithoutUserInput
+  managedTurfs?: Prisma.TurfManagerUncheckedCreateNestedManyWithoutUserInput
+  declaredOffers?: Prisma.OfferUncheckedCreateNestedManyWithoutDeclaredByUserInput
+  offerRewards?: Prisma.OfferRewardUncheckedCreateNestedManyWithoutUserInput
+  paymentsReceived?: Prisma.PaymentUncheckedCreateNestedManyWithoutReceivedByInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUncheckedCreateNestedManyWithoutEntryByUserInput
+  accountsControlEntries?: Prisma.AccountsControlUncheckedCreateNestedManyWithoutEntryByUserInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUncheckedCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEntries?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEdited?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutEditedByUserInput
+}
+
+export type UserCreateOrConnectWithoutInvoiceOfferApplicationsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutInvoiceOfferApplicationsInput, Prisma.UserUncheckedCreateWithoutInvoiceOfferApplicationsInput>
+}
+
+export type UserUpsertWithoutInvoiceOfferApplicationsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutInvoiceOfferApplicationsInput, Prisma.UserUncheckedUpdateWithoutInvoiceOfferApplicationsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutInvoiceOfferApplicationsInput, Prisma.UserUncheckedCreateWithoutInvoiceOfferApplicationsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutInvoiceOfferApplicationsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutInvoiceOfferApplicationsInput, Prisma.UserUncheckedUpdateWithoutInvoiceOfferApplicationsInput>
+}
+
+export type UserUpdateWithoutInvoiceOfferApplicationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutUserNestedInput
+  bookedForOthers?: Prisma.BookingUpdateManyWithoutBookedByNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutUserNestedInput
+  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutUserNestedInput
+  ownedTurfs?: Prisma.TurfUpdateManyWithoutOwnerNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
+  slotTimeSetups?: Prisma.SlotTimeSetupUpdateManyWithoutOwnerNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateOneWithoutUserNestedInput
+  ownerProfile?: Prisma.OwnerProfileUpdateOneWithoutUserNestedInput
+  managedTurfs?: Prisma.TurfManagerUpdateManyWithoutUserNestedInput
+  declaredOffers?: Prisma.OfferUpdateManyWithoutDeclaredByUserNestedInput
+  offerRewards?: Prisma.OfferRewardUpdateManyWithoutUserNestedInput
+  paymentsReceived?: Prisma.PaymentUpdateManyWithoutReceivedByNestedInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUpdateManyWithoutEntryByUserNestedInput
+  accountsControlEntries?: Prisma.AccountsControlUpdateManyWithoutEntryByUserNestedInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEntries?: Prisma.SetupAccountsUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEdited?: Prisma.SetupAccountsUpdateManyWithoutEditedByUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutInvoiceOfferApplicationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutUserNestedInput
+  bookedForOthers?: Prisma.BookingUncheckedUpdateManyWithoutBookedByNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutUserNestedInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutUserNestedInput
+  ownedTurfs?: Prisma.TurfUncheckedUpdateManyWithoutOwnerNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
+  slotTimeSetups?: Prisma.SlotTimeSetupUncheckedUpdateManyWithoutOwnerNestedInput
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateOneWithoutUserNestedInput
+  ownerProfile?: Prisma.OwnerProfileUncheckedUpdateOneWithoutUserNestedInput
+  managedTurfs?: Prisma.TurfManagerUncheckedUpdateManyWithoutUserNestedInput
+  declaredOffers?: Prisma.OfferUncheckedUpdateManyWithoutDeclaredByUserNestedInput
+  offerRewards?: Prisma.OfferRewardUncheckedUpdateManyWithoutUserNestedInput
+  paymentsReceived?: Prisma.PaymentUncheckedUpdateManyWithoutReceivedByNestedInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUncheckedUpdateManyWithoutEntryByUserNestedInput
+  accountsControlEntries?: Prisma.AccountsControlUncheckedUpdateManyWithoutEntryByUserNestedInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUncheckedUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEntries?: Prisma.SetupAccountsUncheckedUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEdited?: Prisma.SetupAccountsUncheckedUpdateManyWithoutEditedByUserNestedInput
+}
+
+export type UserCreateWithoutOfferRewardsInput = {
+  id?: string
+  email?: string | null
+  name: string
+  image?: string | null
+  phoneNumber?: string | null
+  address?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.Gender | null
+  erpCustomerId?: string | null
+  role?: $Enums.UserRole
+  status?: $Enums.UserStatus
+  emailVerified?: boolean
+  needPasswordChange?: boolean
+  isDeleted?: boolean
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutUserInput
+  bookedForOthers?: Prisma.BookingCreateNestedManyWithoutBookedByInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutUserInput
+  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutUserInput
+  ownedTurfs?: Prisma.TurfCreateNestedManyWithoutOwnerInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
+  slotTimeSetups?: Prisma.SlotTimeSetupCreateNestedManyWithoutOwnerInput
+  subscriptions?: Prisma.SubscriptionCreateNestedOneWithoutUserInput
+  ownerProfile?: Prisma.OwnerProfileCreateNestedOneWithoutUserInput
+  managedTurfs?: Prisma.TurfManagerCreateNestedManyWithoutUserInput
+  declaredOffers?: Prisma.OfferCreateNestedManyWithoutDeclaredByUserInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferCreateNestedManyWithoutUserInput
+  paymentsReceived?: Prisma.PaymentCreateNestedManyWithoutReceivedByInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupCreateNestedManyWithoutEntryByUserInput
+  accountsControlEntries?: Prisma.AccountsControlCreateNestedManyWithoutEntryByUserInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEntries?: Prisma.SetupAccountsCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEdited?: Prisma.SetupAccountsCreateNestedManyWithoutEditedByUserInput
+}
+
+export type UserUncheckedCreateWithoutOfferRewardsInput = {
+  id?: string
+  email?: string | null
+  name: string
+  image?: string | null
+  phoneNumber?: string | null
+  address?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.Gender | null
+  erpCustomerId?: string | null
+  role?: $Enums.UserRole
+  status?: $Enums.UserStatus
+  emailVerified?: boolean
+  needPasswordChange?: boolean
+  isDeleted?: boolean
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutUserInput
+  bookedForOthers?: Prisma.BookingUncheckedCreateNestedManyWithoutBookedByInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutUserInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutUserInput
+  ownedTurfs?: Prisma.TurfUncheckedCreateNestedManyWithoutOwnerInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
+  slotTimeSetups?: Prisma.SlotTimeSetupUncheckedCreateNestedManyWithoutOwnerInput
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutUserInput
+  ownerProfile?: Prisma.OwnerProfileUncheckedCreateNestedOneWithoutUserInput
+  managedTurfs?: Prisma.TurfManagerUncheckedCreateNestedManyWithoutUserInput
+  declaredOffers?: Prisma.OfferUncheckedCreateNestedManyWithoutDeclaredByUserInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUncheckedCreateNestedManyWithoutUserInput
+  paymentsReceived?: Prisma.PaymentUncheckedCreateNestedManyWithoutReceivedByInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUncheckedCreateNestedManyWithoutEntryByUserInput
+  accountsControlEntries?: Prisma.AccountsControlUncheckedCreateNestedManyWithoutEntryByUserInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUncheckedCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEntries?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEdited?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutEditedByUserInput
+}
+
+export type UserCreateOrConnectWithoutOfferRewardsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutOfferRewardsInput, Prisma.UserUncheckedCreateWithoutOfferRewardsInput>
+}
+
+export type UserUpsertWithoutOfferRewardsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutOfferRewardsInput, Prisma.UserUncheckedUpdateWithoutOfferRewardsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutOfferRewardsInput, Prisma.UserUncheckedCreateWithoutOfferRewardsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutOfferRewardsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutOfferRewardsInput, Prisma.UserUncheckedUpdateWithoutOfferRewardsInput>
+}
+
+export type UserUpdateWithoutOfferRewardsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutUserNestedInput
+  bookedForOthers?: Prisma.BookingUpdateManyWithoutBookedByNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutUserNestedInput
+  reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutUserNestedInput
+  ownedTurfs?: Prisma.TurfUpdateManyWithoutOwnerNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
+  slotTimeSetups?: Prisma.SlotTimeSetupUpdateManyWithoutOwnerNestedInput
+  subscriptions?: Prisma.SubscriptionUpdateOneWithoutUserNestedInput
+  ownerProfile?: Prisma.OwnerProfileUpdateOneWithoutUserNestedInput
+  managedTurfs?: Prisma.TurfManagerUpdateManyWithoutUserNestedInput
+  declaredOffers?: Prisma.OfferUpdateManyWithoutDeclaredByUserNestedInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUpdateManyWithoutUserNestedInput
+  paymentsReceived?: Prisma.PaymentUpdateManyWithoutReceivedByNestedInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUpdateManyWithoutEntryByUserNestedInput
+  accountsControlEntries?: Prisma.AccountsControlUpdateManyWithoutEntryByUserNestedInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEntries?: Prisma.SetupAccountsUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEdited?: Prisma.SetupAccountsUpdateManyWithoutEditedByUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutOfferRewardsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutUserNestedInput
+  bookedForOthers?: Prisma.BookingUncheckedUpdateManyWithoutBookedByNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutUserNestedInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutUserNestedInput
+  ownedTurfs?: Prisma.TurfUncheckedUpdateManyWithoutOwnerNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
+  slotTimeSetups?: Prisma.SlotTimeSetupUncheckedUpdateManyWithoutOwnerNestedInput
+  subscriptions?: Prisma.SubscriptionUncheckedUpdateOneWithoutUserNestedInput
+  ownerProfile?: Prisma.OwnerProfileUncheckedUpdateOneWithoutUserNestedInput
+  managedTurfs?: Prisma.TurfManagerUncheckedUpdateManyWithoutUserNestedInput
+  declaredOffers?: Prisma.OfferUncheckedUpdateManyWithoutDeclaredByUserNestedInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUncheckedUpdateManyWithoutUserNestedInput
+  paymentsReceived?: Prisma.PaymentUncheckedUpdateManyWithoutReceivedByNestedInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUncheckedUpdateManyWithoutEntryByUserNestedInput
+  accountsControlEntries?: Prisma.AccountsControlUncheckedUpdateManyWithoutEntryByUserNestedInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUncheckedUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEntries?: Prisma.SetupAccountsUncheckedUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEdited?: Prisma.SetupAccountsUncheckedUpdateManyWithoutEditedByUserNestedInput
+}
+
+export type UserCreateWithoutOwnerProfileInput = {
+  id?: string
+  email?: string | null
+  name: string
+  image?: string | null
+  phoneNumber?: string | null
+  address?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.Gender | null
+  erpCustomerId?: string | null
+  role?: $Enums.UserRole
+  status?: $Enums.UserStatus
+  emailVerified?: boolean
+  needPasswordChange?: boolean
+  isDeleted?: boolean
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutUserInput
+  bookedForOthers?: Prisma.BookingCreateNestedManyWithoutBookedByInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutUserInput
+  reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutUserInput
+  ownedTurfs?: Prisma.TurfCreateNestedManyWithoutOwnerInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
+  slotTimeSetups?: Prisma.SlotTimeSetupCreateNestedManyWithoutOwnerInput
+  subscriptions?: Prisma.SubscriptionCreateNestedOneWithoutUserInput
+  managedTurfs?: Prisma.TurfManagerCreateNestedManyWithoutUserInput
+  declaredOffers?: Prisma.OfferCreateNestedManyWithoutDeclaredByUserInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferCreateNestedManyWithoutUserInput
+  offerRewards?: Prisma.OfferRewardCreateNestedManyWithoutUserInput
+  paymentsReceived?: Prisma.PaymentCreateNestedManyWithoutReceivedByInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupCreateNestedManyWithoutEntryByUserInput
+  accountsControlEntries?: Prisma.AccountsControlCreateNestedManyWithoutEntryByUserInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEntries?: Prisma.SetupAccountsCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEdited?: Prisma.SetupAccountsCreateNestedManyWithoutEditedByUserInput
+}
+
+export type UserUncheckedCreateWithoutOwnerProfileInput = {
+  id?: string
+  email?: string | null
+  name: string
+  image?: string | null
+  phoneNumber?: string | null
+  address?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.Gender | null
+  erpCustomerId?: string | null
+  role?: $Enums.UserRole
+  status?: $Enums.UserStatus
+  emailVerified?: boolean
+  needPasswordChange?: boolean
+  isDeleted?: boolean
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutUserInput
+  bookedForOthers?: Prisma.BookingUncheckedCreateNestedManyWithoutBookedByInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutUserInput
+  reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutUserInput
+  ownedTurfs?: Prisma.TurfUncheckedCreateNestedManyWithoutOwnerInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
+  slotTimeSetups?: Prisma.SlotTimeSetupUncheckedCreateNestedManyWithoutOwnerInput
+  subscriptions?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutUserInput
+  managedTurfs?: Prisma.TurfManagerUncheckedCreateNestedManyWithoutUserInput
+  declaredOffers?: Prisma.OfferUncheckedCreateNestedManyWithoutDeclaredByUserInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUncheckedCreateNestedManyWithoutUserInput
+  offerRewards?: Prisma.OfferRewardUncheckedCreateNestedManyWithoutUserInput
+  paymentsReceived?: Prisma.PaymentUncheckedCreateNestedManyWithoutReceivedByInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUncheckedCreateNestedManyWithoutEntryByUserInput
+  accountsControlEntries?: Prisma.AccountsControlUncheckedCreateNestedManyWithoutEntryByUserInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUncheckedCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEntries?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEdited?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutEditedByUserInput
 }
 
 export type UserCreateOrConnectWithoutOwnerProfileInput = {
@@ -1669,6 +3428,10 @@ export type UserUpdateWithoutOwnerProfileInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1683,13 +3446,20 @@ export type UserUpdateWithoutOwnerProfileInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutUserNestedInput
   reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutUserNestedInput
-  managedTurfs?: Prisma.TurfManagerUpdateManyWithoutManagerNestedInput
   ownedTurfs?: Prisma.TurfUpdateManyWithoutOwnerNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
   slotTimeSetups?: Prisma.SlotTimeSetupUpdateManyWithoutOwnerNestedInput
   subscriptions?: Prisma.SubscriptionUpdateOneWithoutUserNestedInput
-  managerProfile?: Prisma.ManagerProfileUpdateOneWithoutUserNestedInput
+  managedTurfs?: Prisma.TurfManagerUpdateManyWithoutUserNestedInput
+  declaredOffers?: Prisma.OfferUpdateManyWithoutDeclaredByUserNestedInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUpdateManyWithoutUserNestedInput
+  offerRewards?: Prisma.OfferRewardUpdateManyWithoutUserNestedInput
   paymentsReceived?: Prisma.PaymentUpdateManyWithoutReceivedByNestedInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUpdateManyWithoutEntryByUserNestedInput
+  accountsControlEntries?: Prisma.AccountsControlUpdateManyWithoutEntryByUserNestedInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEntries?: Prisma.SetupAccountsUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEdited?: Prisma.SetupAccountsUpdateManyWithoutEditedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOwnerProfileInput = {
@@ -1698,6 +3468,10 @@ export type UserUncheckedUpdateWithoutOwnerProfileInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1712,13 +3486,20 @@ export type UserUncheckedUpdateWithoutOwnerProfileInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutUserNestedInput
   reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutUserNestedInput
-  managedTurfs?: Prisma.TurfManagerUncheckedUpdateManyWithoutManagerNestedInput
   ownedTurfs?: Prisma.TurfUncheckedUpdateManyWithoutOwnerNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
   slotTimeSetups?: Prisma.SlotTimeSetupUncheckedUpdateManyWithoutOwnerNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateOneWithoutUserNestedInput
-  managerProfile?: Prisma.ManagerProfileUncheckedUpdateOneWithoutUserNestedInput
+  managedTurfs?: Prisma.TurfManagerUncheckedUpdateManyWithoutUserNestedInput
+  declaredOffers?: Prisma.OfferUncheckedUpdateManyWithoutDeclaredByUserNestedInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUncheckedUpdateManyWithoutUserNestedInput
+  offerRewards?: Prisma.OfferRewardUncheckedUpdateManyWithoutUserNestedInput
   paymentsReceived?: Prisma.PaymentUncheckedUpdateManyWithoutReceivedByNestedInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUncheckedUpdateManyWithoutEntryByUserNestedInput
+  accountsControlEntries?: Prisma.AccountsControlUncheckedUpdateManyWithoutEntryByUserNestedInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUncheckedUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEntries?: Prisma.SetupAccountsUncheckedUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEdited?: Prisma.SetupAccountsUncheckedUpdateManyWithoutEditedByUserNestedInput
 }
 
 export type UserCreateWithoutReviewsInput = {
@@ -1727,6 +3508,10 @@ export type UserCreateWithoutReviewsInput = {
   name: string
   image?: string | null
   phoneNumber?: string | null
+  address?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.Gender | null
+  erpCustomerId?: string | null
   role?: $Enums.UserRole
   status?: $Enums.UserStatus
   emailVerified?: boolean
@@ -1740,14 +3525,21 @@ export type UserCreateWithoutReviewsInput = {
   bookedForOthers?: Prisma.BookingCreateNestedManyWithoutBookedByInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutUserInput
-  managedTurfs?: Prisma.TurfManagerCreateNestedManyWithoutManagerInput
   ownedTurfs?: Prisma.TurfCreateNestedManyWithoutOwnerInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
   slotTimeSetups?: Prisma.SlotTimeSetupCreateNestedManyWithoutOwnerInput
   subscriptions?: Prisma.SubscriptionCreateNestedOneWithoutUserInput
   ownerProfile?: Prisma.OwnerProfileCreateNestedOneWithoutUserInput
-  managerProfile?: Prisma.ManagerProfileCreateNestedOneWithoutUserInput
+  managedTurfs?: Prisma.TurfManagerCreateNestedManyWithoutUserInput
+  declaredOffers?: Prisma.OfferCreateNestedManyWithoutDeclaredByUserInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferCreateNestedManyWithoutUserInput
+  offerRewards?: Prisma.OfferRewardCreateNestedManyWithoutUserInput
   paymentsReceived?: Prisma.PaymentCreateNestedManyWithoutReceivedByInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupCreateNestedManyWithoutEntryByUserInput
+  accountsControlEntries?: Prisma.AccountsControlCreateNestedManyWithoutEntryByUserInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEntries?: Prisma.SetupAccountsCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEdited?: Prisma.SetupAccountsCreateNestedManyWithoutEditedByUserInput
 }
 
 export type UserUncheckedCreateWithoutReviewsInput = {
@@ -1756,6 +3548,10 @@ export type UserUncheckedCreateWithoutReviewsInput = {
   name: string
   image?: string | null
   phoneNumber?: string | null
+  address?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.Gender | null
+  erpCustomerId?: string | null
   role?: $Enums.UserRole
   status?: $Enums.UserStatus
   emailVerified?: boolean
@@ -1769,14 +3565,21 @@ export type UserUncheckedCreateWithoutReviewsInput = {
   bookedForOthers?: Prisma.BookingUncheckedCreateNestedManyWithoutBookedByInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutUserInput
-  managedTurfs?: Prisma.TurfManagerUncheckedCreateNestedManyWithoutManagerInput
   ownedTurfs?: Prisma.TurfUncheckedCreateNestedManyWithoutOwnerInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
   slotTimeSetups?: Prisma.SlotTimeSetupUncheckedCreateNestedManyWithoutOwnerInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutUserInput
   ownerProfile?: Prisma.OwnerProfileUncheckedCreateNestedOneWithoutUserInput
-  managerProfile?: Prisma.ManagerProfileUncheckedCreateNestedOneWithoutUserInput
+  managedTurfs?: Prisma.TurfManagerUncheckedCreateNestedManyWithoutUserInput
+  declaredOffers?: Prisma.OfferUncheckedCreateNestedManyWithoutDeclaredByUserInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUncheckedCreateNestedManyWithoutUserInput
+  offerRewards?: Prisma.OfferRewardUncheckedCreateNestedManyWithoutUserInput
   paymentsReceived?: Prisma.PaymentUncheckedCreateNestedManyWithoutReceivedByInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUncheckedCreateNestedManyWithoutEntryByUserInput
+  accountsControlEntries?: Prisma.AccountsControlUncheckedCreateNestedManyWithoutEntryByUserInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUncheckedCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEntries?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEdited?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutEditedByUserInput
 }
 
 export type UserCreateOrConnectWithoutReviewsInput = {
@@ -1801,6 +3604,10 @@ export type UserUpdateWithoutReviewsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1814,14 +3621,21 @@ export type UserUpdateWithoutReviewsInput = {
   bookedForOthers?: Prisma.BookingUpdateManyWithoutBookedByNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutUserNestedInput
-  managedTurfs?: Prisma.TurfManagerUpdateManyWithoutManagerNestedInput
   ownedTurfs?: Prisma.TurfUpdateManyWithoutOwnerNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
   slotTimeSetups?: Prisma.SlotTimeSetupUpdateManyWithoutOwnerNestedInput
   subscriptions?: Prisma.SubscriptionUpdateOneWithoutUserNestedInput
   ownerProfile?: Prisma.OwnerProfileUpdateOneWithoutUserNestedInput
-  managerProfile?: Prisma.ManagerProfileUpdateOneWithoutUserNestedInput
+  managedTurfs?: Prisma.TurfManagerUpdateManyWithoutUserNestedInput
+  declaredOffers?: Prisma.OfferUpdateManyWithoutDeclaredByUserNestedInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUpdateManyWithoutUserNestedInput
+  offerRewards?: Prisma.OfferRewardUpdateManyWithoutUserNestedInput
   paymentsReceived?: Prisma.PaymentUpdateManyWithoutReceivedByNestedInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUpdateManyWithoutEntryByUserNestedInput
+  accountsControlEntries?: Prisma.AccountsControlUpdateManyWithoutEntryByUserNestedInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEntries?: Prisma.SetupAccountsUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEdited?: Prisma.SetupAccountsUpdateManyWithoutEditedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReviewsInput = {
@@ -1830,6 +3644,10 @@ export type UserUncheckedUpdateWithoutReviewsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1843,14 +3661,21 @@ export type UserUncheckedUpdateWithoutReviewsInput = {
   bookedForOthers?: Prisma.BookingUncheckedUpdateManyWithoutBookedByNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutUserNestedInput
-  managedTurfs?: Prisma.TurfManagerUncheckedUpdateManyWithoutManagerNestedInput
   ownedTurfs?: Prisma.TurfUncheckedUpdateManyWithoutOwnerNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
   slotTimeSetups?: Prisma.SlotTimeSetupUncheckedUpdateManyWithoutOwnerNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateOneWithoutUserNestedInput
   ownerProfile?: Prisma.OwnerProfileUncheckedUpdateOneWithoutUserNestedInput
-  managerProfile?: Prisma.ManagerProfileUncheckedUpdateOneWithoutUserNestedInput
+  managedTurfs?: Prisma.TurfManagerUncheckedUpdateManyWithoutUserNestedInput
+  declaredOffers?: Prisma.OfferUncheckedUpdateManyWithoutDeclaredByUserNestedInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUncheckedUpdateManyWithoutUserNestedInput
+  offerRewards?: Prisma.OfferRewardUncheckedUpdateManyWithoutUserNestedInput
   paymentsReceived?: Prisma.PaymentUncheckedUpdateManyWithoutReceivedByNestedInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUncheckedUpdateManyWithoutEntryByUserNestedInput
+  accountsControlEntries?: Prisma.AccountsControlUncheckedUpdateManyWithoutEntryByUserNestedInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUncheckedUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEntries?: Prisma.SetupAccountsUncheckedUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEdited?: Prisma.SetupAccountsUncheckedUpdateManyWithoutEditedByUserNestedInput
 }
 
 export type UserCreateWithoutReviewRepliesInput = {
@@ -1859,6 +3684,10 @@ export type UserCreateWithoutReviewRepliesInput = {
   name: string
   image?: string | null
   phoneNumber?: string | null
+  address?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.Gender | null
+  erpCustomerId?: string | null
   role?: $Enums.UserRole
   status?: $Enums.UserStatus
   emailVerified?: boolean
@@ -1872,14 +3701,21 @@ export type UserCreateWithoutReviewRepliesInput = {
   bookedForOthers?: Prisma.BookingCreateNestedManyWithoutBookedByInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutUserInput
-  managedTurfs?: Prisma.TurfManagerCreateNestedManyWithoutManagerInput
   ownedTurfs?: Prisma.TurfCreateNestedManyWithoutOwnerInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
   slotTimeSetups?: Prisma.SlotTimeSetupCreateNestedManyWithoutOwnerInput
   subscriptions?: Prisma.SubscriptionCreateNestedOneWithoutUserInput
   ownerProfile?: Prisma.OwnerProfileCreateNestedOneWithoutUserInput
-  managerProfile?: Prisma.ManagerProfileCreateNestedOneWithoutUserInput
+  managedTurfs?: Prisma.TurfManagerCreateNestedManyWithoutUserInput
+  declaredOffers?: Prisma.OfferCreateNestedManyWithoutDeclaredByUserInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferCreateNestedManyWithoutUserInput
+  offerRewards?: Prisma.OfferRewardCreateNestedManyWithoutUserInput
   paymentsReceived?: Prisma.PaymentCreateNestedManyWithoutReceivedByInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupCreateNestedManyWithoutEntryByUserInput
+  accountsControlEntries?: Prisma.AccountsControlCreateNestedManyWithoutEntryByUserInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEntries?: Prisma.SetupAccountsCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEdited?: Prisma.SetupAccountsCreateNestedManyWithoutEditedByUserInput
 }
 
 export type UserUncheckedCreateWithoutReviewRepliesInput = {
@@ -1888,6 +3724,10 @@ export type UserUncheckedCreateWithoutReviewRepliesInput = {
   name: string
   image?: string | null
   phoneNumber?: string | null
+  address?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.Gender | null
+  erpCustomerId?: string | null
   role?: $Enums.UserRole
   status?: $Enums.UserStatus
   emailVerified?: boolean
@@ -1901,14 +3741,21 @@ export type UserUncheckedCreateWithoutReviewRepliesInput = {
   bookedForOthers?: Prisma.BookingUncheckedCreateNestedManyWithoutBookedByInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutUserInput
-  managedTurfs?: Prisma.TurfManagerUncheckedCreateNestedManyWithoutManagerInput
   ownedTurfs?: Prisma.TurfUncheckedCreateNestedManyWithoutOwnerInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
   slotTimeSetups?: Prisma.SlotTimeSetupUncheckedCreateNestedManyWithoutOwnerInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutUserInput
   ownerProfile?: Prisma.OwnerProfileUncheckedCreateNestedOneWithoutUserInput
-  managerProfile?: Prisma.ManagerProfileUncheckedCreateNestedOneWithoutUserInput
+  managedTurfs?: Prisma.TurfManagerUncheckedCreateNestedManyWithoutUserInput
+  declaredOffers?: Prisma.OfferUncheckedCreateNestedManyWithoutDeclaredByUserInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUncheckedCreateNestedManyWithoutUserInput
+  offerRewards?: Prisma.OfferRewardUncheckedCreateNestedManyWithoutUserInput
   paymentsReceived?: Prisma.PaymentUncheckedCreateNestedManyWithoutReceivedByInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUncheckedCreateNestedManyWithoutEntryByUserInput
+  accountsControlEntries?: Prisma.AccountsControlUncheckedCreateNestedManyWithoutEntryByUserInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUncheckedCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEntries?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEdited?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutEditedByUserInput
 }
 
 export type UserCreateOrConnectWithoutReviewRepliesInput = {
@@ -1933,6 +3780,10 @@ export type UserUpdateWithoutReviewRepliesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1946,14 +3797,21 @@ export type UserUpdateWithoutReviewRepliesInput = {
   bookedForOthers?: Prisma.BookingUpdateManyWithoutBookedByNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutUserNestedInput
-  managedTurfs?: Prisma.TurfManagerUpdateManyWithoutManagerNestedInput
   ownedTurfs?: Prisma.TurfUpdateManyWithoutOwnerNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
   slotTimeSetups?: Prisma.SlotTimeSetupUpdateManyWithoutOwnerNestedInput
   subscriptions?: Prisma.SubscriptionUpdateOneWithoutUserNestedInput
   ownerProfile?: Prisma.OwnerProfileUpdateOneWithoutUserNestedInput
-  managerProfile?: Prisma.ManagerProfileUpdateOneWithoutUserNestedInput
+  managedTurfs?: Prisma.TurfManagerUpdateManyWithoutUserNestedInput
+  declaredOffers?: Prisma.OfferUpdateManyWithoutDeclaredByUserNestedInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUpdateManyWithoutUserNestedInput
+  offerRewards?: Prisma.OfferRewardUpdateManyWithoutUserNestedInput
   paymentsReceived?: Prisma.PaymentUpdateManyWithoutReceivedByNestedInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUpdateManyWithoutEntryByUserNestedInput
+  accountsControlEntries?: Prisma.AccountsControlUpdateManyWithoutEntryByUserNestedInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEntries?: Prisma.SetupAccountsUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEdited?: Prisma.SetupAccountsUpdateManyWithoutEditedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReviewRepliesInput = {
@@ -1962,6 +3820,10 @@ export type UserUncheckedUpdateWithoutReviewRepliesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1975,14 +3837,21 @@ export type UserUncheckedUpdateWithoutReviewRepliesInput = {
   bookedForOthers?: Prisma.BookingUncheckedUpdateManyWithoutBookedByNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutUserNestedInput
-  managedTurfs?: Prisma.TurfManagerUncheckedUpdateManyWithoutManagerNestedInput
   ownedTurfs?: Prisma.TurfUncheckedUpdateManyWithoutOwnerNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
   slotTimeSetups?: Prisma.SlotTimeSetupUncheckedUpdateManyWithoutOwnerNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateOneWithoutUserNestedInput
   ownerProfile?: Prisma.OwnerProfileUncheckedUpdateOneWithoutUserNestedInput
-  managerProfile?: Prisma.ManagerProfileUncheckedUpdateOneWithoutUserNestedInput
+  managedTurfs?: Prisma.TurfManagerUncheckedUpdateManyWithoutUserNestedInput
+  declaredOffers?: Prisma.OfferUncheckedUpdateManyWithoutDeclaredByUserNestedInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUncheckedUpdateManyWithoutUserNestedInput
+  offerRewards?: Prisma.OfferRewardUncheckedUpdateManyWithoutUserNestedInput
   paymentsReceived?: Prisma.PaymentUncheckedUpdateManyWithoutReceivedByNestedInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUncheckedUpdateManyWithoutEntryByUserNestedInput
+  accountsControlEntries?: Prisma.AccountsControlUncheckedUpdateManyWithoutEntryByUserNestedInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUncheckedUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEntries?: Prisma.SetupAccountsUncheckedUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEdited?: Prisma.SetupAccountsUncheckedUpdateManyWithoutEditedByUserNestedInput
 }
 
 export type UserCreateWithoutSubscriptionsInput = {
@@ -1991,6 +3860,10 @@ export type UserCreateWithoutSubscriptionsInput = {
   name: string
   image?: string | null
   phoneNumber?: string | null
+  address?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.Gender | null
+  erpCustomerId?: string | null
   role?: $Enums.UserRole
   status?: $Enums.UserStatus
   emailVerified?: boolean
@@ -2005,13 +3878,20 @@ export type UserCreateWithoutSubscriptionsInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutUserInput
   reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutUserInput
-  managedTurfs?: Prisma.TurfManagerCreateNestedManyWithoutManagerInput
   ownedTurfs?: Prisma.TurfCreateNestedManyWithoutOwnerInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
   slotTimeSetups?: Prisma.SlotTimeSetupCreateNestedManyWithoutOwnerInput
   ownerProfile?: Prisma.OwnerProfileCreateNestedOneWithoutUserInput
-  managerProfile?: Prisma.ManagerProfileCreateNestedOneWithoutUserInput
+  managedTurfs?: Prisma.TurfManagerCreateNestedManyWithoutUserInput
+  declaredOffers?: Prisma.OfferCreateNestedManyWithoutDeclaredByUserInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferCreateNestedManyWithoutUserInput
+  offerRewards?: Prisma.OfferRewardCreateNestedManyWithoutUserInput
   paymentsReceived?: Prisma.PaymentCreateNestedManyWithoutReceivedByInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupCreateNestedManyWithoutEntryByUserInput
+  accountsControlEntries?: Prisma.AccountsControlCreateNestedManyWithoutEntryByUserInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEntries?: Prisma.SetupAccountsCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEdited?: Prisma.SetupAccountsCreateNestedManyWithoutEditedByUserInput
 }
 
 export type UserUncheckedCreateWithoutSubscriptionsInput = {
@@ -2020,6 +3900,10 @@ export type UserUncheckedCreateWithoutSubscriptionsInput = {
   name: string
   image?: string | null
   phoneNumber?: string | null
+  address?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.Gender | null
+  erpCustomerId?: string | null
   role?: $Enums.UserRole
   status?: $Enums.UserStatus
   emailVerified?: boolean
@@ -2034,13 +3918,20 @@ export type UserUncheckedCreateWithoutSubscriptionsInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutUserInput
   reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutUserInput
-  managedTurfs?: Prisma.TurfManagerUncheckedCreateNestedManyWithoutManagerInput
   ownedTurfs?: Prisma.TurfUncheckedCreateNestedManyWithoutOwnerInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
   slotTimeSetups?: Prisma.SlotTimeSetupUncheckedCreateNestedManyWithoutOwnerInput
   ownerProfile?: Prisma.OwnerProfileUncheckedCreateNestedOneWithoutUserInput
-  managerProfile?: Prisma.ManagerProfileUncheckedCreateNestedOneWithoutUserInput
+  managedTurfs?: Prisma.TurfManagerUncheckedCreateNestedManyWithoutUserInput
+  declaredOffers?: Prisma.OfferUncheckedCreateNestedManyWithoutDeclaredByUserInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUncheckedCreateNestedManyWithoutUserInput
+  offerRewards?: Prisma.OfferRewardUncheckedCreateNestedManyWithoutUserInput
   paymentsReceived?: Prisma.PaymentUncheckedCreateNestedManyWithoutReceivedByInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUncheckedCreateNestedManyWithoutEntryByUserInput
+  accountsControlEntries?: Prisma.AccountsControlUncheckedCreateNestedManyWithoutEntryByUserInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUncheckedCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEntries?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEdited?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutEditedByUserInput
 }
 
 export type UserCreateOrConnectWithoutSubscriptionsInput = {
@@ -2065,6 +3956,10 @@ export type UserUpdateWithoutSubscriptionsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2079,13 +3974,20 @@ export type UserUpdateWithoutSubscriptionsInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutUserNestedInput
   reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutUserNestedInput
-  managedTurfs?: Prisma.TurfManagerUpdateManyWithoutManagerNestedInput
   ownedTurfs?: Prisma.TurfUpdateManyWithoutOwnerNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
   slotTimeSetups?: Prisma.SlotTimeSetupUpdateManyWithoutOwnerNestedInput
   ownerProfile?: Prisma.OwnerProfileUpdateOneWithoutUserNestedInput
-  managerProfile?: Prisma.ManagerProfileUpdateOneWithoutUserNestedInput
+  managedTurfs?: Prisma.TurfManagerUpdateManyWithoutUserNestedInput
+  declaredOffers?: Prisma.OfferUpdateManyWithoutDeclaredByUserNestedInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUpdateManyWithoutUserNestedInput
+  offerRewards?: Prisma.OfferRewardUpdateManyWithoutUserNestedInput
   paymentsReceived?: Prisma.PaymentUpdateManyWithoutReceivedByNestedInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUpdateManyWithoutEntryByUserNestedInput
+  accountsControlEntries?: Prisma.AccountsControlUpdateManyWithoutEntryByUserNestedInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEntries?: Prisma.SetupAccountsUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEdited?: Prisma.SetupAccountsUpdateManyWithoutEditedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSubscriptionsInput = {
@@ -2094,6 +3996,10 @@ export type UserUncheckedUpdateWithoutSubscriptionsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2108,13 +4014,20 @@ export type UserUncheckedUpdateWithoutSubscriptionsInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutUserNestedInput
   reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutUserNestedInput
-  managedTurfs?: Prisma.TurfManagerUncheckedUpdateManyWithoutManagerNestedInput
   ownedTurfs?: Prisma.TurfUncheckedUpdateManyWithoutOwnerNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
   slotTimeSetups?: Prisma.SlotTimeSetupUncheckedUpdateManyWithoutOwnerNestedInput
   ownerProfile?: Prisma.OwnerProfileUncheckedUpdateOneWithoutUserNestedInput
-  managerProfile?: Prisma.ManagerProfileUncheckedUpdateOneWithoutUserNestedInput
+  managedTurfs?: Prisma.TurfManagerUncheckedUpdateManyWithoutUserNestedInput
+  declaredOffers?: Prisma.OfferUncheckedUpdateManyWithoutDeclaredByUserNestedInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUncheckedUpdateManyWithoutUserNestedInput
+  offerRewards?: Prisma.OfferRewardUncheckedUpdateManyWithoutUserNestedInput
   paymentsReceived?: Prisma.PaymentUncheckedUpdateManyWithoutReceivedByNestedInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUncheckedUpdateManyWithoutEntryByUserNestedInput
+  accountsControlEntries?: Prisma.AccountsControlUncheckedUpdateManyWithoutEntryByUserNestedInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUncheckedUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEntries?: Prisma.SetupAccountsUncheckedUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEdited?: Prisma.SetupAccountsUncheckedUpdateManyWithoutEditedByUserNestedInput
 }
 
 export type UserCreateWithoutOwnedTurfsInput = {
@@ -2123,6 +4036,10 @@ export type UserCreateWithoutOwnedTurfsInput = {
   name: string
   image?: string | null
   phoneNumber?: string | null
+  address?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.Gender | null
+  erpCustomerId?: string | null
   role?: $Enums.UserRole
   status?: $Enums.UserStatus
   emailVerified?: boolean
@@ -2137,13 +4054,20 @@ export type UserCreateWithoutOwnedTurfsInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutUserInput
   reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutUserInput
-  managedTurfs?: Prisma.TurfManagerCreateNestedManyWithoutManagerInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
   slotTimeSetups?: Prisma.SlotTimeSetupCreateNestedManyWithoutOwnerInput
   subscriptions?: Prisma.SubscriptionCreateNestedOneWithoutUserInput
   ownerProfile?: Prisma.OwnerProfileCreateNestedOneWithoutUserInput
-  managerProfile?: Prisma.ManagerProfileCreateNestedOneWithoutUserInput
+  managedTurfs?: Prisma.TurfManagerCreateNestedManyWithoutUserInput
+  declaredOffers?: Prisma.OfferCreateNestedManyWithoutDeclaredByUserInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferCreateNestedManyWithoutUserInput
+  offerRewards?: Prisma.OfferRewardCreateNestedManyWithoutUserInput
   paymentsReceived?: Prisma.PaymentCreateNestedManyWithoutReceivedByInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupCreateNestedManyWithoutEntryByUserInput
+  accountsControlEntries?: Prisma.AccountsControlCreateNestedManyWithoutEntryByUserInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEntries?: Prisma.SetupAccountsCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEdited?: Prisma.SetupAccountsCreateNestedManyWithoutEditedByUserInput
 }
 
 export type UserUncheckedCreateWithoutOwnedTurfsInput = {
@@ -2152,6 +4076,10 @@ export type UserUncheckedCreateWithoutOwnedTurfsInput = {
   name: string
   image?: string | null
   phoneNumber?: string | null
+  address?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.Gender | null
+  erpCustomerId?: string | null
   role?: $Enums.UserRole
   status?: $Enums.UserStatus
   emailVerified?: boolean
@@ -2166,13 +4094,20 @@ export type UserUncheckedCreateWithoutOwnedTurfsInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutUserInput
   reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutUserInput
-  managedTurfs?: Prisma.TurfManagerUncheckedCreateNestedManyWithoutManagerInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
   slotTimeSetups?: Prisma.SlotTimeSetupUncheckedCreateNestedManyWithoutOwnerInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutUserInput
   ownerProfile?: Prisma.OwnerProfileUncheckedCreateNestedOneWithoutUserInput
-  managerProfile?: Prisma.ManagerProfileUncheckedCreateNestedOneWithoutUserInput
+  managedTurfs?: Prisma.TurfManagerUncheckedCreateNestedManyWithoutUserInput
+  declaredOffers?: Prisma.OfferUncheckedCreateNestedManyWithoutDeclaredByUserInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUncheckedCreateNestedManyWithoutUserInput
+  offerRewards?: Prisma.OfferRewardUncheckedCreateNestedManyWithoutUserInput
   paymentsReceived?: Prisma.PaymentUncheckedCreateNestedManyWithoutReceivedByInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUncheckedCreateNestedManyWithoutEntryByUserInput
+  accountsControlEntries?: Prisma.AccountsControlUncheckedCreateNestedManyWithoutEntryByUserInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUncheckedCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEntries?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEdited?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutEditedByUserInput
 }
 
 export type UserCreateOrConnectWithoutOwnedTurfsInput = {
@@ -2197,6 +4132,10 @@ export type UserUpdateWithoutOwnedTurfsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2211,13 +4150,20 @@ export type UserUpdateWithoutOwnedTurfsInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutUserNestedInput
   reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutUserNestedInput
-  managedTurfs?: Prisma.TurfManagerUpdateManyWithoutManagerNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
   slotTimeSetups?: Prisma.SlotTimeSetupUpdateManyWithoutOwnerNestedInput
   subscriptions?: Prisma.SubscriptionUpdateOneWithoutUserNestedInput
   ownerProfile?: Prisma.OwnerProfileUpdateOneWithoutUserNestedInput
-  managerProfile?: Prisma.ManagerProfileUpdateOneWithoutUserNestedInput
+  managedTurfs?: Prisma.TurfManagerUpdateManyWithoutUserNestedInput
+  declaredOffers?: Prisma.OfferUpdateManyWithoutDeclaredByUserNestedInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUpdateManyWithoutUserNestedInput
+  offerRewards?: Prisma.OfferRewardUpdateManyWithoutUserNestedInput
   paymentsReceived?: Prisma.PaymentUpdateManyWithoutReceivedByNestedInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUpdateManyWithoutEntryByUserNestedInput
+  accountsControlEntries?: Prisma.AccountsControlUpdateManyWithoutEntryByUserNestedInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEntries?: Prisma.SetupAccountsUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEdited?: Prisma.SetupAccountsUpdateManyWithoutEditedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOwnedTurfsInput = {
@@ -2226,6 +4172,10 @@ export type UserUncheckedUpdateWithoutOwnedTurfsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2240,13 +4190,20 @@ export type UserUncheckedUpdateWithoutOwnedTurfsInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutUserNestedInput
   reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutUserNestedInput
-  managedTurfs?: Prisma.TurfManagerUncheckedUpdateManyWithoutManagerNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
   slotTimeSetups?: Prisma.SlotTimeSetupUncheckedUpdateManyWithoutOwnerNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateOneWithoutUserNestedInput
   ownerProfile?: Prisma.OwnerProfileUncheckedUpdateOneWithoutUserNestedInput
-  managerProfile?: Prisma.ManagerProfileUncheckedUpdateOneWithoutUserNestedInput
+  managedTurfs?: Prisma.TurfManagerUncheckedUpdateManyWithoutUserNestedInput
+  declaredOffers?: Prisma.OfferUncheckedUpdateManyWithoutDeclaredByUserNestedInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUncheckedUpdateManyWithoutUserNestedInput
+  offerRewards?: Prisma.OfferRewardUncheckedUpdateManyWithoutUserNestedInput
   paymentsReceived?: Prisma.PaymentUncheckedUpdateManyWithoutReceivedByNestedInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUncheckedUpdateManyWithoutEntryByUserNestedInput
+  accountsControlEntries?: Prisma.AccountsControlUncheckedUpdateManyWithoutEntryByUserNestedInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUncheckedUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEntries?: Prisma.SetupAccountsUncheckedUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEdited?: Prisma.SetupAccountsUncheckedUpdateManyWithoutEditedByUserNestedInput
 }
 
 export type UserCreateWithoutSlotTimeSetupsInput = {
@@ -2255,6 +4212,10 @@ export type UserCreateWithoutSlotTimeSetupsInput = {
   name: string
   image?: string | null
   phoneNumber?: string | null
+  address?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.Gender | null
+  erpCustomerId?: string | null
   role?: $Enums.UserRole
   status?: $Enums.UserStatus
   emailVerified?: boolean
@@ -2269,13 +4230,20 @@ export type UserCreateWithoutSlotTimeSetupsInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutUserInput
   reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutUserInput
-  managedTurfs?: Prisma.TurfManagerCreateNestedManyWithoutManagerInput
   ownedTurfs?: Prisma.TurfCreateNestedManyWithoutOwnerInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
   subscriptions?: Prisma.SubscriptionCreateNestedOneWithoutUserInput
   ownerProfile?: Prisma.OwnerProfileCreateNestedOneWithoutUserInput
-  managerProfile?: Prisma.ManagerProfileCreateNestedOneWithoutUserInput
+  managedTurfs?: Prisma.TurfManagerCreateNestedManyWithoutUserInput
+  declaredOffers?: Prisma.OfferCreateNestedManyWithoutDeclaredByUserInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferCreateNestedManyWithoutUserInput
+  offerRewards?: Prisma.OfferRewardCreateNestedManyWithoutUserInput
   paymentsReceived?: Prisma.PaymentCreateNestedManyWithoutReceivedByInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupCreateNestedManyWithoutEntryByUserInput
+  accountsControlEntries?: Prisma.AccountsControlCreateNestedManyWithoutEntryByUserInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEntries?: Prisma.SetupAccountsCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEdited?: Prisma.SetupAccountsCreateNestedManyWithoutEditedByUserInput
 }
 
 export type UserUncheckedCreateWithoutSlotTimeSetupsInput = {
@@ -2284,6 +4252,10 @@ export type UserUncheckedCreateWithoutSlotTimeSetupsInput = {
   name: string
   image?: string | null
   phoneNumber?: string | null
+  address?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.Gender | null
+  erpCustomerId?: string | null
   role?: $Enums.UserRole
   status?: $Enums.UserStatus
   emailVerified?: boolean
@@ -2298,13 +4270,20 @@ export type UserUncheckedCreateWithoutSlotTimeSetupsInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutUserInput
   reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutUserInput
-  managedTurfs?: Prisma.TurfManagerUncheckedCreateNestedManyWithoutManagerInput
   ownedTurfs?: Prisma.TurfUncheckedCreateNestedManyWithoutOwnerInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutUserInput
   ownerProfile?: Prisma.OwnerProfileUncheckedCreateNestedOneWithoutUserInput
-  managerProfile?: Prisma.ManagerProfileUncheckedCreateNestedOneWithoutUserInput
+  managedTurfs?: Prisma.TurfManagerUncheckedCreateNestedManyWithoutUserInput
+  declaredOffers?: Prisma.OfferUncheckedCreateNestedManyWithoutDeclaredByUserInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUncheckedCreateNestedManyWithoutUserInput
+  offerRewards?: Prisma.OfferRewardUncheckedCreateNestedManyWithoutUserInput
   paymentsReceived?: Prisma.PaymentUncheckedCreateNestedManyWithoutReceivedByInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUncheckedCreateNestedManyWithoutEntryByUserInput
+  accountsControlEntries?: Prisma.AccountsControlUncheckedCreateNestedManyWithoutEntryByUserInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUncheckedCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEntries?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEdited?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutEditedByUserInput
 }
 
 export type UserCreateOrConnectWithoutSlotTimeSetupsInput = {
@@ -2329,6 +4308,10 @@ export type UserUpdateWithoutSlotTimeSetupsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2343,13 +4326,20 @@ export type UserUpdateWithoutSlotTimeSetupsInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutUserNestedInput
   reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutUserNestedInput
-  managedTurfs?: Prisma.TurfManagerUpdateManyWithoutManagerNestedInput
   ownedTurfs?: Prisma.TurfUpdateManyWithoutOwnerNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
   subscriptions?: Prisma.SubscriptionUpdateOneWithoutUserNestedInput
   ownerProfile?: Prisma.OwnerProfileUpdateOneWithoutUserNestedInput
-  managerProfile?: Prisma.ManagerProfileUpdateOneWithoutUserNestedInput
+  managedTurfs?: Prisma.TurfManagerUpdateManyWithoutUserNestedInput
+  declaredOffers?: Prisma.OfferUpdateManyWithoutDeclaredByUserNestedInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUpdateManyWithoutUserNestedInput
+  offerRewards?: Prisma.OfferRewardUpdateManyWithoutUserNestedInput
   paymentsReceived?: Prisma.PaymentUpdateManyWithoutReceivedByNestedInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUpdateManyWithoutEntryByUserNestedInput
+  accountsControlEntries?: Prisma.AccountsControlUpdateManyWithoutEntryByUserNestedInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEntries?: Prisma.SetupAccountsUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEdited?: Prisma.SetupAccountsUpdateManyWithoutEditedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSlotTimeSetupsInput = {
@@ -2358,6 +4348,10 @@ export type UserUncheckedUpdateWithoutSlotTimeSetupsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2372,13 +4366,20 @@ export type UserUncheckedUpdateWithoutSlotTimeSetupsInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutUserNestedInput
   reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutUserNestedInput
-  managedTurfs?: Prisma.TurfManagerUncheckedUpdateManyWithoutManagerNestedInput
   ownedTurfs?: Prisma.TurfUncheckedUpdateManyWithoutOwnerNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateOneWithoutUserNestedInput
   ownerProfile?: Prisma.OwnerProfileUncheckedUpdateOneWithoutUserNestedInput
-  managerProfile?: Prisma.ManagerProfileUncheckedUpdateOneWithoutUserNestedInput
+  managedTurfs?: Prisma.TurfManagerUncheckedUpdateManyWithoutUserNestedInput
+  declaredOffers?: Prisma.OfferUncheckedUpdateManyWithoutDeclaredByUserNestedInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUncheckedUpdateManyWithoutUserNestedInput
+  offerRewards?: Prisma.OfferRewardUncheckedUpdateManyWithoutUserNestedInput
   paymentsReceived?: Prisma.PaymentUncheckedUpdateManyWithoutReceivedByNestedInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUncheckedUpdateManyWithoutEntryByUserNestedInput
+  accountsControlEntries?: Prisma.AccountsControlUncheckedUpdateManyWithoutEntryByUserNestedInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUncheckedUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEntries?: Prisma.SetupAccountsUncheckedUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEdited?: Prisma.SetupAccountsUncheckedUpdateManyWithoutEditedByUserNestedInput
 }
 
 export type UserCreateWithoutSessionsInput = {
@@ -2387,6 +4388,10 @@ export type UserCreateWithoutSessionsInput = {
   name: string
   image?: string | null
   phoneNumber?: string | null
+  address?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.Gender | null
+  erpCustomerId?: string | null
   role?: $Enums.UserRole
   status?: $Enums.UserStatus
   emailVerified?: boolean
@@ -2400,14 +4405,21 @@ export type UserCreateWithoutSessionsInput = {
   bookedForOthers?: Prisma.BookingCreateNestedManyWithoutBookedByInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutUserInput
   reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutUserInput
-  managedTurfs?: Prisma.TurfManagerCreateNestedManyWithoutManagerInput
   ownedTurfs?: Prisma.TurfCreateNestedManyWithoutOwnerInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
   slotTimeSetups?: Prisma.SlotTimeSetupCreateNestedManyWithoutOwnerInput
   subscriptions?: Prisma.SubscriptionCreateNestedOneWithoutUserInput
   ownerProfile?: Prisma.OwnerProfileCreateNestedOneWithoutUserInput
-  managerProfile?: Prisma.ManagerProfileCreateNestedOneWithoutUserInput
+  managedTurfs?: Prisma.TurfManagerCreateNestedManyWithoutUserInput
+  declaredOffers?: Prisma.OfferCreateNestedManyWithoutDeclaredByUserInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferCreateNestedManyWithoutUserInput
+  offerRewards?: Prisma.OfferRewardCreateNestedManyWithoutUserInput
   paymentsReceived?: Prisma.PaymentCreateNestedManyWithoutReceivedByInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupCreateNestedManyWithoutEntryByUserInput
+  accountsControlEntries?: Prisma.AccountsControlCreateNestedManyWithoutEntryByUserInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEntries?: Prisma.SetupAccountsCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEdited?: Prisma.SetupAccountsCreateNestedManyWithoutEditedByUserInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -2416,6 +4428,10 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   name: string
   image?: string | null
   phoneNumber?: string | null
+  address?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.Gender | null
+  erpCustomerId?: string | null
   role?: $Enums.UserRole
   status?: $Enums.UserStatus
   emailVerified?: boolean
@@ -2429,14 +4445,21 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   bookedForOthers?: Prisma.BookingUncheckedCreateNestedManyWithoutBookedByInput
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutUserInput
   reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutUserInput
-  managedTurfs?: Prisma.TurfManagerUncheckedCreateNestedManyWithoutManagerInput
   ownedTurfs?: Prisma.TurfUncheckedCreateNestedManyWithoutOwnerInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
   slotTimeSetups?: Prisma.SlotTimeSetupUncheckedCreateNestedManyWithoutOwnerInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutUserInput
   ownerProfile?: Prisma.OwnerProfileUncheckedCreateNestedOneWithoutUserInput
-  managerProfile?: Prisma.ManagerProfileUncheckedCreateNestedOneWithoutUserInput
+  managedTurfs?: Prisma.TurfManagerUncheckedCreateNestedManyWithoutUserInput
+  declaredOffers?: Prisma.OfferUncheckedCreateNestedManyWithoutDeclaredByUserInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUncheckedCreateNestedManyWithoutUserInput
+  offerRewards?: Prisma.OfferRewardUncheckedCreateNestedManyWithoutUserInput
   paymentsReceived?: Prisma.PaymentUncheckedCreateNestedManyWithoutReceivedByInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUncheckedCreateNestedManyWithoutEntryByUserInput
+  accountsControlEntries?: Prisma.AccountsControlUncheckedCreateNestedManyWithoutEntryByUserInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUncheckedCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEntries?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEdited?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutEditedByUserInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -2461,6 +4484,10 @@ export type UserUpdateWithoutSessionsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2474,14 +4501,21 @@ export type UserUpdateWithoutSessionsInput = {
   bookedForOthers?: Prisma.BookingUpdateManyWithoutBookedByNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutUserNestedInput
   reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutUserNestedInput
-  managedTurfs?: Prisma.TurfManagerUpdateManyWithoutManagerNestedInput
   ownedTurfs?: Prisma.TurfUpdateManyWithoutOwnerNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
   slotTimeSetups?: Prisma.SlotTimeSetupUpdateManyWithoutOwnerNestedInput
   subscriptions?: Prisma.SubscriptionUpdateOneWithoutUserNestedInput
   ownerProfile?: Prisma.OwnerProfileUpdateOneWithoutUserNestedInput
-  managerProfile?: Prisma.ManagerProfileUpdateOneWithoutUserNestedInput
+  managedTurfs?: Prisma.TurfManagerUpdateManyWithoutUserNestedInput
+  declaredOffers?: Prisma.OfferUpdateManyWithoutDeclaredByUserNestedInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUpdateManyWithoutUserNestedInput
+  offerRewards?: Prisma.OfferRewardUpdateManyWithoutUserNestedInput
   paymentsReceived?: Prisma.PaymentUpdateManyWithoutReceivedByNestedInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUpdateManyWithoutEntryByUserNestedInput
+  accountsControlEntries?: Prisma.AccountsControlUpdateManyWithoutEntryByUserNestedInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEntries?: Prisma.SetupAccountsUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEdited?: Prisma.SetupAccountsUpdateManyWithoutEditedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -2490,6 +4524,10 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2503,14 +4541,21 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   bookedForOthers?: Prisma.BookingUncheckedUpdateManyWithoutBookedByNestedInput
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutUserNestedInput
   reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutUserNestedInput
-  managedTurfs?: Prisma.TurfManagerUncheckedUpdateManyWithoutManagerNestedInput
   ownedTurfs?: Prisma.TurfUncheckedUpdateManyWithoutOwnerNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
   slotTimeSetups?: Prisma.SlotTimeSetupUncheckedUpdateManyWithoutOwnerNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateOneWithoutUserNestedInput
   ownerProfile?: Prisma.OwnerProfileUncheckedUpdateOneWithoutUserNestedInput
-  managerProfile?: Prisma.ManagerProfileUncheckedUpdateOneWithoutUserNestedInput
+  managedTurfs?: Prisma.TurfManagerUncheckedUpdateManyWithoutUserNestedInput
+  declaredOffers?: Prisma.OfferUncheckedUpdateManyWithoutDeclaredByUserNestedInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUncheckedUpdateManyWithoutUserNestedInput
+  offerRewards?: Prisma.OfferRewardUncheckedUpdateManyWithoutUserNestedInput
   paymentsReceived?: Prisma.PaymentUncheckedUpdateManyWithoutReceivedByNestedInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUncheckedUpdateManyWithoutEntryByUserNestedInput
+  accountsControlEntries?: Prisma.AccountsControlUncheckedUpdateManyWithoutEntryByUserNestedInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUncheckedUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEntries?: Prisma.SetupAccountsUncheckedUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEdited?: Prisma.SetupAccountsUncheckedUpdateManyWithoutEditedByUserNestedInput
 }
 
 export type UserCreateWithoutAccountsInput = {
@@ -2519,6 +4564,10 @@ export type UserCreateWithoutAccountsInput = {
   name: string
   image?: string | null
   phoneNumber?: string | null
+  address?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.Gender | null
+  erpCustomerId?: string | null
   role?: $Enums.UserRole
   status?: $Enums.UserStatus
   emailVerified?: boolean
@@ -2532,14 +4581,21 @@ export type UserCreateWithoutAccountsInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutUserInput
   reviewReplies?: Prisma.ReviewReplyCreateNestedManyWithoutUserInput
-  managedTurfs?: Prisma.TurfManagerCreateNestedManyWithoutManagerInput
   ownedTurfs?: Prisma.TurfCreateNestedManyWithoutOwnerInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutUserInput
   slotTimeSetups?: Prisma.SlotTimeSetupCreateNestedManyWithoutOwnerInput
   subscriptions?: Prisma.SubscriptionCreateNestedOneWithoutUserInput
   ownerProfile?: Prisma.OwnerProfileCreateNestedOneWithoutUserInput
-  managerProfile?: Prisma.ManagerProfileCreateNestedOneWithoutUserInput
+  managedTurfs?: Prisma.TurfManagerCreateNestedManyWithoutUserInput
+  declaredOffers?: Prisma.OfferCreateNestedManyWithoutDeclaredByUserInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferCreateNestedManyWithoutUserInput
+  offerRewards?: Prisma.OfferRewardCreateNestedManyWithoutUserInput
   paymentsReceived?: Prisma.PaymentCreateNestedManyWithoutReceivedByInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupCreateNestedManyWithoutEntryByUserInput
+  accountsControlEntries?: Prisma.AccountsControlCreateNestedManyWithoutEntryByUserInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEntries?: Prisma.SetupAccountsCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEdited?: Prisma.SetupAccountsCreateNestedManyWithoutEditedByUserInput
 }
 
 export type UserUncheckedCreateWithoutAccountsInput = {
@@ -2548,6 +4604,10 @@ export type UserUncheckedCreateWithoutAccountsInput = {
   name: string
   image?: string | null
   phoneNumber?: string | null
+  address?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.Gender | null
+  erpCustomerId?: string | null
   role?: $Enums.UserRole
   status?: $Enums.UserStatus
   emailVerified?: boolean
@@ -2561,14 +4621,21 @@ export type UserUncheckedCreateWithoutAccountsInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutUserInput
   reviewReplies?: Prisma.ReviewReplyUncheckedCreateNestedManyWithoutUserInput
-  managedTurfs?: Prisma.TurfManagerUncheckedCreateNestedManyWithoutManagerInput
   ownedTurfs?: Prisma.TurfUncheckedCreateNestedManyWithoutOwnerInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutUserInput
   slotTimeSetups?: Prisma.SlotTimeSetupUncheckedCreateNestedManyWithoutOwnerInput
   subscriptions?: Prisma.SubscriptionUncheckedCreateNestedOneWithoutUserInput
   ownerProfile?: Prisma.OwnerProfileUncheckedCreateNestedOneWithoutUserInput
-  managerProfile?: Prisma.ManagerProfileUncheckedCreateNestedOneWithoutUserInput
+  managedTurfs?: Prisma.TurfManagerUncheckedCreateNestedManyWithoutUserInput
+  declaredOffers?: Prisma.OfferUncheckedCreateNestedManyWithoutDeclaredByUserInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUncheckedCreateNestedManyWithoutUserInput
+  offerRewards?: Prisma.OfferRewardUncheckedCreateNestedManyWithoutUserInput
   paymentsReceived?: Prisma.PaymentUncheckedCreateNestedManyWithoutReceivedByInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUncheckedCreateNestedManyWithoutEntryByUserInput
+  accountsControlEntries?: Prisma.AccountsControlUncheckedCreateNestedManyWithoutEntryByUserInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUncheckedCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEntries?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutEntryByUserInput
+  setupAccountsEdited?: Prisma.SetupAccountsUncheckedCreateNestedManyWithoutEditedByUserInput
 }
 
 export type UserCreateOrConnectWithoutAccountsInput = {
@@ -2593,6 +4660,10 @@ export type UserUpdateWithoutAccountsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2606,14 +4677,21 @@ export type UserUpdateWithoutAccountsInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutUserNestedInput
   reviewReplies?: Prisma.ReviewReplyUpdateManyWithoutUserNestedInput
-  managedTurfs?: Prisma.TurfManagerUpdateManyWithoutManagerNestedInput
   ownedTurfs?: Prisma.TurfUpdateManyWithoutOwnerNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutUserNestedInput
   slotTimeSetups?: Prisma.SlotTimeSetupUpdateManyWithoutOwnerNestedInput
   subscriptions?: Prisma.SubscriptionUpdateOneWithoutUserNestedInput
   ownerProfile?: Prisma.OwnerProfileUpdateOneWithoutUserNestedInput
-  managerProfile?: Prisma.ManagerProfileUpdateOneWithoutUserNestedInput
+  managedTurfs?: Prisma.TurfManagerUpdateManyWithoutUserNestedInput
+  declaredOffers?: Prisma.OfferUpdateManyWithoutDeclaredByUserNestedInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUpdateManyWithoutUserNestedInput
+  offerRewards?: Prisma.OfferRewardUpdateManyWithoutUserNestedInput
   paymentsReceived?: Prisma.PaymentUpdateManyWithoutReceivedByNestedInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUpdateManyWithoutEntryByUserNestedInput
+  accountsControlEntries?: Prisma.AccountsControlUpdateManyWithoutEntryByUserNestedInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEntries?: Prisma.SetupAccountsUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEdited?: Prisma.SetupAccountsUpdateManyWithoutEditedByUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAccountsInput = {
@@ -2622,6 +4700,10 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
+  erpCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2635,14 +4717,21 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutUserNestedInput
   reviewReplies?: Prisma.ReviewReplyUncheckedUpdateManyWithoutUserNestedInput
-  managedTurfs?: Prisma.TurfManagerUncheckedUpdateManyWithoutManagerNestedInput
   ownedTurfs?: Prisma.TurfUncheckedUpdateManyWithoutOwnerNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutUserNestedInput
   slotTimeSetups?: Prisma.SlotTimeSetupUncheckedUpdateManyWithoutOwnerNestedInput
   subscriptions?: Prisma.SubscriptionUncheckedUpdateOneWithoutUserNestedInput
   ownerProfile?: Prisma.OwnerProfileUncheckedUpdateOneWithoutUserNestedInput
-  managerProfile?: Prisma.ManagerProfileUncheckedUpdateOneWithoutUserNestedInput
+  managedTurfs?: Prisma.TurfManagerUncheckedUpdateManyWithoutUserNestedInput
+  declaredOffers?: Prisma.OfferUncheckedUpdateManyWithoutDeclaredByUserNestedInput
+  invoiceOfferApplications?: Prisma.InvoiceOfferUncheckedUpdateManyWithoutUserNestedInput
+  offerRewards?: Prisma.OfferRewardUncheckedUpdateManyWithoutUserNestedInput
   paymentsReceived?: Prisma.PaymentUncheckedUpdateManyWithoutReceivedByNestedInput
+  accountsSubGroupEntries?: Prisma.AccountsSubGroupUncheckedUpdateManyWithoutEntryByUserNestedInput
+  accountsControlEntries?: Prisma.AccountsControlUncheckedUpdateManyWithoutEntryByUserNestedInput
+  accountsSubsidiaryEntries?: Prisma.AccountsSubsidiaryUncheckedUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEntries?: Prisma.SetupAccountsUncheckedUpdateManyWithoutEntryByUserNestedInput
+  setupAccountsEdited?: Prisma.SetupAccountsUncheckedUpdateManyWithoutEditedByUserNestedInput
 }
 
 
@@ -2657,11 +4746,19 @@ export type UserCountOutputType = {
   sessions: number
   reviews: number
   reviewReplies: number
-  managedTurfs: number
   ownedTurfs: number
   invoices: number
   slotTimeSetups: number
+  managedTurfs: number
+  declaredOffers: number
+  invoiceOfferApplications: number
+  offerRewards: number
   paymentsReceived: number
+  accountsSubGroupEntries: number
+  accountsControlEntries: number
+  accountsSubsidiaryEntries: number
+  setupAccountsEntries: number
+  setupAccountsEdited: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2671,11 +4768,19 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   sessions?: boolean | UserCountOutputTypeCountSessionsArgs
   reviews?: boolean | UserCountOutputTypeCountReviewsArgs
   reviewReplies?: boolean | UserCountOutputTypeCountReviewRepliesArgs
-  managedTurfs?: boolean | UserCountOutputTypeCountManagedTurfsArgs
   ownedTurfs?: boolean | UserCountOutputTypeCountOwnedTurfsArgs
   invoices?: boolean | UserCountOutputTypeCountInvoicesArgs
   slotTimeSetups?: boolean | UserCountOutputTypeCountSlotTimeSetupsArgs
+  managedTurfs?: boolean | UserCountOutputTypeCountManagedTurfsArgs
+  declaredOffers?: boolean | UserCountOutputTypeCountDeclaredOffersArgs
+  invoiceOfferApplications?: boolean | UserCountOutputTypeCountInvoiceOfferApplicationsArgs
+  offerRewards?: boolean | UserCountOutputTypeCountOfferRewardsArgs
   paymentsReceived?: boolean | UserCountOutputTypeCountPaymentsReceivedArgs
+  accountsSubGroupEntries?: boolean | UserCountOutputTypeCountAccountsSubGroupEntriesArgs
+  accountsControlEntries?: boolean | UserCountOutputTypeCountAccountsControlEntriesArgs
+  accountsSubsidiaryEntries?: boolean | UserCountOutputTypeCountAccountsSubsidiaryEntriesArgs
+  setupAccountsEntries?: boolean | UserCountOutputTypeCountSetupAccountsEntriesArgs
+  setupAccountsEdited?: boolean | UserCountOutputTypeCountSetupAccountsEditedArgs
 }
 
 /**
@@ -2733,13 +4838,6 @@ export type UserCountOutputTypeCountReviewRepliesArgs<ExtArgs extends runtime.Ty
 /**
  * UserCountOutputType without action
  */
-export type UserCountOutputTypeCountManagedTurfsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.TurfManagerWhereInput
-}
-
-/**
- * UserCountOutputType without action
- */
 export type UserCountOutputTypeCountOwnedTurfsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.TurfWhereInput
 }
@@ -2761,8 +4859,71 @@ export type UserCountOutputTypeCountSlotTimeSetupsArgs<ExtArgs extends runtime.T
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountManagedTurfsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TurfManagerWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountDeclaredOffersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.OfferWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountInvoiceOfferApplicationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InvoiceOfferWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountOfferRewardsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.OfferRewardWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountPaymentsReceivedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.PaymentWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAccountsSubGroupEntriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AccountsSubGroupWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAccountsControlEntriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AccountsControlWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAccountsSubsidiaryEntriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AccountsSubsidiaryWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountSetupAccountsEntriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SetupAccountsWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountSetupAccountsEditedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SetupAccountsWhereInput
 }
 
 
@@ -2772,6 +4933,10 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   name?: boolean
   image?: boolean
   phoneNumber?: boolean
+  address?: boolean
+  dateOfBirth?: boolean
+  gender?: boolean
+  erpCustomerId?: boolean
   role?: boolean
   status?: boolean
   emailVerified?: boolean
@@ -2786,14 +4951,21 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
   reviews?: boolean | Prisma.User$reviewsArgs<ExtArgs>
   reviewReplies?: boolean | Prisma.User$reviewRepliesArgs<ExtArgs>
-  managedTurfs?: boolean | Prisma.User$managedTurfsArgs<ExtArgs>
   ownedTurfs?: boolean | Prisma.User$ownedTurfsArgs<ExtArgs>
   invoices?: boolean | Prisma.User$invoicesArgs<ExtArgs>
   slotTimeSetups?: boolean | Prisma.User$slotTimeSetupsArgs<ExtArgs>
   subscriptions?: boolean | Prisma.User$subscriptionsArgs<ExtArgs>
   ownerProfile?: boolean | Prisma.User$ownerProfileArgs<ExtArgs>
-  managerProfile?: boolean | Prisma.User$managerProfileArgs<ExtArgs>
+  managedTurfs?: boolean | Prisma.User$managedTurfsArgs<ExtArgs>
+  declaredOffers?: boolean | Prisma.User$declaredOffersArgs<ExtArgs>
+  invoiceOfferApplications?: boolean | Prisma.User$invoiceOfferApplicationsArgs<ExtArgs>
+  offerRewards?: boolean | Prisma.User$offerRewardsArgs<ExtArgs>
   paymentsReceived?: boolean | Prisma.User$paymentsReceivedArgs<ExtArgs>
+  accountsSubGroupEntries?: boolean | Prisma.User$accountsSubGroupEntriesArgs<ExtArgs>
+  accountsControlEntries?: boolean | Prisma.User$accountsControlEntriesArgs<ExtArgs>
+  accountsSubsidiaryEntries?: boolean | Prisma.User$accountsSubsidiaryEntriesArgs<ExtArgs>
+  setupAccountsEntries?: boolean | Prisma.User$setupAccountsEntriesArgs<ExtArgs>
+  setupAccountsEdited?: boolean | Prisma.User$setupAccountsEditedArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -2803,6 +4975,10 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   name?: boolean
   image?: boolean
   phoneNumber?: boolean
+  address?: boolean
+  dateOfBirth?: boolean
+  gender?: boolean
+  erpCustomerId?: boolean
   role?: boolean
   status?: boolean
   emailVerified?: boolean
@@ -2819,6 +4995,10 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   name?: boolean
   image?: boolean
   phoneNumber?: boolean
+  address?: boolean
+  dateOfBirth?: boolean
+  gender?: boolean
+  erpCustomerId?: boolean
   role?: boolean
   status?: boolean
   emailVerified?: boolean
@@ -2835,6 +5015,10 @@ export type UserSelectScalar = {
   name?: boolean
   image?: boolean
   phoneNumber?: boolean
+  address?: boolean
+  dateOfBirth?: boolean
+  gender?: boolean
+  erpCustomerId?: boolean
   role?: boolean
   status?: boolean
   emailVerified?: boolean
@@ -2845,7 +5029,7 @@ export type UserSelectScalar = {
   updatedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "name" | "image" | "phoneNumber" | "role" | "status" | "emailVerified" | "needPasswordChange" | "isDeleted" | "deletedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "name" | "image" | "phoneNumber" | "address" | "dateOfBirth" | "gender" | "erpCustomerId" | "role" | "status" | "emailVerified" | "needPasswordChange" | "isDeleted" | "deletedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   accounts?: boolean | Prisma.User$accountsArgs<ExtArgs>
   bookings?: boolean | Prisma.User$bookingsArgs<ExtArgs>
@@ -2853,14 +5037,21 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
   reviews?: boolean | Prisma.User$reviewsArgs<ExtArgs>
   reviewReplies?: boolean | Prisma.User$reviewRepliesArgs<ExtArgs>
-  managedTurfs?: boolean | Prisma.User$managedTurfsArgs<ExtArgs>
   ownedTurfs?: boolean | Prisma.User$ownedTurfsArgs<ExtArgs>
   invoices?: boolean | Prisma.User$invoicesArgs<ExtArgs>
   slotTimeSetups?: boolean | Prisma.User$slotTimeSetupsArgs<ExtArgs>
   subscriptions?: boolean | Prisma.User$subscriptionsArgs<ExtArgs>
   ownerProfile?: boolean | Prisma.User$ownerProfileArgs<ExtArgs>
-  managerProfile?: boolean | Prisma.User$managerProfileArgs<ExtArgs>
+  managedTurfs?: boolean | Prisma.User$managedTurfsArgs<ExtArgs>
+  declaredOffers?: boolean | Prisma.User$declaredOffersArgs<ExtArgs>
+  invoiceOfferApplications?: boolean | Prisma.User$invoiceOfferApplicationsArgs<ExtArgs>
+  offerRewards?: boolean | Prisma.User$offerRewardsArgs<ExtArgs>
   paymentsReceived?: boolean | Prisma.User$paymentsReceivedArgs<ExtArgs>
+  accountsSubGroupEntries?: boolean | Prisma.User$accountsSubGroupEntriesArgs<ExtArgs>
+  accountsControlEntries?: boolean | Prisma.User$accountsControlEntriesArgs<ExtArgs>
+  accountsSubsidiaryEntries?: boolean | Prisma.User$accountsSubsidiaryEntriesArgs<ExtArgs>
+  setupAccountsEntries?: boolean | Prisma.User$setupAccountsEntriesArgs<ExtArgs>
+  setupAccountsEdited?: boolean | Prisma.User$setupAccountsEditedArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -2875,14 +5066,21 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     sessions: Prisma.$SessionPayload<ExtArgs>[]
     reviews: Prisma.$ReviewPayload<ExtArgs>[]
     reviewReplies: Prisma.$ReviewReplyPayload<ExtArgs>[]
-    managedTurfs: Prisma.$TurfManagerPayload<ExtArgs>[]
     ownedTurfs: Prisma.$TurfPayload<ExtArgs>[]
     invoices: Prisma.$InvoicePayload<ExtArgs>[]
     slotTimeSetups: Prisma.$SlotTimeSetupPayload<ExtArgs>[]
     subscriptions: Prisma.$SubscriptionPayload<ExtArgs> | null
     ownerProfile: Prisma.$OwnerProfilePayload<ExtArgs> | null
-    managerProfile: Prisma.$ManagerProfilePayload<ExtArgs> | null
+    managedTurfs: Prisma.$TurfManagerPayload<ExtArgs>[]
+    declaredOffers: Prisma.$OfferPayload<ExtArgs>[]
+    invoiceOfferApplications: Prisma.$InvoiceOfferPayload<ExtArgs>[]
+    offerRewards: Prisma.$OfferRewardPayload<ExtArgs>[]
     paymentsReceived: Prisma.$PaymentPayload<ExtArgs>[]
+    accountsSubGroupEntries: Prisma.$AccountsSubGroupPayload<ExtArgs>[]
+    accountsControlEntries: Prisma.$AccountsControlPayload<ExtArgs>[]
+    accountsSubsidiaryEntries: Prisma.$AccountsSubsidiaryPayload<ExtArgs>[]
+    setupAccountsEntries: Prisma.$SetupAccountsPayload<ExtArgs>[]
+    setupAccountsEdited: Prisma.$SetupAccountsPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2890,6 +5088,10 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     name: string
     image: string | null
     phoneNumber: string | null
+    address: string | null
+    dateOfBirth: Date | null
+    gender: $Enums.Gender | null
+    erpCustomerId: string | null
     role: $Enums.UserRole
     status: $Enums.UserStatus
     emailVerified: boolean
@@ -3298,14 +5500,21 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   sessions<T extends Prisma.User$sessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reviews<T extends Prisma.User$reviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reviewReplies<T extends Prisma.User$reviewRepliesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reviewRepliesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReviewReplyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  managedTurfs<T extends Prisma.User$managedTurfsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$managedTurfsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TurfManagerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   ownedTurfs<T extends Prisma.User$ownedTurfsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$ownedTurfsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TurfPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   invoices<T extends Prisma.User$invoicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$invoicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   slotTimeSetups<T extends Prisma.User$slotTimeSetupsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$slotTimeSetupsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SlotTimeSetupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   subscriptions<T extends Prisma.User$subscriptionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$subscriptionsArgs<ExtArgs>>): Prisma.Prisma__SubscriptionClient<runtime.Types.Result.GetResult<Prisma.$SubscriptionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   ownerProfile<T extends Prisma.User$ownerProfileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$ownerProfileArgs<ExtArgs>>): Prisma.Prisma__OwnerProfileClient<runtime.Types.Result.GetResult<Prisma.$OwnerProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-  managerProfile<T extends Prisma.User$managerProfileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$managerProfileArgs<ExtArgs>>): Prisma.Prisma__ManagerProfileClient<runtime.Types.Result.GetResult<Prisma.$ManagerProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  managedTurfs<T extends Prisma.User$managedTurfsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$managedTurfsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TurfManagerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  declaredOffers<T extends Prisma.User$declaredOffersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$declaredOffersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OfferPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  invoiceOfferApplications<T extends Prisma.User$invoiceOfferApplicationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$invoiceOfferApplicationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvoiceOfferPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  offerRewards<T extends Prisma.User$offerRewardsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$offerRewardsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OfferRewardPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   paymentsReceived<T extends Prisma.User$paymentsReceivedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$paymentsReceivedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  accountsSubGroupEntries<T extends Prisma.User$accountsSubGroupEntriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$accountsSubGroupEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AccountsSubGroupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  accountsControlEntries<T extends Prisma.User$accountsControlEntriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$accountsControlEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AccountsControlPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  accountsSubsidiaryEntries<T extends Prisma.User$accountsSubsidiaryEntriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$accountsSubsidiaryEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AccountsSubsidiaryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  setupAccountsEntries<T extends Prisma.User$setupAccountsEntriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$setupAccountsEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SetupAccountsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  setupAccountsEdited<T extends Prisma.User$setupAccountsEditedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$setupAccountsEditedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SetupAccountsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3340,6 +5549,10 @@ export interface UserFieldRefs {
   readonly name: Prisma.FieldRef<"User", 'String'>
   readonly image: Prisma.FieldRef<"User", 'String'>
   readonly phoneNumber: Prisma.FieldRef<"User", 'String'>
+  readonly address: Prisma.FieldRef<"User", 'String'>
+  readonly dateOfBirth: Prisma.FieldRef<"User", 'DateTime'>
+  readonly gender: Prisma.FieldRef<"User", 'Gender'>
+  readonly erpCustomerId: Prisma.FieldRef<"User", 'String'>
   readonly role: Prisma.FieldRef<"User", 'UserRole'>
   readonly status: Prisma.FieldRef<"User", 'UserStatus'>
   readonly emailVerified: Prisma.FieldRef<"User", 'Boolean'>
@@ -3885,30 +6098,6 @@ export type User$reviewRepliesArgs<ExtArgs extends runtime.Types.Extensions.Inte
 }
 
 /**
- * User.managedTurfs
- */
-export type User$managedTurfsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the TurfManager
-   */
-  select?: Prisma.TurfManagerSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the TurfManager
-   */
-  omit?: Prisma.TurfManagerOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.TurfManagerInclude<ExtArgs> | null
-  where?: Prisma.TurfManagerWhereInput
-  orderBy?: Prisma.TurfManagerOrderByWithRelationInput | Prisma.TurfManagerOrderByWithRelationInput[]
-  cursor?: Prisma.TurfManagerWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.TurfManagerScalarFieldEnum | Prisma.TurfManagerScalarFieldEnum[]
-}
-
-/**
  * User.ownedTurfs
  */
 export type User$ownedTurfsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -4019,22 +6208,99 @@ export type User$ownerProfileArgs<ExtArgs extends runtime.Types.Extensions.Inter
 }
 
 /**
- * User.managerProfile
+ * User.managedTurfs
  */
-export type User$managerProfileArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type User$managedTurfsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the ManagerProfile
+   * Select specific fields to fetch from the TurfManager
    */
-  select?: Prisma.ManagerProfileSelect<ExtArgs> | null
+  select?: Prisma.TurfManagerSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the ManagerProfile
+   * Omit specific fields from the TurfManager
    */
-  omit?: Prisma.ManagerProfileOmit<ExtArgs> | null
+  omit?: Prisma.TurfManagerOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.ManagerProfileInclude<ExtArgs> | null
-  where?: Prisma.ManagerProfileWhereInput
+  include?: Prisma.TurfManagerInclude<ExtArgs> | null
+  where?: Prisma.TurfManagerWhereInput
+  orderBy?: Prisma.TurfManagerOrderByWithRelationInput | Prisma.TurfManagerOrderByWithRelationInput[]
+  cursor?: Prisma.TurfManagerWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TurfManagerScalarFieldEnum | Prisma.TurfManagerScalarFieldEnum[]
+}
+
+/**
+ * User.declaredOffers
+ */
+export type User$declaredOffersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Offer
+   */
+  select?: Prisma.OfferSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Offer
+   */
+  omit?: Prisma.OfferOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OfferInclude<ExtArgs> | null
+  where?: Prisma.OfferWhereInput
+  orderBy?: Prisma.OfferOrderByWithRelationInput | Prisma.OfferOrderByWithRelationInput[]
+  cursor?: Prisma.OfferWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.OfferScalarFieldEnum | Prisma.OfferScalarFieldEnum[]
+}
+
+/**
+ * User.invoiceOfferApplications
+ */
+export type User$invoiceOfferApplicationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InvoiceOffer
+   */
+  select?: Prisma.InvoiceOfferSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InvoiceOffer
+   */
+  omit?: Prisma.InvoiceOfferOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InvoiceOfferInclude<ExtArgs> | null
+  where?: Prisma.InvoiceOfferWhereInput
+  orderBy?: Prisma.InvoiceOfferOrderByWithRelationInput | Prisma.InvoiceOfferOrderByWithRelationInput[]
+  cursor?: Prisma.InvoiceOfferWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InvoiceOfferScalarFieldEnum | Prisma.InvoiceOfferScalarFieldEnum[]
+}
+
+/**
+ * User.offerRewards
+ */
+export type User$offerRewardsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the OfferReward
+   */
+  select?: Prisma.OfferRewardSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the OfferReward
+   */
+  omit?: Prisma.OfferRewardOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OfferRewardInclude<ExtArgs> | null
+  where?: Prisma.OfferRewardWhereInput
+  orderBy?: Prisma.OfferRewardOrderByWithRelationInput | Prisma.OfferRewardOrderByWithRelationInput[]
+  cursor?: Prisma.OfferRewardWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.OfferRewardScalarFieldEnum | Prisma.OfferRewardScalarFieldEnum[]
 }
 
 /**
@@ -4059,6 +6325,126 @@ export type User$paymentsReceivedArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   distinct?: Prisma.PaymentScalarFieldEnum | Prisma.PaymentScalarFieldEnum[]
+}
+
+/**
+ * User.accountsSubGroupEntries
+ */
+export type User$accountsSubGroupEntriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AccountsSubGroup
+   */
+  select?: Prisma.AccountsSubGroupSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AccountsSubGroup
+   */
+  omit?: Prisma.AccountsSubGroupOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AccountsSubGroupInclude<ExtArgs> | null
+  where?: Prisma.AccountsSubGroupWhereInput
+  orderBy?: Prisma.AccountsSubGroupOrderByWithRelationInput | Prisma.AccountsSubGroupOrderByWithRelationInput[]
+  cursor?: Prisma.AccountsSubGroupWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AccountsSubGroupScalarFieldEnum | Prisma.AccountsSubGroupScalarFieldEnum[]
+}
+
+/**
+ * User.accountsControlEntries
+ */
+export type User$accountsControlEntriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AccountsControl
+   */
+  select?: Prisma.AccountsControlSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AccountsControl
+   */
+  omit?: Prisma.AccountsControlOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AccountsControlInclude<ExtArgs> | null
+  where?: Prisma.AccountsControlWhereInput
+  orderBy?: Prisma.AccountsControlOrderByWithRelationInput | Prisma.AccountsControlOrderByWithRelationInput[]
+  cursor?: Prisma.AccountsControlWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AccountsControlScalarFieldEnum | Prisma.AccountsControlScalarFieldEnum[]
+}
+
+/**
+ * User.accountsSubsidiaryEntries
+ */
+export type User$accountsSubsidiaryEntriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AccountsSubsidiary
+   */
+  select?: Prisma.AccountsSubsidiarySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AccountsSubsidiary
+   */
+  omit?: Prisma.AccountsSubsidiaryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AccountsSubsidiaryInclude<ExtArgs> | null
+  where?: Prisma.AccountsSubsidiaryWhereInput
+  orderBy?: Prisma.AccountsSubsidiaryOrderByWithRelationInput | Prisma.AccountsSubsidiaryOrderByWithRelationInput[]
+  cursor?: Prisma.AccountsSubsidiaryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AccountsSubsidiaryScalarFieldEnum | Prisma.AccountsSubsidiaryScalarFieldEnum[]
+}
+
+/**
+ * User.setupAccountsEntries
+ */
+export type User$setupAccountsEntriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SetupAccounts
+   */
+  select?: Prisma.SetupAccountsSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SetupAccounts
+   */
+  omit?: Prisma.SetupAccountsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SetupAccountsInclude<ExtArgs> | null
+  where?: Prisma.SetupAccountsWhereInput
+  orderBy?: Prisma.SetupAccountsOrderByWithRelationInput | Prisma.SetupAccountsOrderByWithRelationInput[]
+  cursor?: Prisma.SetupAccountsWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SetupAccountsScalarFieldEnum | Prisma.SetupAccountsScalarFieldEnum[]
+}
+
+/**
+ * User.setupAccountsEdited
+ */
+export type User$setupAccountsEditedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SetupAccounts
+   */
+  select?: Prisma.SetupAccountsSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SetupAccounts
+   */
+  omit?: Prisma.SetupAccountsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SetupAccountsInclude<ExtArgs> | null
+  where?: Prisma.SetupAccountsWhereInput
+  orderBy?: Prisma.SetupAccountsOrderByWithRelationInput | Prisma.SetupAccountsOrderByWithRelationInput[]
+  cursor?: Prisma.SetupAccountsWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SetupAccountsScalarFieldEnum | Prisma.SetupAccountsScalarFieldEnum[]
 }
 
 /**

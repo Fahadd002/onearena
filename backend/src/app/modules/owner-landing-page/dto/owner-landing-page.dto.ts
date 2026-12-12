@@ -85,7 +85,8 @@ export interface OwnerLandingTurfDto {
   longitude: number;
   defaultSlotPrice: number;
   defaultSlotDuration: number;
-  categoryName: string | null;
+  playingFormat: string;
+  categoryName: string;
   images: OwnerLandingImageDto[];
   facilities: OwnerLandingFacilityDto[];
   rating: OwnerLandingRatingDto;

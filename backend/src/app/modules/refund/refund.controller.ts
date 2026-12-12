@@ -9,7 +9,9 @@ import sendResponse from '../../../shared/sendResponse';
 import { IRequestUser } from '../../interfaces/requestUser.interface';
 import { RefundService } from './refund.service';
 
-@Controller('api/v1')
+import config from '../../../config/index';
+
+@Controller(config.apiPrefix)
 export class RefundController {
   constructor(private readonly refundService: RefundService) {}
 

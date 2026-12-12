@@ -12,6 +12,12 @@ enum UserStatus {
   BLOCKED
 }
 
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
 enum OwnerVerificationStatus {
   CREATED
   PENDING
@@ -20,20 +26,9 @@ enum OwnerVerificationStatus {
   REJECTED
 }
 
-enum Gender {
-  MALE
-  FEMALE
-}
-
 enum TurfStatus {
   ACTIVE
   INACTIVE
-  REJECTED
-}
-
-enum PaymentProvider {
-  STRIPE
-  MANUAL
 }
 
 enum PaymentEventStatus {
@@ -43,20 +38,11 @@ enum PaymentEventStatus {
 }
 
 enum ManagerPermission {
-  TURF_VIEW
-  TURF_CREATE
-  TURF_UPDATE
-  TURF_DELETE
-  SLOT_VIEW
+  TURF_MANAGE
   SLOT_MANAGE
-  BOOKING_VIEW
   BOOKING_MANAGE
-  FACILITY_VIEW
-  FACILITY_MANAGE
-  PACKAGE_VIEW
-  PACKAGE_MANAGE
-  REVIEW_VIEW
   REVIEW_MANAGE
+  SHOW_LEDGER
 }
 
 enum RefundStatus {
@@ -93,6 +79,14 @@ enum FixedPeriod {
   YEARLY
 }
 
+enum IpnStatus {
+  VALID
+  FAILED
+  CANCELLED
+  EXPIRED
+  UNATTEMPTED
+}
+
 enum SlotSatus {
   AVAILABLE
   WAITLIST
@@ -114,7 +108,13 @@ enum PaymentMethod {
   ROKET
   NAGAD
   CASH
-  OTHERS
+  SSL_COMMERZ
+}
+
+//P = Percentage, F = Fixed Amount
+enum ChargeMode {
+  P
+  F
 }
 
 enum PaymentType {
@@ -155,6 +155,7 @@ enum InvoiceFor {
   O
   U
 }
+
 enum SubscriptionAction {
   TRIAL_STARTED
   SUBSCRIBED
@@ -167,4 +168,63 @@ enum SubscriptionAction {
 enum FeatureType {
   GENERAL
   PREMIUM
+}
+
+enum DiscountType {
+  PERCENTAGE
+  FIXED_AMOUNT
+}
+
+enum OfferDeclaredBy {
+  SUPER_ADMIN
+  OWNER
+}
+
+enum OfferAudience {
+  OWNER
+  USER
+}
+
+enum OfferOn {
+  SUBSCRIPTION
+  BOOKING
+}
+
+enum OfferBenefitType {
+  DISCOUNT
+  GIFT
+  FREE_BOOKING
+  FREE_SUBSCRIPTION
+}
+
+enum OfferDiscountType {
+  FIXED
+  PERCENTAGE
+}
+
+enum OfferEligibilityType {
+  ALL_USERS
+  FIRST_BOOKING
+  FIRST_SUBSCRIPTION
+  MINIMUM_MONTHS_SUBSCRIPTION
+  MINIMUM_BOOKINGS
+}
+
+enum OfferStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum InvoiceOfferStatus {
+  RESERVED
+  APPLIED
+  REDEEMED
+  CANCELLED
+}
+
+enum OfferRewardStatus {
+  EARNED
+  CLAIMED
+  FULFILLED
+  CANCELLED
 }

@@ -1,3 +1,4 @@
+import { randomBytes } from 'crypto';
 import { Injectable } from '@nestjs/common';
 import status from 'http-status';
 import { UserRole, UserStatus } from '../../../generated/prisma/enums';
@@ -121,12 +122,12 @@ export class UserService {
    * The user is identified by `phoneNumber` (required, unique). An optional
    * `email` may be supplied; when omitted the account is phone-only.
    *
-   * A default password is generated and stored through better-auth's
+   * A temporary password is generated and stored through better-auth's
    * credential account link so the user can log in. `needPasswordChange` is
    * forced to `true` so the user is prompted to set their own password on
    * first login.
    */
-async createByPhone(body: {
+  async createByPhone(body: {
     name: string;
     phoneNumber: string;
     role: UserRole;
@@ -142,12 +143,8 @@ async createByPhone(body: {
       throw new AppError(status.CONFLICT, 'A user with this phone number already exists');
     }
 
-    // Generate a strong-enough 6-digit numeric password the admin can read
-    // aloud to the customer. The user is then forced to change it on first login.
-    const defaultPassword = body.defaultPassword || generateSixDigitPassword();
-
-    const ctx = await auth.$context;
-    const hashedPassword = await ctx.password.hash(defaultPassword);
+    const temporaryPassword = body.defaultPassword || randomBytes(6).toString('base64url');
+    const hashedPassword = await (await auth.$context).password.hash(temporaryPassword);
 
     const user = await prisma.user.create({
       data: {
@@ -180,7 +177,7 @@ async createByPhone(body: {
       status: user.status,
       needPasswordChange: user.needPasswordChange,
       createdAt: user.createdAt,
-      tempPassword: defaultPassword,
+      tempPassword: temporaryPassword,
     };
   }
 
@@ -242,13 +239,4 @@ async createByPhone(body: {
   }
 }
 
-/**
- * Generates a strong-enough 6-digit numeric password the admin can read
- * aloud to the customer. The user is forced to change it on first login.
- */
-function generateSixDigitPassword(): string {
-  const bytes = new Uint32Array(1);
-  crypto.getRandomValues(bytes);
-  const n = bytes[0] % 1000000;
-  return String(n).padStart(6, '0');
-}
+

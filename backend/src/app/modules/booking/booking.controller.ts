@@ -3,13 +3,17 @@ import { Response } from 'express';
 import status from 'http-status';
 import { AuthRoles } from '../../../common/decorators/auth-roles.decorator';
 import { CurrentUser } from '../../../common/decorators/current-user.decorator';
+import { RequireManagerPermission } from '../../../common/decorators/manager-permission.decorator';
 import { CheckAuthGuard } from '../../../common/guards/check-auth.guard';
-import { UserRole } from '../../../generated/prisma/enums';
+import { ManagerPermissionGuard } from '../../../common/guards/manager-permission.guard';
+import { ManagerPermission, UserRole } from '../../../generated/prisma/enums';
 import sendResponse from '../../../shared/sendResponse';
 import { IRequestUser } from '../../interfaces/requestUser.interface';
 import { BookingPayload, BookingService } from './booking.service';
 
-@Controller('api/v1')
+import config from '../../../config/index';
+
+@Controller(config.apiPrefix)
 export class BookingController {
   constructor(private readonly bookingService: BookingService) {}
 
@@ -17,7 +21,8 @@ export class BookingController {
 
   @Get('bookings')
   @AuthRoles(UserRole.USER, UserRole.ADMIN, UserRole.MANAGER)
-  @UseGuards(CheckAuthGuard)
+  @RequireManagerPermission(ManagerPermission.BOOKING_MANAGE)
+  @UseGuards(CheckAuthGuard, ManagerPermissionGuard)
   async list(
     @Res() res: Response,
     @CurrentUser() user: IRequestUser,
@@ -48,7 +53,8 @@ export class BookingController {
 
   @Get('bookings/:bookingId')
   @AuthRoles(UserRole.USER, UserRole.ADMIN, UserRole.MANAGER)
-  @UseGuards(CheckAuthGuard)
+  @RequireManagerPermission(ManagerPermission.BOOKING_MANAGE)
+  @UseGuards(CheckAuthGuard, ManagerPermissionGuard)
   async findById(
     @Res() res: Response,
     @CurrentUser() user: IRequestUser,
@@ -99,7 +105,8 @@ export class BookingController {
 
   @Patch('bookings/bulk-payment-status')
   @AuthRoles(UserRole.ADMIN, UserRole.MANAGER, UserRole.SUPER_ADMIN)
-  @UseGuards(CheckAuthGuard)
+  @RequireManagerPermission(ManagerPermission.BOOKING_MANAGE)
+  @UseGuards(CheckAuthGuard, ManagerPermissionGuard)
   async bulkPaymentStatus(
     @CurrentUser() user: IRequestUser,
     @Body() body: { bookingIds: string[]; bookingStatus: string },
@@ -119,8 +126,9 @@ export class BookingController {
   }
 
   @Patch('admin/bookings/:bookingId/slot-status')
-  @AuthRoles(UserRole.ADMIN, UserRole.MANAGER, UserRole.SUPER_ADMIN)
-  @UseGuards(CheckAuthGuard)
+  @AuthRoles(UserRole.ADMIN, UserRole.MANAGER)
+  @RequireManagerPermission(ManagerPermission.BOOKING_MANAGE)
+  @UseGuards(CheckAuthGuard, ManagerPermissionGuard)
   async updateBookingStatus(
     @CurrentUser() user: IRequestUser,
     @Param('bookingId') bookingId: string,
@@ -138,7 +146,8 @@ export class BookingController {
 
   @Patch('admin/bookings/:bookingId/payment')
   @AuthRoles(UserRole.ADMIN, UserRole.MANAGER, UserRole.SUPER_ADMIN)
-  @UseGuards(CheckAuthGuard)
+  @RequireManagerPermission(ManagerPermission.BOOKING_MANAGE)
+  @UseGuards(CheckAuthGuard, ManagerPermissionGuard)
   async updatePayment(
     @CurrentUser() user: IRequestUser,
     @Param('bookingId') bookingId: string,
@@ -156,7 +165,8 @@ export class BookingController {
 
   @Post('bookings/:bookingId/confirm')
   @AuthRoles(UserRole.ADMIN, UserRole.MANAGER, UserRole.SUPER_ADMIN)
-  @UseGuards(CheckAuthGuard)
+  @RequireManagerPermission(ManagerPermission.BOOKING_MANAGE)
+  @UseGuards(CheckAuthGuard, ManagerPermissionGuard)
   async confirm(
     @CurrentUser() user: IRequestUser,
     @Param('bookingId') bookingId: string,
@@ -173,7 +183,8 @@ export class BookingController {
 
   @Post('bookings/:bookingId/reject')
   @AuthRoles(UserRole.ADMIN, UserRole.MANAGER, UserRole.SUPER_ADMIN)
-  @UseGuards(CheckAuthGuard)
+  @RequireManagerPermission(ManagerPermission.BOOKING_MANAGE)
+  @UseGuards(CheckAuthGuard, ManagerPermissionGuard)
   async reject(
     @CurrentUser() user: IRequestUser,
     @Param('bookingId') bookingId: string,
@@ -190,7 +201,8 @@ export class BookingController {
 
 @Post('bookings/:bookingId/complete')
   @AuthRoles(UserRole.ADMIN, UserRole.MANAGER, UserRole.SUPER_ADMIN)
-  @UseGuards(CheckAuthGuard)
+  @RequireManagerPermission(ManagerPermission.BOOKING_MANAGE)
+  @UseGuards(CheckAuthGuard, ManagerPermissionGuard)
   async complete(
     @CurrentUser() user: IRequestUser,
     @Param('bookingId') bookingId: string,
@@ -207,7 +219,8 @@ export class BookingController {
 
   @Patch('bookings/:bookingId/verify-advance')
   @AuthRoles(UserRole.ADMIN, UserRole.MANAGER, UserRole.SUPER_ADMIN)
-  @UseGuards(CheckAuthGuard)
+  @RequireManagerPermission(ManagerPermission.BOOKING_MANAGE)
+  @UseGuards(CheckAuthGuard, ManagerPermissionGuard)
   async verifyAdvancePayment(
     @CurrentUser() user: IRequestUser,
     @Param('bookingId') bookingId: string,
@@ -224,10 +237,11 @@ export class BookingController {
 
   @Post('admin/bookings')
   @AuthRoles(UserRole.ADMIN, UserRole.MANAGER)
-  @UseGuards(CheckAuthGuard)
+  @RequireManagerPermission(ManagerPermission.BOOKING_MANAGE)
+  @UseGuards(CheckAuthGuard, ManagerPermissionGuard)
   async bookingByAdmin(
     @CurrentUser() user: IRequestUser,
-    @Body() body: { userId: string; slotIds: string[]; discountAmount?: number; mobile?: string; advancePayment?: { method: string; amount: number; senderMobile?: string; transactionId?: string; reference?: string; note?: string } },
+    @Body() body: { userId: string; slotIds: string[]; discountAmount?: number; bookingName?: string; bookingPhone?: string; advancePayment?: { method: string; amount: number; senderMobile?: string; transactionId?: string; reference?: string; note?: string } },
     @Res() res: Response,
   ) {
     const data = await this.bookingService.bookingByAdmin(user, body);
@@ -241,7 +255,8 @@ export class BookingController {
 
   @Post('admin/bookings/:bookingId/confirm-with-payment')
   @AuthRoles(UserRole.ADMIN, UserRole.MANAGER)
-  @UseGuards(CheckAuthGuard)
+  @RequireManagerPermission(ManagerPermission.BOOKING_MANAGE)
+  @UseGuards(CheckAuthGuard, ManagerPermissionGuard)
   async confirmWithPayment(
     @CurrentUser() user: IRequestUser,
     @Param('bookingId') bookingId: string,

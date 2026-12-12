@@ -46,11 +46,21 @@ export interface BookingListInvoiceDto {
   payments: BookingListPaymentDto[];
 }
 
+export interface BookingListOfferDto {
+  id: string;
+  name: string;
+  code: string | null;
+  benefitType: string;
+  discountType: string | null;
+  discountValue: string | null;
+}
+
 export interface BookingListItemDto {
   id: string;
   bookingNumber: string;
   userId: string;
-  mobile: string | null;
+  bookingName: string | null;
+  bookingPhone: string | null;
   customerName: string | null;
   customerPhone: string | null;
   status: string;
@@ -69,6 +79,7 @@ export interface BookingListItemDto {
   slot: BookingListSlotDto | null;
 
   invoice: BookingListInvoiceDto | null;
+  offer: BookingListOfferDto | null;
 }
 
 export interface PaginatedBookingListDto {

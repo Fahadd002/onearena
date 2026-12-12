@@ -27,6 +27,7 @@ export type AggregateSubscriptionLog = {
 export type SubscriptionLogMinAggregateOutputType = {
   id: string | null
   subscriptionId: string | null
+  purchasedPlanId: string | null
   action: $Enums.SubscriptionAction | null
   status: $Enums.SubscriptionStatus | null
   period: $Enums.FixedPeriod | null
@@ -39,6 +40,7 @@ export type SubscriptionLogMinAggregateOutputType = {
 export type SubscriptionLogMaxAggregateOutputType = {
   id: string | null
   subscriptionId: string | null
+  purchasedPlanId: string | null
   action: $Enums.SubscriptionAction | null
   status: $Enums.SubscriptionStatus | null
   period: $Enums.FixedPeriod | null
@@ -51,6 +53,7 @@ export type SubscriptionLogMaxAggregateOutputType = {
 export type SubscriptionLogCountAggregateOutputType = {
   id: number
   subscriptionId: number
+  purchasedPlanId: number
   action: number
   status: number
   period: number
@@ -65,6 +68,7 @@ export type SubscriptionLogCountAggregateOutputType = {
 export type SubscriptionLogMinAggregateInputType = {
   id?: true
   subscriptionId?: true
+  purchasedPlanId?: true
   action?: true
   status?: true
   period?: true
@@ -77,6 +81,7 @@ export type SubscriptionLogMinAggregateInputType = {
 export type SubscriptionLogMaxAggregateInputType = {
   id?: true
   subscriptionId?: true
+  purchasedPlanId?: true
   action?: true
   status?: true
   period?: true
@@ -89,6 +94,7 @@ export type SubscriptionLogMaxAggregateInputType = {
 export type SubscriptionLogCountAggregateInputType = {
   id?: true
   subscriptionId?: true
+  purchasedPlanId?: true
   action?: true
   status?: true
   period?: true
@@ -174,6 +180,7 @@ export type SubscriptionLogGroupByArgs<ExtArgs extends runtime.Types.Extensions.
 export type SubscriptionLogGroupByOutputType = {
   id: string
   subscriptionId: string
+  purchasedPlanId: string | null
   action: $Enums.SubscriptionAction
   status: $Enums.SubscriptionStatus
   period: $Enums.FixedPeriod
@@ -207,6 +214,7 @@ export type SubscriptionLogWhereInput = {
   NOT?: Prisma.SubscriptionLogWhereInput | Prisma.SubscriptionLogWhereInput[]
   id?: Prisma.StringFilter<"SubscriptionLog"> | string
   subscriptionId?: Prisma.StringFilter<"SubscriptionLog"> | string
+  purchasedPlanId?: Prisma.StringNullableFilter<"SubscriptionLog"> | string | null
   action?: Prisma.EnumSubscriptionActionFilter<"SubscriptionLog"> | $Enums.SubscriptionAction
   status?: Prisma.EnumSubscriptionStatusFilter<"SubscriptionLog"> | $Enums.SubscriptionStatus
   period?: Prisma.EnumFixedPeriodFilter<"SubscriptionLog"> | $Enums.FixedPeriod
@@ -215,12 +223,15 @@ export type SubscriptionLogWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"SubscriptionLog"> | Date | string
   updatedAt?: Prisma.DateTimeNullableFilter<"SubscriptionLog"> | Date | string | null
   subscription?: Prisma.XOR<Prisma.SubscriptionScalarRelationFilter, Prisma.SubscriptionWhereInput>
+  purchasedPlan?: Prisma.XOR<Prisma.SubscriptionPlanNullableScalarRelationFilter, Prisma.SubscriptionPlanWhereInput> | null
   invoice?: Prisma.XOR<Prisma.InvoiceNullableScalarRelationFilter, Prisma.InvoiceWhereInput> | null
+  offerRewards?: Prisma.OfferRewardListRelationFilter
 }
 
 export type SubscriptionLogOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   subscriptionId?: Prisma.SortOrder
+  purchasedPlanId?: Prisma.SortOrderInput | Prisma.SortOrder
   action?: Prisma.SortOrder
   status?: Prisma.SortOrder
   period?: Prisma.SortOrder
@@ -229,7 +240,9 @@ export type SubscriptionLogOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   subscription?: Prisma.SubscriptionOrderByWithRelationInput
+  purchasedPlan?: Prisma.SubscriptionPlanOrderByWithRelationInput
   invoice?: Prisma.InvoiceOrderByWithRelationInput
+  offerRewards?: Prisma.OfferRewardOrderByRelationAggregateInput
 }
 
 export type SubscriptionLogWhereUniqueInput = Prisma.AtLeast<{
@@ -238,6 +251,7 @@ export type SubscriptionLogWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.SubscriptionLogWhereInput[]
   NOT?: Prisma.SubscriptionLogWhereInput | Prisma.SubscriptionLogWhereInput[]
   subscriptionId?: Prisma.StringFilter<"SubscriptionLog"> | string
+  purchasedPlanId?: Prisma.StringNullableFilter<"SubscriptionLog"> | string | null
   action?: Prisma.EnumSubscriptionActionFilter<"SubscriptionLog"> | $Enums.SubscriptionAction
   status?: Prisma.EnumSubscriptionStatusFilter<"SubscriptionLog"> | $Enums.SubscriptionStatus
   period?: Prisma.EnumFixedPeriodFilter<"SubscriptionLog"> | $Enums.FixedPeriod
@@ -246,12 +260,15 @@ export type SubscriptionLogWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"SubscriptionLog"> | Date | string
   updatedAt?: Prisma.DateTimeNullableFilter<"SubscriptionLog"> | Date | string | null
   subscription?: Prisma.XOR<Prisma.SubscriptionScalarRelationFilter, Prisma.SubscriptionWhereInput>
+  purchasedPlan?: Prisma.XOR<Prisma.SubscriptionPlanNullableScalarRelationFilter, Prisma.SubscriptionPlanWhereInput> | null
   invoice?: Prisma.XOR<Prisma.InvoiceNullableScalarRelationFilter, Prisma.InvoiceWhereInput> | null
+  offerRewards?: Prisma.OfferRewardListRelationFilter
 }, "id">
 
 export type SubscriptionLogOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   subscriptionId?: Prisma.SortOrder
+  purchasedPlanId?: Prisma.SortOrderInput | Prisma.SortOrder
   action?: Prisma.SortOrder
   status?: Prisma.SortOrder
   period?: Prisma.SortOrder
@@ -270,6 +287,7 @@ export type SubscriptionLogScalarWhereWithAggregatesInput = {
   NOT?: Prisma.SubscriptionLogScalarWhereWithAggregatesInput | Prisma.SubscriptionLogScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"SubscriptionLog"> | string
   subscriptionId?: Prisma.StringWithAggregatesFilter<"SubscriptionLog"> | string
+  purchasedPlanId?: Prisma.StringNullableWithAggregatesFilter<"SubscriptionLog"> | string | null
   action?: Prisma.EnumSubscriptionActionWithAggregatesFilter<"SubscriptionLog"> | $Enums.SubscriptionAction
   status?: Prisma.EnumSubscriptionStatusWithAggregatesFilter<"SubscriptionLog"> | $Enums.SubscriptionStatus
   period?: Prisma.EnumFixedPeriodWithAggregatesFilter<"SubscriptionLog"> | $Enums.FixedPeriod
@@ -289,12 +307,15 @@ export type SubscriptionLogCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string | null
   subscription: Prisma.SubscriptionCreateNestedOneWithoutSubscriptionLogsInput
+  purchasedPlan?: Prisma.SubscriptionPlanCreateNestedOneWithoutPurchasedLogsInput
   invoice?: Prisma.InvoiceCreateNestedOneWithoutSubscriptionLogInput
+  offerRewards?: Prisma.OfferRewardCreateNestedManyWithoutSubscriptionLogInput
 }
 
 export type SubscriptionLogUncheckedCreateInput = {
   id?: string
   subscriptionId: string
+  purchasedPlanId?: string | null
   action: $Enums.SubscriptionAction
   status: $Enums.SubscriptionStatus
   period: $Enums.FixedPeriod
@@ -303,6 +324,7 @@ export type SubscriptionLogUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string | null
   invoice?: Prisma.InvoiceUncheckedCreateNestedOneWithoutSubscriptionLogInput
+  offerRewards?: Prisma.OfferRewardUncheckedCreateNestedManyWithoutSubscriptionLogInput
 }
 
 export type SubscriptionLogUpdateInput = {
@@ -315,12 +337,15 @@ export type SubscriptionLogUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subscription?: Prisma.SubscriptionUpdateOneRequiredWithoutSubscriptionLogsNestedInput
+  purchasedPlan?: Prisma.SubscriptionPlanUpdateOneWithoutPurchasedLogsNestedInput
   invoice?: Prisma.InvoiceUpdateOneWithoutSubscriptionLogNestedInput
+  offerRewards?: Prisma.OfferRewardUpdateManyWithoutSubscriptionLogNestedInput
 }
 
 export type SubscriptionLogUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   subscriptionId?: Prisma.StringFieldUpdateOperationsInput | string
+  purchasedPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   action?: Prisma.EnumSubscriptionActionFieldUpdateOperationsInput | $Enums.SubscriptionAction
   status?: Prisma.EnumSubscriptionStatusFieldUpdateOperationsInput | $Enums.SubscriptionStatus
   period?: Prisma.EnumFixedPeriodFieldUpdateOperationsInput | $Enums.FixedPeriod
@@ -329,11 +354,13 @@ export type SubscriptionLogUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   invoice?: Prisma.InvoiceUncheckedUpdateOneWithoutSubscriptionLogNestedInput
+  offerRewards?: Prisma.OfferRewardUncheckedUpdateManyWithoutSubscriptionLogNestedInput
 }
 
 export type SubscriptionLogCreateManyInput = {
   id?: string
   subscriptionId: string
+  purchasedPlanId?: string | null
   action: $Enums.SubscriptionAction
   status: $Enums.SubscriptionStatus
   period: $Enums.FixedPeriod
@@ -357,6 +384,7 @@ export type SubscriptionLogUpdateManyMutationInput = {
 export type SubscriptionLogUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   subscriptionId?: Prisma.StringFieldUpdateOperationsInput | string
+  purchasedPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   action?: Prisma.EnumSubscriptionActionFieldUpdateOperationsInput | $Enums.SubscriptionAction
   status?: Prisma.EnumSubscriptionStatusFieldUpdateOperationsInput | $Enums.SubscriptionStatus
   period?: Prisma.EnumFixedPeriodFieldUpdateOperationsInput | $Enums.FixedPeriod
@@ -384,6 +412,7 @@ export type SubscriptionLogOrderByRelationAggregateInput = {
 export type SubscriptionLogCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   subscriptionId?: Prisma.SortOrder
+  purchasedPlanId?: Prisma.SortOrder
   action?: Prisma.SortOrder
   status?: Prisma.SortOrder
   period?: Prisma.SortOrder
@@ -396,6 +425,7 @@ export type SubscriptionLogCountOrderByAggregateInput = {
 export type SubscriptionLogMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   subscriptionId?: Prisma.SortOrder
+  purchasedPlanId?: Prisma.SortOrder
   action?: Prisma.SortOrder
   status?: Prisma.SortOrder
   period?: Prisma.SortOrder
@@ -408,6 +438,7 @@ export type SubscriptionLogMaxOrderByAggregateInput = {
 export type SubscriptionLogMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   subscriptionId?: Prisma.SortOrder
+  purchasedPlanId?: Prisma.SortOrder
   action?: Prisma.SortOrder
   status?: Prisma.SortOrder
   period?: Prisma.SortOrder
@@ -431,6 +462,64 @@ export type SubscriptionLogUpdateOneWithoutInvoiceNestedInput = {
   delete?: Prisma.SubscriptionLogWhereInput | boolean
   connect?: Prisma.SubscriptionLogWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.SubscriptionLogUpdateToOneWithWhereWithoutInvoiceInput, Prisma.SubscriptionLogUpdateWithoutInvoiceInput>, Prisma.SubscriptionLogUncheckedUpdateWithoutInvoiceInput>
+}
+
+export type SubscriptionLogCreateNestedOneWithoutOfferRewardsInput = {
+  create?: Prisma.XOR<Prisma.SubscriptionLogCreateWithoutOfferRewardsInput, Prisma.SubscriptionLogUncheckedCreateWithoutOfferRewardsInput>
+  connectOrCreate?: Prisma.SubscriptionLogCreateOrConnectWithoutOfferRewardsInput
+  connect?: Prisma.SubscriptionLogWhereUniqueInput
+}
+
+export type SubscriptionLogUpdateOneWithoutOfferRewardsNestedInput = {
+  create?: Prisma.XOR<Prisma.SubscriptionLogCreateWithoutOfferRewardsInput, Prisma.SubscriptionLogUncheckedCreateWithoutOfferRewardsInput>
+  connectOrCreate?: Prisma.SubscriptionLogCreateOrConnectWithoutOfferRewardsInput
+  upsert?: Prisma.SubscriptionLogUpsertWithoutOfferRewardsInput
+  disconnect?: Prisma.SubscriptionLogWhereInput | boolean
+  delete?: Prisma.SubscriptionLogWhereInput | boolean
+  connect?: Prisma.SubscriptionLogWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SubscriptionLogUpdateToOneWithWhereWithoutOfferRewardsInput, Prisma.SubscriptionLogUpdateWithoutOfferRewardsInput>, Prisma.SubscriptionLogUncheckedUpdateWithoutOfferRewardsInput>
+}
+
+export type SubscriptionLogCreateNestedManyWithoutPurchasedPlanInput = {
+  create?: Prisma.XOR<Prisma.SubscriptionLogCreateWithoutPurchasedPlanInput, Prisma.SubscriptionLogUncheckedCreateWithoutPurchasedPlanInput> | Prisma.SubscriptionLogCreateWithoutPurchasedPlanInput[] | Prisma.SubscriptionLogUncheckedCreateWithoutPurchasedPlanInput[]
+  connectOrCreate?: Prisma.SubscriptionLogCreateOrConnectWithoutPurchasedPlanInput | Prisma.SubscriptionLogCreateOrConnectWithoutPurchasedPlanInput[]
+  createMany?: Prisma.SubscriptionLogCreateManyPurchasedPlanInputEnvelope
+  connect?: Prisma.SubscriptionLogWhereUniqueInput | Prisma.SubscriptionLogWhereUniqueInput[]
+}
+
+export type SubscriptionLogUncheckedCreateNestedManyWithoutPurchasedPlanInput = {
+  create?: Prisma.XOR<Prisma.SubscriptionLogCreateWithoutPurchasedPlanInput, Prisma.SubscriptionLogUncheckedCreateWithoutPurchasedPlanInput> | Prisma.SubscriptionLogCreateWithoutPurchasedPlanInput[] | Prisma.SubscriptionLogUncheckedCreateWithoutPurchasedPlanInput[]
+  connectOrCreate?: Prisma.SubscriptionLogCreateOrConnectWithoutPurchasedPlanInput | Prisma.SubscriptionLogCreateOrConnectWithoutPurchasedPlanInput[]
+  createMany?: Prisma.SubscriptionLogCreateManyPurchasedPlanInputEnvelope
+  connect?: Prisma.SubscriptionLogWhereUniqueInput | Prisma.SubscriptionLogWhereUniqueInput[]
+}
+
+export type SubscriptionLogUpdateManyWithoutPurchasedPlanNestedInput = {
+  create?: Prisma.XOR<Prisma.SubscriptionLogCreateWithoutPurchasedPlanInput, Prisma.SubscriptionLogUncheckedCreateWithoutPurchasedPlanInput> | Prisma.SubscriptionLogCreateWithoutPurchasedPlanInput[] | Prisma.SubscriptionLogUncheckedCreateWithoutPurchasedPlanInput[]
+  connectOrCreate?: Prisma.SubscriptionLogCreateOrConnectWithoutPurchasedPlanInput | Prisma.SubscriptionLogCreateOrConnectWithoutPurchasedPlanInput[]
+  upsert?: Prisma.SubscriptionLogUpsertWithWhereUniqueWithoutPurchasedPlanInput | Prisma.SubscriptionLogUpsertWithWhereUniqueWithoutPurchasedPlanInput[]
+  createMany?: Prisma.SubscriptionLogCreateManyPurchasedPlanInputEnvelope
+  set?: Prisma.SubscriptionLogWhereUniqueInput | Prisma.SubscriptionLogWhereUniqueInput[]
+  disconnect?: Prisma.SubscriptionLogWhereUniqueInput | Prisma.SubscriptionLogWhereUniqueInput[]
+  delete?: Prisma.SubscriptionLogWhereUniqueInput | Prisma.SubscriptionLogWhereUniqueInput[]
+  connect?: Prisma.SubscriptionLogWhereUniqueInput | Prisma.SubscriptionLogWhereUniqueInput[]
+  update?: Prisma.SubscriptionLogUpdateWithWhereUniqueWithoutPurchasedPlanInput | Prisma.SubscriptionLogUpdateWithWhereUniqueWithoutPurchasedPlanInput[]
+  updateMany?: Prisma.SubscriptionLogUpdateManyWithWhereWithoutPurchasedPlanInput | Prisma.SubscriptionLogUpdateManyWithWhereWithoutPurchasedPlanInput[]
+  deleteMany?: Prisma.SubscriptionLogScalarWhereInput | Prisma.SubscriptionLogScalarWhereInput[]
+}
+
+export type SubscriptionLogUncheckedUpdateManyWithoutPurchasedPlanNestedInput = {
+  create?: Prisma.XOR<Prisma.SubscriptionLogCreateWithoutPurchasedPlanInput, Prisma.SubscriptionLogUncheckedCreateWithoutPurchasedPlanInput> | Prisma.SubscriptionLogCreateWithoutPurchasedPlanInput[] | Prisma.SubscriptionLogUncheckedCreateWithoutPurchasedPlanInput[]
+  connectOrCreate?: Prisma.SubscriptionLogCreateOrConnectWithoutPurchasedPlanInput | Prisma.SubscriptionLogCreateOrConnectWithoutPurchasedPlanInput[]
+  upsert?: Prisma.SubscriptionLogUpsertWithWhereUniqueWithoutPurchasedPlanInput | Prisma.SubscriptionLogUpsertWithWhereUniqueWithoutPurchasedPlanInput[]
+  createMany?: Prisma.SubscriptionLogCreateManyPurchasedPlanInputEnvelope
+  set?: Prisma.SubscriptionLogWhereUniqueInput | Prisma.SubscriptionLogWhereUniqueInput[]
+  disconnect?: Prisma.SubscriptionLogWhereUniqueInput | Prisma.SubscriptionLogWhereUniqueInput[]
+  delete?: Prisma.SubscriptionLogWhereUniqueInput | Prisma.SubscriptionLogWhereUniqueInput[]
+  connect?: Prisma.SubscriptionLogWhereUniqueInput | Prisma.SubscriptionLogWhereUniqueInput[]
+  update?: Prisma.SubscriptionLogUpdateWithWhereUniqueWithoutPurchasedPlanInput | Prisma.SubscriptionLogUpdateWithWhereUniqueWithoutPurchasedPlanInput[]
+  updateMany?: Prisma.SubscriptionLogUpdateManyWithWhereWithoutPurchasedPlanInput | Prisma.SubscriptionLogUpdateManyWithWhereWithoutPurchasedPlanInput[]
+  deleteMany?: Prisma.SubscriptionLogScalarWhereInput | Prisma.SubscriptionLogScalarWhereInput[]
 }
 
 export type SubscriptionLogCreateNestedManyWithoutSubscriptionInput = {
@@ -489,11 +578,14 @@ export type SubscriptionLogCreateWithoutInvoiceInput = {
   createdAt?: Date | string
   updatedAt?: Date | string | null
   subscription: Prisma.SubscriptionCreateNestedOneWithoutSubscriptionLogsInput
+  purchasedPlan?: Prisma.SubscriptionPlanCreateNestedOneWithoutPurchasedLogsInput
+  offerRewards?: Prisma.OfferRewardCreateNestedManyWithoutSubscriptionLogInput
 }
 
 export type SubscriptionLogUncheckedCreateWithoutInvoiceInput = {
   id?: string
   subscriptionId: string
+  purchasedPlanId?: string | null
   action: $Enums.SubscriptionAction
   status: $Enums.SubscriptionStatus
   period: $Enums.FixedPeriod
@@ -501,6 +593,7 @@ export type SubscriptionLogUncheckedCreateWithoutInvoiceInput = {
   endDate: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string | null
+  offerRewards?: Prisma.OfferRewardUncheckedCreateNestedManyWithoutSubscriptionLogInput
 }
 
 export type SubscriptionLogCreateOrConnectWithoutInvoiceInput = {
@@ -529,11 +622,14 @@ export type SubscriptionLogUpdateWithoutInvoiceInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   subscription?: Prisma.SubscriptionUpdateOneRequiredWithoutSubscriptionLogsNestedInput
+  purchasedPlan?: Prisma.SubscriptionPlanUpdateOneWithoutPurchasedLogsNestedInput
+  offerRewards?: Prisma.OfferRewardUpdateManyWithoutSubscriptionLogNestedInput
 }
 
 export type SubscriptionLogUncheckedUpdateWithoutInvoiceInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   subscriptionId?: Prisma.StringFieldUpdateOperationsInput | string
+  purchasedPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   action?: Prisma.EnumSubscriptionActionFieldUpdateOperationsInput | $Enums.SubscriptionAction
   status?: Prisma.EnumSubscriptionStatusFieldUpdateOperationsInput | $Enums.SubscriptionStatus
   period?: Prisma.EnumFixedPeriodFieldUpdateOperationsInput | $Enums.FixedPeriod
@@ -541,6 +637,149 @@ export type SubscriptionLogUncheckedUpdateWithoutInvoiceInput = {
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  offerRewards?: Prisma.OfferRewardUncheckedUpdateManyWithoutSubscriptionLogNestedInput
+}
+
+export type SubscriptionLogCreateWithoutOfferRewardsInput = {
+  id?: string
+  action: $Enums.SubscriptionAction
+  status: $Enums.SubscriptionStatus
+  period: $Enums.FixedPeriod
+  startDate: Date | string
+  endDate: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string | null
+  subscription: Prisma.SubscriptionCreateNestedOneWithoutSubscriptionLogsInput
+  purchasedPlan?: Prisma.SubscriptionPlanCreateNestedOneWithoutPurchasedLogsInput
+  invoice?: Prisma.InvoiceCreateNestedOneWithoutSubscriptionLogInput
+}
+
+export type SubscriptionLogUncheckedCreateWithoutOfferRewardsInput = {
+  id?: string
+  subscriptionId: string
+  purchasedPlanId?: string | null
+  action: $Enums.SubscriptionAction
+  status: $Enums.SubscriptionStatus
+  period: $Enums.FixedPeriod
+  startDate: Date | string
+  endDate: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string | null
+  invoice?: Prisma.InvoiceUncheckedCreateNestedOneWithoutSubscriptionLogInput
+}
+
+export type SubscriptionLogCreateOrConnectWithoutOfferRewardsInput = {
+  where: Prisma.SubscriptionLogWhereUniqueInput
+  create: Prisma.XOR<Prisma.SubscriptionLogCreateWithoutOfferRewardsInput, Prisma.SubscriptionLogUncheckedCreateWithoutOfferRewardsInput>
+}
+
+export type SubscriptionLogUpsertWithoutOfferRewardsInput = {
+  update: Prisma.XOR<Prisma.SubscriptionLogUpdateWithoutOfferRewardsInput, Prisma.SubscriptionLogUncheckedUpdateWithoutOfferRewardsInput>
+  create: Prisma.XOR<Prisma.SubscriptionLogCreateWithoutOfferRewardsInput, Prisma.SubscriptionLogUncheckedCreateWithoutOfferRewardsInput>
+  where?: Prisma.SubscriptionLogWhereInput
+}
+
+export type SubscriptionLogUpdateToOneWithWhereWithoutOfferRewardsInput = {
+  where?: Prisma.SubscriptionLogWhereInput
+  data: Prisma.XOR<Prisma.SubscriptionLogUpdateWithoutOfferRewardsInput, Prisma.SubscriptionLogUncheckedUpdateWithoutOfferRewardsInput>
+}
+
+export type SubscriptionLogUpdateWithoutOfferRewardsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  action?: Prisma.EnumSubscriptionActionFieldUpdateOperationsInput | $Enums.SubscriptionAction
+  status?: Prisma.EnumSubscriptionStatusFieldUpdateOperationsInput | $Enums.SubscriptionStatus
+  period?: Prisma.EnumFixedPeriodFieldUpdateOperationsInput | $Enums.FixedPeriod
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscription?: Prisma.SubscriptionUpdateOneRequiredWithoutSubscriptionLogsNestedInput
+  purchasedPlan?: Prisma.SubscriptionPlanUpdateOneWithoutPurchasedLogsNestedInput
+  invoice?: Prisma.InvoiceUpdateOneWithoutSubscriptionLogNestedInput
+}
+
+export type SubscriptionLogUncheckedUpdateWithoutOfferRewardsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  subscriptionId?: Prisma.StringFieldUpdateOperationsInput | string
+  purchasedPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  action?: Prisma.EnumSubscriptionActionFieldUpdateOperationsInput | $Enums.SubscriptionAction
+  status?: Prisma.EnumSubscriptionStatusFieldUpdateOperationsInput | $Enums.SubscriptionStatus
+  period?: Prisma.EnumFixedPeriodFieldUpdateOperationsInput | $Enums.FixedPeriod
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  invoice?: Prisma.InvoiceUncheckedUpdateOneWithoutSubscriptionLogNestedInput
+}
+
+export type SubscriptionLogCreateWithoutPurchasedPlanInput = {
+  id?: string
+  action: $Enums.SubscriptionAction
+  status: $Enums.SubscriptionStatus
+  period: $Enums.FixedPeriod
+  startDate: Date | string
+  endDate: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string | null
+  subscription: Prisma.SubscriptionCreateNestedOneWithoutSubscriptionLogsInput
+  invoice?: Prisma.InvoiceCreateNestedOneWithoutSubscriptionLogInput
+  offerRewards?: Prisma.OfferRewardCreateNestedManyWithoutSubscriptionLogInput
+}
+
+export type SubscriptionLogUncheckedCreateWithoutPurchasedPlanInput = {
+  id?: string
+  subscriptionId: string
+  action: $Enums.SubscriptionAction
+  status: $Enums.SubscriptionStatus
+  period: $Enums.FixedPeriod
+  startDate: Date | string
+  endDate: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string | null
+  invoice?: Prisma.InvoiceUncheckedCreateNestedOneWithoutSubscriptionLogInput
+  offerRewards?: Prisma.OfferRewardUncheckedCreateNestedManyWithoutSubscriptionLogInput
+}
+
+export type SubscriptionLogCreateOrConnectWithoutPurchasedPlanInput = {
+  where: Prisma.SubscriptionLogWhereUniqueInput
+  create: Prisma.XOR<Prisma.SubscriptionLogCreateWithoutPurchasedPlanInput, Prisma.SubscriptionLogUncheckedCreateWithoutPurchasedPlanInput>
+}
+
+export type SubscriptionLogCreateManyPurchasedPlanInputEnvelope = {
+  data: Prisma.SubscriptionLogCreateManyPurchasedPlanInput | Prisma.SubscriptionLogCreateManyPurchasedPlanInput[]
+  skipDuplicates?: boolean
+}
+
+export type SubscriptionLogUpsertWithWhereUniqueWithoutPurchasedPlanInput = {
+  where: Prisma.SubscriptionLogWhereUniqueInput
+  update: Prisma.XOR<Prisma.SubscriptionLogUpdateWithoutPurchasedPlanInput, Prisma.SubscriptionLogUncheckedUpdateWithoutPurchasedPlanInput>
+  create: Prisma.XOR<Prisma.SubscriptionLogCreateWithoutPurchasedPlanInput, Prisma.SubscriptionLogUncheckedCreateWithoutPurchasedPlanInput>
+}
+
+export type SubscriptionLogUpdateWithWhereUniqueWithoutPurchasedPlanInput = {
+  where: Prisma.SubscriptionLogWhereUniqueInput
+  data: Prisma.XOR<Prisma.SubscriptionLogUpdateWithoutPurchasedPlanInput, Prisma.SubscriptionLogUncheckedUpdateWithoutPurchasedPlanInput>
+}
+
+export type SubscriptionLogUpdateManyWithWhereWithoutPurchasedPlanInput = {
+  where: Prisma.SubscriptionLogScalarWhereInput
+  data: Prisma.XOR<Prisma.SubscriptionLogUpdateManyMutationInput, Prisma.SubscriptionLogUncheckedUpdateManyWithoutPurchasedPlanInput>
+}
+
+export type SubscriptionLogScalarWhereInput = {
+  AND?: Prisma.SubscriptionLogScalarWhereInput | Prisma.SubscriptionLogScalarWhereInput[]
+  OR?: Prisma.SubscriptionLogScalarWhereInput[]
+  NOT?: Prisma.SubscriptionLogScalarWhereInput | Prisma.SubscriptionLogScalarWhereInput[]
+  id?: Prisma.StringFilter<"SubscriptionLog"> | string
+  subscriptionId?: Prisma.StringFilter<"SubscriptionLog"> | string
+  purchasedPlanId?: Prisma.StringNullableFilter<"SubscriptionLog"> | string | null
+  action?: Prisma.EnumSubscriptionActionFilter<"SubscriptionLog"> | $Enums.SubscriptionAction
+  status?: Prisma.EnumSubscriptionStatusFilter<"SubscriptionLog"> | $Enums.SubscriptionStatus
+  period?: Prisma.EnumFixedPeriodFilter<"SubscriptionLog"> | $Enums.FixedPeriod
+  startDate?: Prisma.DateTimeFilter<"SubscriptionLog"> | Date | string
+  endDate?: Prisma.DateTimeFilter<"SubscriptionLog"> | Date | string
+  createdAt?: Prisma.DateTimeFilter<"SubscriptionLog"> | Date | string
+  updatedAt?: Prisma.DateTimeNullableFilter<"SubscriptionLog"> | Date | string | null
 }
 
 export type SubscriptionLogCreateWithoutSubscriptionInput = {
@@ -552,11 +791,14 @@ export type SubscriptionLogCreateWithoutSubscriptionInput = {
   endDate: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string | null
+  purchasedPlan?: Prisma.SubscriptionPlanCreateNestedOneWithoutPurchasedLogsInput
   invoice?: Prisma.InvoiceCreateNestedOneWithoutSubscriptionLogInput
+  offerRewards?: Prisma.OfferRewardCreateNestedManyWithoutSubscriptionLogInput
 }
 
 export type SubscriptionLogUncheckedCreateWithoutSubscriptionInput = {
   id?: string
+  purchasedPlanId?: string | null
   action: $Enums.SubscriptionAction
   status: $Enums.SubscriptionStatus
   period: $Enums.FixedPeriod
@@ -565,6 +807,7 @@ export type SubscriptionLogUncheckedCreateWithoutSubscriptionInput = {
   createdAt?: Date | string
   updatedAt?: Date | string | null
   invoice?: Prisma.InvoiceUncheckedCreateNestedOneWithoutSubscriptionLogInput
+  offerRewards?: Prisma.OfferRewardUncheckedCreateNestedManyWithoutSubscriptionLogInput
 }
 
 export type SubscriptionLogCreateOrConnectWithoutSubscriptionInput = {
@@ -593,23 +836,61 @@ export type SubscriptionLogUpdateManyWithWhereWithoutSubscriptionInput = {
   data: Prisma.XOR<Prisma.SubscriptionLogUpdateManyMutationInput, Prisma.SubscriptionLogUncheckedUpdateManyWithoutSubscriptionInput>
 }
 
-export type SubscriptionLogScalarWhereInput = {
-  AND?: Prisma.SubscriptionLogScalarWhereInput | Prisma.SubscriptionLogScalarWhereInput[]
-  OR?: Prisma.SubscriptionLogScalarWhereInput[]
-  NOT?: Prisma.SubscriptionLogScalarWhereInput | Prisma.SubscriptionLogScalarWhereInput[]
-  id?: Prisma.StringFilter<"SubscriptionLog"> | string
-  subscriptionId?: Prisma.StringFilter<"SubscriptionLog"> | string
-  action?: Prisma.EnumSubscriptionActionFilter<"SubscriptionLog"> | $Enums.SubscriptionAction
-  status?: Prisma.EnumSubscriptionStatusFilter<"SubscriptionLog"> | $Enums.SubscriptionStatus
-  period?: Prisma.EnumFixedPeriodFilter<"SubscriptionLog"> | $Enums.FixedPeriod
-  startDate?: Prisma.DateTimeFilter<"SubscriptionLog"> | Date | string
-  endDate?: Prisma.DateTimeFilter<"SubscriptionLog"> | Date | string
-  createdAt?: Prisma.DateTimeFilter<"SubscriptionLog"> | Date | string
-  updatedAt?: Prisma.DateTimeNullableFilter<"SubscriptionLog"> | Date | string | null
+export type SubscriptionLogCreateManyPurchasedPlanInput = {
+  id?: string
+  subscriptionId: string
+  action: $Enums.SubscriptionAction
+  status: $Enums.SubscriptionStatus
+  period: $Enums.FixedPeriod
+  startDate: Date | string
+  endDate: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string | null
+}
+
+export type SubscriptionLogUpdateWithoutPurchasedPlanInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  action?: Prisma.EnumSubscriptionActionFieldUpdateOperationsInput | $Enums.SubscriptionAction
+  status?: Prisma.EnumSubscriptionStatusFieldUpdateOperationsInput | $Enums.SubscriptionStatus
+  period?: Prisma.EnumFixedPeriodFieldUpdateOperationsInput | $Enums.FixedPeriod
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscription?: Prisma.SubscriptionUpdateOneRequiredWithoutSubscriptionLogsNestedInput
+  invoice?: Prisma.InvoiceUpdateOneWithoutSubscriptionLogNestedInput
+  offerRewards?: Prisma.OfferRewardUpdateManyWithoutSubscriptionLogNestedInput
+}
+
+export type SubscriptionLogUncheckedUpdateWithoutPurchasedPlanInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  subscriptionId?: Prisma.StringFieldUpdateOperationsInput | string
+  action?: Prisma.EnumSubscriptionActionFieldUpdateOperationsInput | $Enums.SubscriptionAction
+  status?: Prisma.EnumSubscriptionStatusFieldUpdateOperationsInput | $Enums.SubscriptionStatus
+  period?: Prisma.EnumFixedPeriodFieldUpdateOperationsInput | $Enums.FixedPeriod
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  invoice?: Prisma.InvoiceUncheckedUpdateOneWithoutSubscriptionLogNestedInput
+  offerRewards?: Prisma.OfferRewardUncheckedUpdateManyWithoutSubscriptionLogNestedInput
+}
+
+export type SubscriptionLogUncheckedUpdateManyWithoutPurchasedPlanInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  subscriptionId?: Prisma.StringFieldUpdateOperationsInput | string
+  action?: Prisma.EnumSubscriptionActionFieldUpdateOperationsInput | $Enums.SubscriptionAction
+  status?: Prisma.EnumSubscriptionStatusFieldUpdateOperationsInput | $Enums.SubscriptionStatus
+  period?: Prisma.EnumFixedPeriodFieldUpdateOperationsInput | $Enums.FixedPeriod
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type SubscriptionLogCreateManySubscriptionInput = {
   id?: string
+  purchasedPlanId?: string | null
   action: $Enums.SubscriptionAction
   status: $Enums.SubscriptionStatus
   period: $Enums.FixedPeriod
@@ -628,11 +909,14 @@ export type SubscriptionLogUpdateWithoutSubscriptionInput = {
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  purchasedPlan?: Prisma.SubscriptionPlanUpdateOneWithoutPurchasedLogsNestedInput
   invoice?: Prisma.InvoiceUpdateOneWithoutSubscriptionLogNestedInput
+  offerRewards?: Prisma.OfferRewardUpdateManyWithoutSubscriptionLogNestedInput
 }
 
 export type SubscriptionLogUncheckedUpdateWithoutSubscriptionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  purchasedPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   action?: Prisma.EnumSubscriptionActionFieldUpdateOperationsInput | $Enums.SubscriptionAction
   status?: Prisma.EnumSubscriptionStatusFieldUpdateOperationsInput | $Enums.SubscriptionStatus
   period?: Prisma.EnumFixedPeriodFieldUpdateOperationsInput | $Enums.FixedPeriod
@@ -641,10 +925,12 @@ export type SubscriptionLogUncheckedUpdateWithoutSubscriptionInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   invoice?: Prisma.InvoiceUncheckedUpdateOneWithoutSubscriptionLogNestedInput
+  offerRewards?: Prisma.OfferRewardUncheckedUpdateManyWithoutSubscriptionLogNestedInput
 }
 
 export type SubscriptionLogUncheckedUpdateManyWithoutSubscriptionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  purchasedPlanId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   action?: Prisma.EnumSubscriptionActionFieldUpdateOperationsInput | $Enums.SubscriptionAction
   status?: Prisma.EnumSubscriptionStatusFieldUpdateOperationsInput | $Enums.SubscriptionStatus
   period?: Prisma.EnumFixedPeriodFieldUpdateOperationsInput | $Enums.FixedPeriod
@@ -655,10 +941,40 @@ export type SubscriptionLogUncheckedUpdateManyWithoutSubscriptionInput = {
 }
 
 
+/**
+ * Count Type SubscriptionLogCountOutputType
+ */
+
+export type SubscriptionLogCountOutputType = {
+  offerRewards: number
+}
+
+export type SubscriptionLogCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  offerRewards?: boolean | SubscriptionLogCountOutputTypeCountOfferRewardsArgs
+}
+
+/**
+ * SubscriptionLogCountOutputType without action
+ */
+export type SubscriptionLogCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SubscriptionLogCountOutputType
+   */
+  select?: Prisma.SubscriptionLogCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * SubscriptionLogCountOutputType without action
+ */
+export type SubscriptionLogCountOutputTypeCountOfferRewardsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.OfferRewardWhereInput
+}
+
 
 export type SubscriptionLogSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   subscriptionId?: boolean
+  purchasedPlanId?: boolean
   action?: boolean
   status?: boolean
   period?: boolean
@@ -667,12 +983,16 @@ export type SubscriptionLogSelect<ExtArgs extends runtime.Types.Extensions.Inter
   createdAt?: boolean
   updatedAt?: boolean
   subscription?: boolean | Prisma.SubscriptionDefaultArgs<ExtArgs>
+  purchasedPlan?: boolean | Prisma.SubscriptionLog$purchasedPlanArgs<ExtArgs>
   invoice?: boolean | Prisma.SubscriptionLog$invoiceArgs<ExtArgs>
+  offerRewards?: boolean | Prisma.SubscriptionLog$offerRewardsArgs<ExtArgs>
+  _count?: boolean | Prisma.SubscriptionLogCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["subscriptionLog"]>
 
 export type SubscriptionLogSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   subscriptionId?: boolean
+  purchasedPlanId?: boolean
   action?: boolean
   status?: boolean
   period?: boolean
@@ -681,11 +1001,13 @@ export type SubscriptionLogSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   createdAt?: boolean
   updatedAt?: boolean
   subscription?: boolean | Prisma.SubscriptionDefaultArgs<ExtArgs>
+  purchasedPlan?: boolean | Prisma.SubscriptionLog$purchasedPlanArgs<ExtArgs>
 }, ExtArgs["result"]["subscriptionLog"]>
 
 export type SubscriptionLogSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   subscriptionId?: boolean
+  purchasedPlanId?: boolean
   action?: boolean
   status?: boolean
   period?: boolean
@@ -694,11 +1016,13 @@ export type SubscriptionLogSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   createdAt?: boolean
   updatedAt?: boolean
   subscription?: boolean | Prisma.SubscriptionDefaultArgs<ExtArgs>
+  purchasedPlan?: boolean | Prisma.SubscriptionLog$purchasedPlanArgs<ExtArgs>
 }, ExtArgs["result"]["subscriptionLog"]>
 
 export type SubscriptionLogSelectScalar = {
   id?: boolean
   subscriptionId?: boolean
+  purchasedPlanId?: boolean
   action?: boolean
   status?: boolean
   period?: boolean
@@ -708,27 +1032,35 @@ export type SubscriptionLogSelectScalar = {
   updatedAt?: boolean
 }
 
-export type SubscriptionLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "subscriptionId" | "action" | "status" | "period" | "startDate" | "endDate" | "createdAt" | "updatedAt", ExtArgs["result"]["subscriptionLog"]>
+export type SubscriptionLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "subscriptionId" | "purchasedPlanId" | "action" | "status" | "period" | "startDate" | "endDate" | "createdAt" | "updatedAt", ExtArgs["result"]["subscriptionLog"]>
 export type SubscriptionLogInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   subscription?: boolean | Prisma.SubscriptionDefaultArgs<ExtArgs>
+  purchasedPlan?: boolean | Prisma.SubscriptionLog$purchasedPlanArgs<ExtArgs>
   invoice?: boolean | Prisma.SubscriptionLog$invoiceArgs<ExtArgs>
+  offerRewards?: boolean | Prisma.SubscriptionLog$offerRewardsArgs<ExtArgs>
+  _count?: boolean | Prisma.SubscriptionLogCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type SubscriptionLogIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   subscription?: boolean | Prisma.SubscriptionDefaultArgs<ExtArgs>
+  purchasedPlan?: boolean | Prisma.SubscriptionLog$purchasedPlanArgs<ExtArgs>
 }
 export type SubscriptionLogIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   subscription?: boolean | Prisma.SubscriptionDefaultArgs<ExtArgs>
+  purchasedPlan?: boolean | Prisma.SubscriptionLog$purchasedPlanArgs<ExtArgs>
 }
 
 export type $SubscriptionLogPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "SubscriptionLog"
   objects: {
     subscription: Prisma.$SubscriptionPayload<ExtArgs>
+    purchasedPlan: Prisma.$SubscriptionPlanPayload<ExtArgs> | null
     invoice: Prisma.$InvoicePayload<ExtArgs> | null
+    offerRewards: Prisma.$OfferRewardPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     subscriptionId: string
+    purchasedPlanId: string | null
     action: $Enums.SubscriptionAction
     status: $Enums.SubscriptionStatus
     period: $Enums.FixedPeriod
@@ -1131,7 +1463,9 @@ readonly fields: SubscriptionLogFieldRefs;
 export interface Prisma__SubscriptionLogClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   subscription<T extends Prisma.SubscriptionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SubscriptionDefaultArgs<ExtArgs>>): Prisma.Prisma__SubscriptionClient<runtime.Types.Result.GetResult<Prisma.$SubscriptionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  purchasedPlan<T extends Prisma.SubscriptionLog$purchasedPlanArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SubscriptionLog$purchasedPlanArgs<ExtArgs>>): Prisma.Prisma__SubscriptionPlanClient<runtime.Types.Result.GetResult<Prisma.$SubscriptionPlanPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   invoice<T extends Prisma.SubscriptionLog$invoiceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SubscriptionLog$invoiceArgs<ExtArgs>>): Prisma.Prisma__InvoiceClient<runtime.Types.Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  offerRewards<T extends Prisma.SubscriptionLog$offerRewardsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SubscriptionLog$offerRewardsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OfferRewardPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1163,6 +1497,7 @@ export interface Prisma__SubscriptionLogClient<T, Null = never, ExtArgs extends 
 export interface SubscriptionLogFieldRefs {
   readonly id: Prisma.FieldRef<"SubscriptionLog", 'String'>
   readonly subscriptionId: Prisma.FieldRef<"SubscriptionLog", 'String'>
+  readonly purchasedPlanId: Prisma.FieldRef<"SubscriptionLog", 'String'>
   readonly action: Prisma.FieldRef<"SubscriptionLog", 'SubscriptionAction'>
   readonly status: Prisma.FieldRef<"SubscriptionLog", 'SubscriptionStatus'>
   readonly period: Prisma.FieldRef<"SubscriptionLog", 'FixedPeriod'>
@@ -1571,6 +1906,25 @@ export type SubscriptionLogDeleteManyArgs<ExtArgs extends runtime.Types.Extensio
 }
 
 /**
+ * SubscriptionLog.purchasedPlan
+ */
+export type SubscriptionLog$purchasedPlanArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SubscriptionPlan
+   */
+  select?: Prisma.SubscriptionPlanSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SubscriptionPlan
+   */
+  omit?: Prisma.SubscriptionPlanOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SubscriptionPlanInclude<ExtArgs> | null
+  where?: Prisma.SubscriptionPlanWhereInput
+}
+
+/**
  * SubscriptionLog.invoice
  */
 export type SubscriptionLog$invoiceArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1587,6 +1941,30 @@ export type SubscriptionLog$invoiceArgs<ExtArgs extends runtime.Types.Extensions
    */
   include?: Prisma.InvoiceInclude<ExtArgs> | null
   where?: Prisma.InvoiceWhereInput
+}
+
+/**
+ * SubscriptionLog.offerRewards
+ */
+export type SubscriptionLog$offerRewardsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the OfferReward
+   */
+  select?: Prisma.OfferRewardSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the OfferReward
+   */
+  omit?: Prisma.OfferRewardOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OfferRewardInclude<ExtArgs> | null
+  where?: Prisma.OfferRewardWhereInput
+  orderBy?: Prisma.OfferRewardOrderByWithRelationInput | Prisma.OfferRewardOrderByWithRelationInput[]
+  cursor?: Prisma.OfferRewardWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.OfferRewardScalarFieldEnum | Prisma.OfferRewardScalarFieldEnum[]
 }
 
 /**

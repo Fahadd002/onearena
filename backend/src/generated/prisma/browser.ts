@@ -18,6 +18,31 @@ export { Prisma }
 export * as $Enums from './enums'
 export * from './enums';
 /**
+ * Model AccountsGroup
+ * 
+ */
+export type AccountsGroup = Prisma.AccountsGroupModel
+/**
+ * Model AccountsSubGroup
+ * 
+ */
+export type AccountsSubGroup = Prisma.AccountsSubGroupModel
+/**
+ * Model AccountsControl
+ * 
+ */
+export type AccountsControl = Prisma.AccountsControlModel
+/**
+ * Model AccountsSubsidiary
+ * 
+ */
+export type AccountsSubsidiary = Prisma.AccountsSubsidiaryModel
+/**
+ * Model SetupAccounts
+ * 
+ */
+export type SetupAccounts = Prisma.SetupAccountsModel
+/**
  * Model Booking
  * 
  */
@@ -32,6 +57,16 @@ export type BookingSlot = Prisma.BookingSlotModel
  * 
  */
 export type TurfCategory = Prisma.TurfCategoryModel
+/**
+ * Model NumberingCounter
+ * 
+ */
+export type NumberingCounter = Prisma.NumberingCounterModel
+/**
+ * Model TurfNumberingCounter
+ * 
+ */
+export type TurfNumberingCounter = Prisma.TurfNumberingCounterModel
 /**
  * Model Facility
  * 
@@ -48,6 +83,11 @@ export type PackageFacility = Prisma.PackageFacilityModel
  */
 export type TurfFacility = Prisma.TurfFacilityModel
 /**
+ * Model Feature
+ * 
+ */
+export type Feature = Prisma.FeatureModel
+/**
  * Model Invoice
  * 
  */
@@ -58,20 +98,40 @@ export type Invoice = Prisma.InvoiceModel
  */
 export type Payment = Prisma.PaymentModel
 /**
- * Model NumberingCounter
- * 
- */
-export type NumberingCounter = Prisma.NumberingCounterModel
-/**
  * Model Refund
  * 
  */
 export type Refund = Prisma.RefundModel
 /**
- * Model ManagerProfile
+ * Model GatewayCharge
  * 
  */
-export type ManagerProfile = Prisma.ManagerProfileModel
+export type GatewayCharge = Prisma.GatewayChargeModel
+/**
+ * Model SSLCommerzTransaction
+ * 
+ */
+export type SSLCommerzTransaction = Prisma.SSLCommerzTransactionModel
+/**
+ * Model Division
+ * 
+ */
+export type Division = Prisma.DivisionModel
+/**
+ * Model District
+ * 
+ */
+export type District = Prisma.DistrictModel
+/**
+ * Model Thana
+ * 
+ */
+export type Thana = Prisma.ThanaModel
+/**
+ * Model Area
+ * 
+ */
+export type Area = Prisma.AreaModel
 /**
  * Model TurfManager
  * 
@@ -82,6 +142,26 @@ export type TurfManager = Prisma.TurfManagerModel
  * 
  */
 export type ManagerPermissionGrant = Prisma.ManagerPermissionGrantModel
+/**
+ * Model Offer
+ * 
+ */
+export type Offer = Prisma.OfferModel
+/**
+ * Model OfferDetail
+ * 
+ */
+export type OfferDetail = Prisma.OfferDetailModel
+/**
+ * Model InvoiceOffer
+ * 
+ */
+export type InvoiceOffer = Prisma.InvoiceOfferModel
+/**
+ * Model OfferReward
+ * 
+ */
+export type OfferReward = Prisma.OfferRewardModel
 /**
  * Model OwnerProfile
  * 
@@ -137,11 +217,6 @@ export type Review = Prisma.ReviewModel
  * 
  */
 export type ReviewReply = Prisma.ReviewReplyModel
-/**
- * Model Feature
- * 
- */
-export type Feature = Prisma.FeatureModel
 /**
  * Model SubscriptionPlan
  * 

@@ -29,6 +29,15 @@ export const UserStatus = {
 export type UserStatus = (typeof UserStatus)[keyof typeof UserStatus]
 
 
+export const Gender = {
+  MALE: 'MALE',
+  FEMALE: 'FEMALE',
+  OTHER: 'OTHER'
+} as const
+
+export type Gender = (typeof Gender)[keyof typeof Gender]
+
+
 export const OwnerVerificationStatus = {
   CREATED: 'CREATED',
   PENDING: 'PENDING',
@@ -40,29 +49,12 @@ export const OwnerVerificationStatus = {
 export type OwnerVerificationStatus = (typeof OwnerVerificationStatus)[keyof typeof OwnerVerificationStatus]
 
 
-export const Gender = {
-  MALE: 'MALE',
-  FEMALE: 'FEMALE'
-} as const
-
-export type Gender = (typeof Gender)[keyof typeof Gender]
-
-
 export const TurfStatus = {
   ACTIVE: 'ACTIVE',
-  INACTIVE: 'INACTIVE',
-  REJECTED: 'REJECTED'
+  INACTIVE: 'INACTIVE'
 } as const
 
 export type TurfStatus = (typeof TurfStatus)[keyof typeof TurfStatus]
-
-
-export const PaymentProvider = {
-  STRIPE: 'STRIPE',
-  MANUAL: 'MANUAL'
-} as const
-
-export type PaymentProvider = (typeof PaymentProvider)[keyof typeof PaymentProvider]
 
 
 export const PaymentEventStatus = {
@@ -75,20 +67,11 @@ export type PaymentEventStatus = (typeof PaymentEventStatus)[keyof typeof Paymen
 
 
 export const ManagerPermission = {
-  TURF_VIEW: 'TURF_VIEW',
-  TURF_CREATE: 'TURF_CREATE',
-  TURF_UPDATE: 'TURF_UPDATE',
-  TURF_DELETE: 'TURF_DELETE',
-  SLOT_VIEW: 'SLOT_VIEW',
+  TURF_MANAGE: 'TURF_MANAGE',
   SLOT_MANAGE: 'SLOT_MANAGE',
-  BOOKING_VIEW: 'BOOKING_VIEW',
   BOOKING_MANAGE: 'BOOKING_MANAGE',
-  FACILITY_VIEW: 'FACILITY_VIEW',
-  FACILITY_MANAGE: 'FACILITY_MANAGE',
-  PACKAGE_VIEW: 'PACKAGE_VIEW',
-  PACKAGE_MANAGE: 'PACKAGE_MANAGE',
-  REVIEW_VIEW: 'REVIEW_VIEW',
-  REVIEW_MANAGE: 'REVIEW_MANAGE'
+  REVIEW_MANAGE: 'REVIEW_MANAGE',
+  SHOW_LEDGER: 'SHOW_LEDGER'
 } as const
 
 export type ManagerPermission = (typeof ManagerPermission)[keyof typeof ManagerPermission]
@@ -143,6 +126,17 @@ export const FixedPeriod = {
 export type FixedPeriod = (typeof FixedPeriod)[keyof typeof FixedPeriod]
 
 
+export const IpnStatus = {
+  VALID: 'VALID',
+  FAILED: 'FAILED',
+  CANCELLED: 'CANCELLED',
+  EXPIRED: 'EXPIRED',
+  UNATTEMPTED: 'UNATTEMPTED'
+} as const
+
+export type IpnStatus = (typeof IpnStatus)[keyof typeof IpnStatus]
+
+
 export const SlotSatus = {
   AVAILABLE: 'AVAILABLE',
   WAITLIST: 'WAITLIST',
@@ -170,10 +164,18 @@ export const PaymentMethod = {
   ROKET: 'ROKET',
   NAGAD: 'NAGAD',
   CASH: 'CASH',
-  OTHERS: 'OTHERS'
+  SSL_COMMERZ: 'SSL_COMMERZ'
 } as const
 
 export type PaymentMethod = (typeof PaymentMethod)[keyof typeof PaymentMethod]
+
+
+export const ChargeMode = {
+  P: 'P',
+  F: 'F'
+} as const
+
+export type ChargeMode = (typeof ChargeMode)[keyof typeof ChargeMode]
 
 
 export const PaymentType = {
@@ -248,3 +250,92 @@ export const FeatureType = {
 } as const
 
 export type FeatureType = (typeof FeatureType)[keyof typeof FeatureType]
+
+
+export const DiscountType = {
+  PERCENTAGE: 'PERCENTAGE',
+  FIXED_AMOUNT: 'FIXED_AMOUNT'
+} as const
+
+export type DiscountType = (typeof DiscountType)[keyof typeof DiscountType]
+
+
+export const OfferDeclaredBy = {
+  SUPER_ADMIN: 'SUPER_ADMIN',
+  OWNER: 'OWNER'
+} as const
+
+export type OfferDeclaredBy = (typeof OfferDeclaredBy)[keyof typeof OfferDeclaredBy]
+
+
+export const OfferAudience = {
+  OWNER: 'OWNER',
+  USER: 'USER'
+} as const
+
+export type OfferAudience = (typeof OfferAudience)[keyof typeof OfferAudience]
+
+
+export const OfferOn = {
+  SUBSCRIPTION: 'SUBSCRIPTION',
+  BOOKING: 'BOOKING'
+} as const
+
+export type OfferOn = (typeof OfferOn)[keyof typeof OfferOn]
+
+
+export const OfferBenefitType = {
+  DISCOUNT: 'DISCOUNT',
+  GIFT: 'GIFT',
+  FREE_BOOKING: 'FREE_BOOKING',
+  FREE_SUBSCRIPTION: 'FREE_SUBSCRIPTION'
+} as const
+
+export type OfferBenefitType = (typeof OfferBenefitType)[keyof typeof OfferBenefitType]
+
+
+export const OfferDiscountType = {
+  FIXED: 'FIXED',
+  PERCENTAGE: 'PERCENTAGE'
+} as const
+
+export type OfferDiscountType = (typeof OfferDiscountType)[keyof typeof OfferDiscountType]
+
+
+export const OfferEligibilityType = {
+  ALL_USERS: 'ALL_USERS',
+  FIRST_BOOKING: 'FIRST_BOOKING',
+  FIRST_SUBSCRIPTION: 'FIRST_SUBSCRIPTION',
+  MINIMUM_MONTHS_SUBSCRIPTION: 'MINIMUM_MONTHS_SUBSCRIPTION',
+  MINIMUM_BOOKINGS: 'MINIMUM_BOOKINGS'
+} as const
+
+export type OfferEligibilityType = (typeof OfferEligibilityType)[keyof typeof OfferEligibilityType]
+
+
+export const OfferStatus = {
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE'
+} as const
+
+export type OfferStatus = (typeof OfferStatus)[keyof typeof OfferStatus]
+
+
+export const InvoiceOfferStatus = {
+  RESERVED: 'RESERVED',
+  APPLIED: 'APPLIED',
+  REDEEMED: 'REDEEMED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type InvoiceOfferStatus = (typeof InvoiceOfferStatus)[keyof typeof InvoiceOfferStatus]
+
+
+export const OfferRewardStatus = {
+  EARNED: 'EARNED',
+  CLAIMED: 'CLAIMED',
+  FULFILLED: 'FULFILLED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type OfferRewardStatus = (typeof OfferRewardStatus)[keyof typeof OfferRewardStatus]

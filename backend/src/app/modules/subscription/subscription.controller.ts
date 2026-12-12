@@ -12,7 +12,7 @@ import {
 } from '@nestjs/common';
 import { Response } from 'express';
 import httpStatus from 'http-status';
-import { FixedPeriod, SubscriptionStatus, UserRole, FeatureType, PaymentMethod } from '../../../generated/prisma/enums';
+import { FixedPeriod, SubscriptionStatus, UserRole, FeatureType } from '../../../generated/prisma/enums';
 import { SubscriptionService } from './subscription.service';
 import { CurrentUser } from '../../../common/decorators/current-user.decorator';
 import { AuthRoles } from '../../../common/decorators/auth-roles.decorator';
@@ -20,7 +20,9 @@ import { CheckAuthGuard } from '../../../common/guards/check-auth.guard';
 import sendResponse from '../../../shared/sendResponse';
 import { IRequestUser } from '../../interfaces/requestUser.interface';
 
-@Controller('/api/v1')
+import config from '../../../config/index';
+
+@Controller(config.apiPrefix)
 export class SubscriptionController {
   constructor(
     private subscriptionService: SubscriptionService
@@ -68,7 +70,7 @@ export class SubscriptionController {
       isFreeTrialAllowed?: boolean;
       freeTrialDuration?: number;
       features: Array<{ name: string; description?: string; type: FeatureType; key?: string }>;
-      prices: { period: FixedPeriod; price: number }[];
+      prices: { period: FixedPeriod; price: number; allowGatewayCharge?: boolean }[];
     },
     @Res() res: Response,
   ) {
@@ -95,6 +97,7 @@ export class SubscriptionController {
       freeTrialDuration?: number;
       features?: Array<{ id?: string; name: string; description?: string; type: FeatureType; key?: string }>;
       active?: boolean;
+      prices?: { period: FixedPeriod; price: number; allowGatewayCharge?: boolean }[];
     },
     @Res() res: Response,
   ) {
@@ -131,6 +134,17 @@ export class SubscriptionController {
     });
   }
 
+  @Get('subscription-plans/free-trial')
+  async getFreeTrialInfo(@Res() res: Response) {
+    const data = await this.subscriptionService.getFreeTrialInfo();
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: 'Free trial availability retrieved successfully',
+      data,
+    });
+  }
+
   @Get('subscription-plans/:planId')
   async getPlan(@Param('planId') planId: string, @Res() res: Response) {
     const plan = await this.subscriptionService.getPlanById(planId);
@@ -139,6 +153,27 @@ export class SubscriptionController {
       success: true,
       message: 'Subscription plan retrieved successfully',
       data: plan,
+    });
+  }
+
+  @Get('subscription-logs')
+  @AuthRoles(UserRole.SUPER_ADMIN)
+  @UseGuards(CheckAuthGuard)
+  async getAllSubscriptionLogs(
+    @Query('page') page: string,
+    @Query('limit') limit: string,
+    @Query('search') search: string,
+    @Res() res: Response,
+  ) {
+    const result = await this.subscriptionService.getAllSubscriptionLogs({
+      page: Number(page), limit: Number(limit), search,
+    });
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: 'Subscription logs retrieved successfully',
+      data: result.data,
+      meta: result.meta,
     });
   }
 
@@ -254,23 +289,4 @@ export class SubscriptionController {
     });
   }
 
-  @Patch('subscriptions/:subscriptionId')
-  @AuthRoles(UserRole.ADMIN)
-  @UseGuards(CheckAuthGuard)
-  async updateSubscription(
-    @Param('subscriptionId') subscriptionId: string,
-    @Body() body: { period: FixedPeriod; planId?: string; status?: SubscriptionStatus; paymentMethod?: PaymentMethod; providerTransactionId?: string; payerMobileNumber?: string },
-    @Res() res: Response,
-  ) {
-    const subscription = await this.subscriptionService.updateSubscription(
-      subscriptionId,
-      body,
-    );
-    sendResponse(res, {
-      statusCode: httpStatus.OK,
-      success: true,
-      message: 'Owner subscription updated successfully',
-      data: subscription,
-    });
-  }
 }

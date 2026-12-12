@@ -4,7 +4,9 @@ import status from 'http-status';
 import sendResponse from '../../../shared/sendResponse';
 import { UserService } from './user.service';
 
-@Controller('api/v1/user-dropdown')
+import config from '../../../config/index';
+
+@Controller(`${config.apiPrefix}/user-dropdown`)
 export class UserDropdownController {
   constructor(private readonly service: UserService) {}
 

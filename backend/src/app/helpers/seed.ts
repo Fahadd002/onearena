@@ -1,11 +1,14 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { randomBytes, randomUUID } from 'crypto';
 import { hashPassword } from 'better-auth/crypto';
 import prisma from '../../shared/prisma';
 import {
   UserStatus,
   UserRole,
-  FeatureType,
   FixedPeriod,
+  PaymentMethod,
+  ChargeMode,
 } from '../../generated/prisma/enums';
 
 const CATEGORIES = [
@@ -35,6 +38,14 @@ const FACILITIES = [
   '⚽ Sports Equipment',
 ];
 
+const GATEWAY_CHARGES = [
+  {
+    paymentMethod: PaymentMethod.SSL_COMMERZ,
+    chargeMode: ChargeMode.P,
+    chargeValue: 2.5,
+  },
+];
+
 const SUBSCRIPTION_PLANS = [
   {
     name: '🥈 Silver',
@@ -49,12 +60,7 @@ const SUBSCRIPTION_PLANS = [
       { period: FixedPeriod.HALF_YEARLY, price: 9999 },
       { period: FixedPeriod.YEARLY, price: 19999 },
     ],
-    features: [
-      { name: '3 Turf Listings', description: 'List up to 3 turfs on the marketplace', type: FeatureType.GENERAL },
-      { name: 'Advanced Analytics', description: 'View booking trends and revenue reports', type: FeatureType.PREMIUM, key: 'silver_analytics' },
-      { name: 'Priority Support', description: 'Faster response times for support tickets', type: FeatureType.PREMIUM, key: 'silver_priority_support' },
-      { name: '14-Day Free Trial', description: 'Try premium features free for 14 days', type: FeatureType.PREMIUM, key: 'silver_free_trial' },
-    ],
+    features: [],
   },
   {
     name: '🥇 Gold',
@@ -69,14 +75,7 @@ const SUBSCRIPTION_PLANS = [
       { period: FixedPeriod.HALF_YEARLY, price: 24999 },
       { period: FixedPeriod.YEARLY, price: 49999 },
     ],
-    features: [
-      { name: '10 Turf Listings', description: 'List up to 10 turfs on the marketplace', type: FeatureType.GENERAL },
-      { name: 'Advanced Analytics', description: 'View booking trends and revenue reports', type: FeatureType.PREMIUM, key: 'gold_analytics' },
-      { name: 'Priority Support', description: 'Faster response times for support tickets', type: FeatureType.PREMIUM, key: 'gold_priority_support' },
-      { name: 'Custom Branding', description: 'Customize your owner landing page', type: FeatureType.PREMIUM, key: 'gold_custom_branding' },
-      { name: 'API Access', description: 'Integrate with external systems', type: FeatureType.PREMIUM, key: 'gold_api_access' },
-      { name: '14-Day Free Trial', description: 'Try premium features free for 14 days', type: FeatureType.PREMIUM, key: 'gold_free_trial' },
-    ],
+    features: [],
   },
   {
     name: '💎 Platinum',
@@ -91,18 +90,83 @@ const SUBSCRIPTION_PLANS = [
       { period: FixedPeriod.HALF_YEARLY, price: 49999 },
       { period: FixedPeriod.YEARLY, price: 99999 },
     ],
-    features: [
-      { name: '50 Turf Listings', description: 'List up to 50 turfs on the marketplace', type: FeatureType.GENERAL },
-      { name: 'Advanced Analytics', description: 'View booking trends and revenue reports', type: FeatureType.PREMIUM, key: 'platinum_analytics' },
-      { name: '24/7 Priority Support', description: 'Round-the-clock dedicated support', type: FeatureType.PREMIUM, key: 'platinum_priority_support' },
-      { name: 'Custom Branding', description: 'Customize your owner landing page', type: FeatureType.PREMIUM, key: 'platinum_custom_branding' },
-      { name: 'API Access', description: 'Integrate with external systems', type: FeatureType.PREMIUM, key: 'platinum_api_access' },
-      { name: 'White Label', description: 'Remove OneArena branding', type: FeatureType.PREMIUM, key: 'platinum_white_label' },
-      { name: 'Dedicated Account Manager', description: 'Personal account manager for your business', type: FeatureType.PREMIUM, key: 'platinum_account_manager' },
-      { name: '14-Day Free Trial', description: 'Try premium features free for 14 days', type: FeatureType.PREMIUM, key: 'platinum_free_trial' },
-    ],
+    features: [],
   },
 ];
+
+const DATA_PATH = path.resolve(
+  process.cwd(),
+  'src/data/bangladesh-locations/bd_locations.json',
+);
+
+interface DatasetArea {
+  id: number;
+  code: string;
+  name: string;
+  bnName: string;
+  slug: string;
+  postalCode: string;
+  latitude: number;
+  longitude: number;
+  isActive: boolean;
+}
+
+interface DatasetThana {
+  id: number;
+  code: string;
+  name: string;
+  bnName: string;
+  slug: string;
+  postalCode: string;
+  latitude: number;
+  longitude: number;
+  isActive: boolean;
+  type: 'upazila' | 'thana';
+  parentUpazilaId?: string;
+  areas: DatasetArea[];
+}
+
+interface DatasetDistrict {
+  id: number;
+  code: string;
+  name: string;
+  bnName: string;
+  slug: string;
+  postalCode: string;
+  latitude: number;
+  longitude: number;
+  isActive: boolean;
+  upazilas: DatasetThana[];
+}
+
+interface DatasetDivision {
+  id: number;
+  code: string;
+  name: string;
+  bnName: string;
+  slug: string;
+  isActive: boolean;
+  districts: DatasetDistrict[];
+}
+
+interface Dataset {
+  version: string;
+  generatedAt: string;
+  country: { id: number; code: string; name: string; bnName: string };
+  divisions: DatasetDivision[];
+}
+
+function dedupAreas(areas: DatasetArea[]): DatasetArea[] {
+  const seen = new Set<string>();
+  const result: DatasetArea[] = [];
+  for (const area of areas) {
+    const key = area.name.trim().toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push(area);
+  }
+  return result;
+}
 
 async function createOrUpdateUser(
   email: string,
@@ -161,9 +225,122 @@ async function createSession(userId: string) {
   });
 }
 
+export async function seedLocations() {
+  try {
+    console.log('📖 Reading Bangladesh locations dataset...');
+    let raw: string;
+    try {
+      raw = fs.readFileSync(DATA_PATH, 'utf-8');
+    } catch (err) {
+      if (err instanceof Error && 'code' in err && err.code === 'ENOENT') {
+        console.warn(`Location dataset not found at ${DATA_PATH}; skipping locations and preserving existing records.`);
+        return;
+      }
+      throw err;
+    }
+    const data: Dataset = JSON.parse(raw);
+
+    console.log(`📊 Found ${data.divisions.length} divisions in dataset`);
+
+    // Clear existing location data for idempotent seeding
+    await prisma.area.deleteMany();
+    await prisma.thana.deleteMany();
+    await prisma.district.deleteMany();
+    await prisma.division.deleteMany();
+
+    let divCount = 0;
+    let distCount = 0;
+    let thanaCount = 0;
+    let areaCount = 0;
+    let areaSkipCount = 0;
+
+    for (const division of data.divisions) {
+      if (!division.name || !division.name.trim()) {
+        console.log(`  ⚠️  Skipping division without name:`, division);
+        continue;
+      }
+      const districtsCreate = division.districts
+          .filter((d) => d.name && d.name.trim())
+          .map((district) => {
+        const thanasCreate = district.upazilas
+          .filter((thana) => thana.name && thana.name.trim())
+          .map((thana) => {
+            const areas = dedupAreas(thana.areas.filter((a) => a.name && a.name.trim()));
+            areaSkipCount += thana.areas.length - areas.length;
+            areaCount += areas.length;
+            thanaCount++;
+            return {
+              code: thana.code,
+              name: thana.name,
+              bnName: thana.bnName,
+              slug: thana.slug,
+              postalCode: thana.postalCode,
+              latitude: thana.latitude,
+              longitude: thana.longitude,
+              isActive: thana.isActive,
+              type: thana.type,
+              parentUpazilaId: null,
+              areas: {
+                create: areas.map((area) => ({
+                  code: area.code,
+                  name: area.name,
+                  bnName: area.bnName,
+                  slug: area.slug,
+                  postalCode: area.postalCode,
+                  latitude: area.latitude,
+                  longitude: area.longitude,
+                  isActive: area.isActive,
+                })),
+              },
+            };
+          });
+        distCount++;
+        return {
+          code: district.code,
+          name: district.name,
+          bnName: district.bnName,
+          slug: district.slug,
+          postalCode: district.postalCode,
+          latitude: district.latitude,
+          longitude: district.longitude,
+          isActive: district.isActive,
+          thanas: {
+            create: thanasCreate,
+          },
+        };
+      });
+
+      await prisma.division.create({
+        data: {
+          code: division.code,
+          name: division.name,
+          bnName: division.bnName,
+          slug: division.slug,
+          isActive: division.isActive,
+          districts: {
+            create: districtsCreate,
+          },
+        },
+      });
+      divCount++;
+
+      console.log(`  ✓ ${division.name} (${division.districts.length} districts)`);
+    }
+
+    console.log('\n✅ Seed complete:');
+    console.log(`   Divisions: ${divCount}`);
+    console.log(`   Districts: ${distCount}`);
+    console.log(`   Thanas/Upazilas: ${thanaCount}`);
+    console.log(`   Areas: ${areaCount} (skipped ${areaSkipCount} duplicates)`);
+  } catch (err) {
+    console.error('❌ Location seed failed:', err);
+    throw err;
+  }
+}
+
 async function seed() {
   try {
-    console.log('🌱 Seeding users with commission rules...');
+    console.log('🌱 Seeding all data...');
 
     // ----- Categories -----
     console.log('📂 Seeding categories...');
@@ -187,6 +364,9 @@ async function seed() {
       console.log(`  ✓ ${name}`);
     }
 
+    // ----- Bangladesh Locations -----
+    await seedLocations();
+
     // ----- Subscription Plans -----
     console.log('💳 Seeding subscription plans...');
     for (const planData of SUBSCRIPTION_PLANS) {
@@ -206,7 +386,6 @@ async function seed() {
       }
       console.log(`  ✓ ${plan.name}`);
 
-      // Seed prices
       for (const price of prices) {
         await prisma.subscriptionPrice.upsert({
           where: {
@@ -223,26 +402,27 @@ async function seed() {
           },
         });
       }
+    }
 
-      // Seed features
-      for (const feature of features) {
-        await prisma.feature.upsert({
-          where: {
-            name_planId: {
-              name: feature.name,
-              planId: planRecord.id,
-            },
-          },
-          update: { description: feature.description, type: feature.type, key: feature.key },
-          create: {
-            name: feature.name,
-            description: feature.description,
-            type: feature.type,
-            key: feature.key,
-            planId: planRecord.id,
+    // ----- Gateway Charges -----
+    console.log('💳 Seeding gateway charges...');
+    for (const charge of GATEWAY_CHARGES) {
+      const existingCharge = await prisma.gatewayCharge.findFirst({
+        where: { paymentMethod: charge.paymentMethod },
+      });
+
+      if (existingCharge) {
+        await prisma.gatewayCharge.update({
+          where: { id: existingCharge.id },
+          data: {
+            chargeMode: charge.chargeMode,
+            chargeValue: charge.chargeValue,
           },
         });
+      } else {
+        await prisma.gatewayCharge.create({ data: charge });
       }
+      console.log(`  ✓ ${charge.paymentMethod} (${charge.chargeMode} ${charge.chargeValue})`);
     }
 
     // ----- Super Admin -----
@@ -285,9 +465,12 @@ async function seed() {
 
   } catch (err) {
     console.error('❌ Seed failed:', err);
+    process.exit(1);
   } finally {
     await prisma.$disconnect();
   }
 }
 
-seed();
+if (require.main === module) {
+  void seed();
+}

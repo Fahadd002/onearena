@@ -10,6 +10,7 @@ import {
   PaymentMethod,
   InvoiceFor,
   InvoiceStatus,
+  ManagerPermission,
 } from '../../../generated/prisma/enums';
 import AppError from '../../../config/errorHelpers/AppError';
 import prisma from '../../../shared/prisma';
@@ -29,6 +30,8 @@ import {
   computeInvoiceTotals,
   filterSuccessfulPayments,
 } from '../../helpers/invoice-payment.helper';
+import { randomBytes } from 'crypto';
+import { OfferBenefitInput, OfferService } from '../offer/offer.service';
 
 export interface BookingSlotPayload {
   slotId: string;
@@ -41,7 +44,10 @@ export interface BookingSlotPayload {
 export interface BookingPayload {
   slots: BookingSlotPayload[];
   idempotencyKey: string;
-  mobile?: string;
+  bookingName?: string;
+  bookingPhone?: string;
+  couponCode?: string;
+  freeSlotsToUse?: number;
   advancePayment?: {
     method: string;
     senderMobile: string;
@@ -83,12 +89,13 @@ export class BookingService {
   constructor(
     private readonly invoiceService: InvoiceService,
     private readonly bookingPaymentService: BookingPaymentService,
+    private readonly offerService: OfferService,
   ) { }
 
   private async loadAuthorizedBooking(
     user: IRequestUser,
     bookingId: string,
-    permission: 'BOOKING_VIEW' | 'BOOKING_MANAGE',
+    permission: ManagerPermission,
   ) {
     const booking = await prisma.booking.findUnique({
       where: { id: bookingId },
@@ -128,7 +135,8 @@ export class BookingService {
       userId: string;
       slotIds: string[];
       discountAmount?: number;
-      mobile?: string;
+      bookingName?: string;
+      bookingPhone?: string;
       advancePayment?: {
         method: string;
         amount: number;
@@ -139,7 +147,7 @@ export class BookingService {
       };
     },
   ) {
-    const { userId, slotIds, discountAmount = 0, mobile } = payload;
+    const { userId, slotIds, discountAmount = 0, bookingName, bookingPhone } = payload;
 
     if (!userId) throw new AppError(status.BAD_REQUEST, 'User ID is required');
     if (!Array.isArray(slotIds) || slotIds.length === 0) {
@@ -198,7 +206,7 @@ export class BookingService {
         where: {
           turfId: turf.id,
           managerId: bookedBy.userId,
-          permissions: { some: { permission: 'BOOKING_MANAGE' } },
+          permissions: { some: { permission: ManagerPermission.BOOKING_MANAGE, } },
         },
       });
       if (!hasPermission) throw new AppError(status.FORBIDDEN, 'Not allowed');
@@ -274,7 +282,7 @@ export class BookingService {
     const subtotal = total;
     const finalTotal = subtotal - discount;
 
-    const idempotencyKey = `admin-${bookedBy.userId}-${Math.random().toString(36).slice(2)}`;
+    const idempotencyKey = randomBytes(24).toString('base64url');
 
     try {
       const result = await prisma.$transaction(async (tx) => {
@@ -310,7 +318,7 @@ export class BookingService {
 
         const booking = await tx.booking.create({
           data: {
-            bookingNumber: await nextDocumentNumber(tx, 'BK'),
+            bookingNumber: await nextDocumentNumber(tx, 'BK', turfId),
             userId: targetUser.id,
             bookedById: bookedBy.userId,
             numberOfSlot: uniqueSlotIds.length,
@@ -319,7 +327,8 @@ export class BookingService {
             discountAmount: discount,
             subtotal,
             totalAmount: finalTotal,
-            mobile: mobile?.trim() || targetUser.phoneNumber || null,
+            bookingName: bookingName?.trim() || targetUser.name || null,
+            bookingPhone: bookingPhone?.trim() || targetUser.phoneNumber || null,
             bookingExpiresAt: new Date(
               Date.now() + Number(config.bookingPaymentTimeout ?? 15) * 60000,
             ),
@@ -337,27 +346,27 @@ export class BookingService {
           data: { slotStatus: SlotSatus.BOOKED },
         });
 
-        if (advance) {
-          const advanceAmount = advance.amount;
-          if (advanceAmount > finalTotal) {
-            throw new AppError(
-              status.BAD_REQUEST,
-              'Advance amount cannot exceed the booking total',
-            );
-          }
-          const invoice = await this.invoiceService.createInvoice(tx, {
-            bookingId: booking.id,
-            userId: targetUser.id,
-            invoiceFor: InvoiceFor.U,
-            subtotal: booking.subtotal,
-            discount: booking.discountAmount,
-            totalAmount: booking.totalAmount,
-            paidAmount: advanceAmount,
-            status: advanceAmount >= finalTotal ? InvoiceStatus.PAID : InvoiceStatus.PARTIALLY_PAID,
-            isFullPaid: advanceAmount >= finalTotal,
-          });
+        const advanceAmount = advance?.amount ?? 0;
+        if (advanceAmount > finalTotal) {
+          throw new AppError(
+            status.BAD_REQUEST,
+            'Advance amount cannot exceed the booking total',
+          );
+        }
+        const invoice = await this.invoiceService.createInvoice(tx, {
+          bookingId: booking.id,
+          userId: targetUser.id,
+          invoiceFor: InvoiceFor.U,
+          subtotal: booking.subtotal,
+          discount: booking.discountAmount,
+          totalAmount: booking.totalAmount,
+          paidAmount: advanceAmount,
+          status: advanceAmount >= finalTotal ? InvoiceStatus.PAID : advanceAmount > 0 ? InvoiceStatus.PARTIALLY_PAID : InvoiceStatus.UNPAID,
+          isFullPaid: advanceAmount >= finalTotal,
+        });
 
-          const paymentNumber = await nextDocumentNumber(tx, 'PAY');
+        if (advance) {
+          const paymentNumber = await nextDocumentNumber(tx, 'PAY', turfId);
           await tx.payment.create({
             data: {
               paymentNumber,
@@ -377,10 +386,11 @@ export class BookingService {
           });
         }
 
-        return booking;
+        return { booking, invoice };
       });
 
-      return withSlots(result);
+      void this.invoiceService.sendBookingInvoiceEmail(result.invoice.id);
+      return withSlots(result.booking);
     } catch (error) {
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -417,7 +427,7 @@ export class BookingService {
     }
     const turfId = turfIds[0];
 
-    // Deduplicate slots and normalise mobile once
+    // Deduplicate slots and normalise booking name/phone once
     const uniqueSlots = [
       ...new Map(requestedSlots.map((s) => [s.slotId, s])).values(),
     ];
@@ -427,7 +437,8 @@ export class BookingService {
       }
     }
     const requestedSlotIds = uniqueSlots.map((s) => s.slotId).sort();
-    const normalizedMobile = payload.mobile?.trim() || null;
+    const normalizedBookingName = payload.bookingName?.trim() || null;
+    const normalizedBookingPhone = payload.bookingPhone?.trim() || null;
 
     // Idempotency replay
     const duplicate = await prisma.booking.findUnique({
@@ -445,7 +456,11 @@ export class BookingService {
       const sameSlotSet =
         existingSlotIds.length === requestedSlotIds.length &&
         existingSlotIds.every((id, index) => id === requestedSlotIds[index]);
-      if (!sameSlotSet || (duplicate.mobile ?? null) !== normalizedMobile) {
+      if (
+        !sameSlotSet ||
+        (duplicate.bookingName ?? null) !== normalizedBookingName ||
+        (duplicate.bookingPhone ?? null) !== normalizedBookingPhone
+      ) {
         throw new AppError(
           status.CONFLICT,
           'Idempotency key was already used for a different booking request',
@@ -610,19 +625,54 @@ export class BookingService {
           }
         }
 
-        const total = locked.reduce((sum, slot) => sum + Number(slot.price), 0);
+        const subtotal = locked.reduce((sum, slot) => sum + Number(slot.price), 0);
+
+        // Booking offers: either a coupon code (DISCOUNT/GIFT) or pooled free slots.
+        const couponCode = payload.couponCode?.trim();
+        const freeSlotsRequested = Number(payload.freeSlotsToUse) || 0;
+        if (couponCode && freeSlotsRequested > 0) {
+          throw new AppError(status.BAD_REQUEST, 'Use either an offer code or free slots, not both');
+        }
+
+        let discount = new Prisma.Decimal(0);
+        let appliedOffer: { offerId: string; benefit: OfferBenefitInput } | null = null;
+        let automaticRewardMessage: string | null = null;
+        let automaticReward: { offerId: string; benefitType: string; freeSlotQuantity?: number; giftName?: string; giftQuantity?: number } | null = null;
+        let shouldAwardAutomaticGift = false;
+        if (couponCode) {
+          const resolved = await this.offerService.resolveBookingOffer(
+            user,
+            couponCode,
+            storedSlots.map((slot) => ({
+              turfId: slot.turfId,
+              slotDate: slot.slotDate,
+              price: slot.price,
+            })),
+            tx,
+          );
+          discount = resolved.discount;
+          appliedOffer = { offerId: resolved.offerId, benefit: resolved.benefit };
+        } else if (freeSlotsRequested > 0) {
+          throw new AppError(status.BAD_REQUEST, 'Free slot redemption is not available');
+        } else {
+          shouldAwardAutomaticGift = true;
+        }
+        discount = discount.toDecimalPlaces(2);
+        const totalAmount = new Prisma.Decimal(subtotal).sub(discount);
 
         const booking = await tx.booking.create({
           data: {
-            bookingNumber: await nextDocumentNumber(tx, 'BK'),
+            bookingNumber: await nextDocumentNumber(tx, 'BK', turfId),
             userId: user.userId,
             numberOfSlot: requestedSlotIds.length,
-            baseAmount: total,
+            offerId: appliedOffer?.offerId ?? null,
+            baseAmount: subtotal,
             packageAmount: 0,
-            discountAmount: 0,
-            subtotal: total,
-            totalAmount: total,
-            mobile: normalizedMobile,
+            discountAmount: discount,
+            subtotal,
+            totalAmount,
+            bookingName: normalizedBookingName,
+            bookingPhone: normalizedBookingPhone,
             bookingExpiresAt: new Date(Date.now() + Number(config.bookingPaymentTimeout ?? 15) * 60000,),
             idempotencyKey,
             bookingSlots: {
@@ -637,9 +687,42 @@ export class BookingService {
           data: { slotStatus: SlotSatus.WAITLIST },
         });
 
-        if (advance) {
-          const advanceAmount = advance.amount;
-          if (advanceAmount > total) {
+        if (shouldAwardAutomaticGift) {
+          const giftReward = await this.offerService.awardAutomaticGiftForBooking(
+            tx,
+            user,
+            booking.id,
+          );
+          if (giftReward) {
+            automaticRewardMessage = giftReward.message;
+            automaticReward = {
+              offerId: giftReward.offerId,
+              benefitType: giftReward.benefitType,
+              giftName: giftReward.giftName,
+              giftQuantity: giftReward.giftQuantity,
+            };
+          }
+          const freeSlotReward = await this.offerService.awardAutomaticFreeBookingForBooking(
+            tx,
+            user.userId,
+            booking.id,
+          );
+          if (freeSlotReward) {
+            automaticRewardMessage = automaticRewardMessage
+              ? `${automaticRewardMessage} ${freeSlotReward.message}`
+              : freeSlotReward.message;
+            automaticReward = automaticReward ?? {
+              offerId: freeSlotReward.offerId,
+              benefitType: freeSlotReward.benefitType,
+              freeSlotQuantity: freeSlotReward.freeSlotQuantity,
+            };
+          }
+        }
+
+        const hasOfferApplication = Boolean(appliedOffer);
+        if (advance || hasOfferApplication) {
+          const advanceAmount = advance?.amount ?? 0;
+          if (advanceAmount > Number(totalAmount)) {
             throw new AppError(
               status.BAD_REQUEST,
               'Advance amount cannot exceed the booking total',
@@ -657,23 +740,44 @@ export class BookingService {
             isFullPaid: false,
           });
 
-          await this.bookingPaymentService.createAdvancePayment(
-            {
+          if (appliedOffer) {
+            await this.offerService.createInvoiceSnapshot(tx, {
               invoiceId: invoice.id,
-              amount: advanceAmount,
-              method: advance.method,
-              senderMobile: advance.senderMobile,
-              transactionId: advance.transactionId,
-              idempotencyKey: `advance-${idempotencyKey}`,
-            },
-            tx,
-          );
+              offerId: appliedOffer.offerId,
+              userId: user.userId,
+              benefit: appliedOffer.benefit,
+              subtotal: new Prisma.Decimal(subtotal),
+              discountAmount: discount,
+            });
+          }
+
+          if (advance) {
+            await this.bookingPaymentService.createAdvancePayment(
+              {
+                invoiceId: invoice.id,
+                amount: advanceAmount,
+                method: advance.method,
+                senderMobile: advance.senderMobile,
+                transactionId: advance.transactionId,
+                idempotencyKey: `advance-${idempotencyKey}`,
+              },
+              tx,
+            );
+          }
         }
 
-        return booking;
+        return {
+          booking,
+          rewardMessage: automaticRewardMessage,
+          reward: automaticReward,
+        };
       });
 
-      return withSlots(result);
+      return {
+        ...withSlots(result.booking),
+        rewardMessage: result.rewardMessage,
+        reward: result.reward,
+      };
     } catch (error) {
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -693,13 +797,21 @@ export class BookingService {
           const sameSlotSet =
             existingSlotIds.length === requestedSlotIds.length &&
             existingSlotIds.every((id, index) => id === requestedSlotIds[index]);
-          if (!sameSlotSet || (concurrentDuplicate.mobile ?? null) !== normalizedMobile) {
+          if (
+            !sameSlotSet ||
+            (concurrentDuplicate.bookingName ?? null) !== normalizedBookingName ||
+            (concurrentDuplicate.bookingPhone ?? null) !== normalizedBookingPhone
+          ) {
             throw new AppError(
               status.CONFLICT,
               'Idempotency key was already used for a different booking request',
             );
           }
-          return withSlots(concurrentDuplicate);
+          return {
+            ...withSlots(concurrentDuplicate),
+            rewardMessage: null,
+            reward: null,
+          };
         }
         throw new AppError(status.CONFLICT, 'This turf slot is already booked');
       }
@@ -746,7 +858,7 @@ export class BookingService {
                     managers: {
                       some: {
                         managerId: user.userId,
-                        permissions: { some: { permission: 'BOOKING_VIEW' } },
+                        permissions: { some: { permission: ManagerPermission.BOOKING_MANAGE } },
                       },
                     },
                   },
@@ -844,7 +956,8 @@ export class BookingService {
           },
           { user: { email: { contains: searchTerm, mode: 'insensitive' } } },
           { user: { phoneNumber: { contains: searchTerm, mode: 'insensitive' } } },
-          { mobile: { contains: searchTerm, mode: 'insensitive' } },
+          { bookingName: { contains: searchTerm, mode: 'insensitive' } },
+          { bookingPhone: { contains: searchTerm, mode: 'insensitive' } },
         ],
       });
     }
@@ -863,7 +976,8 @@ export class BookingService {
           id: true,
           bookingNumber: true,
           userId: true,
-          mobile: true,
+          bookingName: true,
+          bookingPhone: true,
           status: true,
           baseAmount: true,
           packageAmount: true,
@@ -928,6 +1042,70 @@ export class BookingService {
               },
             },
           },
+
+          offer: {
+            select: {
+              id: true,
+              name: true,
+              code: true,
+              description: true,
+              benefitType: true,
+              discountType: true,
+              discountValue: true,
+              declaredBy: true,
+              declaredById: true,
+              audience: true,
+              offerOn: true,
+              eligibilityType: true,
+              minimumBookings: true,
+              campaignStarts: true,
+              campaignEnds: true,
+              couponApplicableDateFrom: true,
+              couponApplicableDateTo: true,
+              usageLimit: true,
+              usageLimitPerUser: true,
+              usedCount: true,
+              status: true,
+              giftName: true,
+              giftQuantity: true,
+              freeSlotQuantity: true,
+              declaredByUser: { select: { id: true, name: true, email: true } },
+            },
+          },
+          offerRewards: {
+            include: {
+              offer: {
+                select: {
+                  id: true,
+                  name: true,
+                  code: true,
+                  benefitType: true,
+                  discountType: true,
+                  discountValue: true,
+                  giftName: true,
+                  giftQuantity: true,
+                  freeSlotQuantity: true,
+                  description: true,
+                  declaredBy: true,
+                  declaredById: true,
+                  audience: true,
+                  offerOn: true,
+                  eligibilityType: true,
+                  minimumBookings: true,
+                  campaignStarts: true,
+                  campaignEnds: true,
+                  couponApplicableDateFrom: true,
+                  couponApplicableDateTo: true,
+                  usageLimit: true,
+                  usageLimitPerUser: true,
+                  usedCount: true,
+                  status: true,
+                  declaredByUser: { select: { id: true, name: true, email: true } },
+                },
+              },
+            },
+            orderBy: { createdAt: 'asc' },
+          },
         },
         orderBy: { [sortBy]: sortOrder },
         skip,
@@ -988,7 +1166,8 @@ export class BookingService {
         id: booking.id,
         bookingNumber: booking.bookingNumber,
         userId: booking.userId,
-        mobile: booking.mobile,
+        bookingName: booking.bookingName,
+        bookingPhone: booking.bookingPhone,
         customerName: booking.user?.name ?? null,
         customerPhone: booking.user?.phoneNumber ?? null,
         status: booking.status,
@@ -1005,6 +1184,58 @@ export class BookingService {
         slots,
         slot: slots[0] ?? null,
         invoice,
+        offer: booking.offer
+          ? {
+            id: booking.offer.id,
+            name: booking.offer.name,
+            code: booking.offer.code,
+            benefitType: booking.offer.benefitType,
+            discountType: booking.offer.discountType,
+            discountValue: booking.offer.discountValue?.toString() ?? null,
+            description: booking.offer.description,
+            declaredBy: booking.offer.declaredBy,
+            declaredByUser: booking.offer.declaredByUser,
+            eligibilityType: booking.offer.eligibilityType,
+            minimumBookings: booking.offer.minimumBookings,
+            campaignStarts: booking.offer.campaignStarts,
+            campaignEnds: booking.offer.campaignEnds,
+            couponApplicableDateFrom: booking.offer.couponApplicableDateFrom,
+            couponApplicableDateTo: booking.offer.couponApplicableDateTo,
+            usageLimit: booking.offer.usageLimit,
+            usageLimitPerUser: booking.offer.usageLimitPerUser,
+            usedCount: booking.offer.usedCount,
+            status: booking.offer.status,
+          }
+          : null,
+        offerRewards: (booking.offerRewards ?? []).map((reward) => ({
+          id: reward.id,
+          offerId: reward.offerId,
+          benefitType: reward.benefitType,
+          quantity: reward.quantity,
+          status: reward.status,
+          giftName: reward.giftName,
+          giftQuantity: reward.giftQuantity,
+          monthKey: reward.monthKey,
+          offer: {
+            id: reward.offer.id,
+            name: reward.offer.name,
+            code: reward.offer.code,
+            description: reward.offer.description,
+            benefitType: reward.offer.benefitType,
+            declaredBy: reward.offer.declaredBy,
+            declaredByUser: reward.offer.declaredByUser,
+            eligibilityType: reward.offer.eligibilityType,
+            minimumBookings: reward.offer.minimumBookings,
+            campaignStarts: reward.offer.campaignStarts,
+            campaignEnds: reward.offer.campaignEnds,
+            couponApplicableDateFrom: reward.offer.couponApplicableDateFrom,
+            couponApplicableDateTo: reward.offer.couponApplicableDateTo,
+            usageLimit: reward.offer.usageLimit,
+            usageLimitPerUser: reward.offer.usageLimitPerUser,
+            usedCount: reward.offer.usedCount,
+            status: reward.offer.status,
+          },
+        })),
       };
     });
 
@@ -1026,7 +1257,8 @@ export class BookingService {
         id: true,
         bookingNumber: true,
         userId: true,
-        mobile: true,
+        bookingName: true,
+        bookingPhone: true,
         status: true,
         baseAmount: true,
         packageAmount: true,
@@ -1091,6 +1323,10 @@ export class BookingService {
             },
           },
         },
+
+        offer: {
+          select: { id: true, name: true, code: true, benefitType: true, discountType: true, discountValue: true },
+        },
       },
     });
 
@@ -1112,7 +1348,7 @@ export class BookingService {
           where: {
             turfId: primarySlot.turf.id,
             managerId: user.userId,
-            permissions: { some: { permission: 'BOOKING_VIEW' } },
+            permissions: { some: { permission: ManagerPermission.BOOKING_MANAGE } },
           },
         });
         if (!hasPermission) throw new AppError(status.FORBIDDEN, 'Not allowed');
@@ -1171,7 +1407,8 @@ export class BookingService {
       id: booking.id,
       bookingNumber: booking.bookingNumber,
       userId: booking.userId,
-      mobile: booking.mobile,
+      bookingName: booking.bookingName,
+      bookingPhone: booking.bookingPhone,
       customerName: booking.user?.name ?? null,
       customerPhone: booking.user?.phoneNumber ?? null,
       status: booking.status,
@@ -1188,6 +1425,16 @@ export class BookingService {
       slots,
       slot: slots[0] ?? null,
       invoice,
+      offer: booking.offer
+        ? {
+          id: booking.offer.id,
+          name: booking.offer.name,
+          code: booking.offer.code,
+          benefitType: booking.offer.benefitType,
+          discountType: booking.offer.discountType,
+          discountValue: booking.offer.discountValue?.toString() ?? null,
+        }
+        : null,
     };
   }
 
@@ -1208,7 +1455,7 @@ export class BookingService {
               managers: {
                 some: {
                   managerId: user.userId,
-                  permissions: { some: { permission: 'BOOKING_MANAGE' } },
+                  permissions: { some: { permission: ManagerPermission.BOOKING_MANAGE } },
                 },
               },
             },
@@ -1231,7 +1478,7 @@ export class BookingService {
     bookingId: string,
     payload: { paymentStatus?: string; totalAmount?: number },
   ) {
-    await this.loadAuthorizedBooking(user, bookingId, 'BOOKING_MANAGE');
+    await this.loadAuthorizedBooking(user, bookingId, ManagerPermission.BOOKING_MANAGE,);
 
     const data: Record<string, unknown> = {};
     if (payload.totalAmount !== undefined) {
@@ -1267,6 +1514,10 @@ export class BookingService {
         data: { status: BookingStatus.CANCELLED },
       });
 
+      // Release any reserved offer applications (restores free slots, frees coupon use).
+      await this.offerService.cancelInvoiceOffersForBooking(tx, bookingId);
+      await this.offerService.cancelOfferRewardsForBooking(tx, bookingId);
+
       if (slotIds.length) {
         await tx.turfSlot.updateMany({
           where: { id: { in: slotIds } },
@@ -1278,36 +1529,58 @@ export class BookingService {
     });
   }
 
-  // Expire unpaid bookings
-  async expireUnpaid() {
+  // Expire (delete) unpaid bookings
+  async deleteExpireBooking() {
     const expired = await prisma.booking.findMany({
       where: {
         status: BookingStatus.PREBOOKED,
         bookingExpiresAt: { lte: new Date() },
       },
-      select: { id: true, bookingSlots: { select: { slotId: true } } },
+      select: {
+        id: true,
+        bookingSlots: { select: { slotId: true } },
+        invoice: { select: { id: true, payments: { select: { id: true } } } },
+        refunds: { select: { id: true } },
+      },
     });
 
     if (expired.length === 0) return { count: 0 };
 
+    const bookingIds = expired.map((b) => b.id);
     const slotIds = [
       ...new Set(expired.flatMap((b) => b.bookingSlots.map((bs) => bs.slotId))),
     ];
+    const invoiceIds = expired.map((b) => b.invoice?.id).filter((id): id is string => Boolean(id));
+    const refundIds = expired.flatMap((b) => b.refunds.map((r) => r.id));
+    const paymentIds = expired.flatMap((b) => b.invoice?.payments.map((p) => p.id) ?? []).filter((id): id is string => Boolean(id));
 
     await prisma.$transaction([
-      prisma.booking.updateMany({
-        where: { id: { in: expired.map((b) => b.id) } },
-        data: { status: BookingStatus.CANCELLED },
-      }),
+      // Delete refunds tied to these bookings
+      ...(refundIds.length
+        ? [prisma.refund.deleteMany({ where: { id: { in: refundIds } } })]
+        : []),
 
-      prisma.payment.updateMany({
-        where: {
-          invoice: { bookingId: { in: expired.map((b) => b.id) } },
-          status: PaymentStatus.PROCESSING,
-        },
-        data: { status: PaymentStatus.CANCELLED },
+      // Delete payments tied to these invoices
+      ...(paymentIds.length
+        ? [prisma.payment.deleteMany({ where: { id: { in: paymentIds } } })]
+        : []),
+      // Delete offer applications tied to these invoices (InvoiceOffer.invoice is Restrict)
+      ...(invoiceIds.length
+        ? [prisma.invoiceOffer.deleteMany({ where: { invoiceId: { in: invoiceIds } } })]
+        : []),
+      // Delete invoices tied to these bookings
+      ...(invoiceIds.length
+        ? [prisma.invoice.deleteMany({ where: { id: { in: invoiceIds } } })]
+        : []),
+      // Remove any reward ledger rows tied to these never-confirmed bookings.
+      prisma.offerReward.deleteMany({
+        where: { bookingId: { in: bookingIds } },
       }),
-
+      // Delete bookings (bookingSlots cascade-deleted via relation onDelete)
+      prisma.booking.deleteMany({
+        where: { id: { in: bookingIds } },
+      }),
+      // Release slots back to AVAILABLE
       ...(slotIds.length
         ? [
           prisma.turfSlot.updateMany({
@@ -1330,7 +1603,7 @@ export class BookingService {
     const { booking } = await this.loadAuthorizedBooking(
       user,
       bookingId,
-      'BOOKING_MANAGE',
+      ManagerPermission.BOOKING_MANAGE,
     );
 
     const statusValue = payload.bookingStatus as BookingStatus;
@@ -1367,7 +1640,7 @@ export class BookingService {
     const { booking } = await this.loadAuthorizedBooking(
       user,
       bookingId,
-      'BOOKING_MANAGE',
+      ManagerPermission.BOOKING_MANAGE,
     );
 
     if (booking.status !== BookingStatus.PREBOOKED) {
@@ -1393,7 +1666,7 @@ export class BookingService {
       }
     }
 
-    return prisma.$transaction(async (tx) => {
+    const result = await prisma.$transaction(async (tx) => {
       const updatedBooking = await tx.booking.update({
         where: { id: bookingId },
         data: { status: BookingStatus.CONFIRMED },
@@ -1405,6 +1678,12 @@ export class BookingService {
           data: { slotStatus: SlotSatus.BOOKED },
         });
       }
+
+      const reward = await this.offerService.awardConfirmedBookingRewards(
+        tx,
+        booking.userId,
+        bookingId,
+      );
 
       const existingInvoice = await this.verifyAdvancePayments(
         tx,
@@ -1425,8 +1704,34 @@ export class BookingService {
           isFullPaid: false,
         }));
 
-      return { booking: updatedBooking, invoice };
+      if (invoice.isFullPaid) {
+        await this.offerService.redeemInvoiceOffersForInvoice(tx, invoice.id);
+      }
+
+      const giftReward = await this.offerService.awardAutomaticGiftForBooking(
+        tx,
+        user,
+        bookingId,
+        invoice.id,
+      );
+
+      return {
+        booking: updatedBooking,
+        invoice,
+        rewardMessage: giftReward?.message ?? reward?.message ?? null,
+        reward: giftReward
+          ? {
+            offerId: giftReward.offerId,
+            benefitType: giftReward.benefitType,
+            giftName: giftReward.giftName,
+            giftQuantity: giftReward.giftQuantity,
+          }
+          : reward ?? null,
+      };
     });
+
+    void this.invoiceService.sendBookingInvoiceEmail(result.invoice.id);
+    return result;
   }
 
   /**
@@ -1464,6 +1769,7 @@ export class BookingService {
       where: { id: invoice.id },
       data: {
         paidAmount: totals.paidAmount,
+        totalPaid: totals.totalPaid,
         isFullPaid: totals.isFullPaid,
         status: totals.status,
       },
@@ -1475,7 +1781,7 @@ export class BookingService {
     const { booking } = await this.loadAuthorizedBooking(
       user,
       bookingId,
-      'BOOKING_MANAGE',
+      ManagerPermission.BOOKING_MANAGE,
     );
 
     if (booking.status !== BookingStatus.PREBOOKED) {
@@ -1497,6 +1803,10 @@ export class BookingService {
         where: { invoice: { bookingId }, status: PaymentStatus.PROCESSING },
         data: { status: PaymentStatus.CANCELLED },
       });
+
+      // Release reserved offer applications (restores free slots, frees coupon use).
+      await this.offerService.cancelInvoiceOffersForBooking(tx, bookingId);
+      await this.offerService.cancelOfferRewardsForBooking(tx, bookingId);
 
       if (slotIds.length) {
         await tx.turfSlot.updateMany({
@@ -1524,12 +1834,14 @@ export class BookingService {
       );
     }
 
-    await this.loadAuthorizedBooking(user, bookingId, 'BOOKING_MANAGE');
+    await this.loadAuthorizedBooking(user, bookingId, ManagerPermission.BOOKING_MANAGE,);
 
     await prisma.turfSlot.updateMany({
       where: { id: { in: booking.bookingSlots.map((bs) => bs.slotId) } },
       data: { slotStatus: SlotSatus.PLAYED },
     });
+
+    await this.offerService.recordCompletedBooking(booking.userId, bookingId);
 
     return { bookingId, slotStatus: SlotSatus.PLAYED };
   }
@@ -1561,7 +1873,7 @@ export class BookingService {
       );
     }
 
-    await this.loadAuthorizedBooking(user, bookingId, 'BOOKING_MANAGE');
+    await this.loadAuthorizedBooking(user, bookingId, ManagerPermission.BOOKING_MANAGE,);
 
     const slotIds = booking.bookingSlots.map((bs) => bs.slotId);
 
@@ -1605,7 +1917,7 @@ export class BookingService {
       );
     }
 
-    return prisma.$transaction(async (tx) => {
+    const result = await prisma.$transaction(async (tx) => {
       const updatedBooking = await tx.booking.update({
         where: { id: bookingId },
         data: { status: BookingStatus.CONFIRMED },
@@ -1617,6 +1929,12 @@ export class BookingService {
           data: { slotStatus: SlotSatus.BOOKED },
         });
       }
+
+      const reward = await this.offerService.awardConfirmedBookingRewards(
+        tx,
+        booking.userId,
+        bookingId,
+      );
 
       let invoice = await this.verifyAdvancePayments(tx, booking.id, user.userId);
       if (!invoice) {
@@ -1639,7 +1957,7 @@ export class BookingService {
       }
 
       if (paymentAmount > 0) {
-        const paymentNumber = await nextDocumentNumber(tx, 'PAY');
+        const paymentNumber = await nextDocumentNumber(tx, 'PAY', booking.bookingSlots[0]?.slot?.turfId);
         await tx.payment.create({
           data: {
             paymentNumber,
@@ -1661,8 +1979,37 @@ export class BookingService {
         }
       }
 
-      return { booking: updatedBooking, invoice };
+      if (invoice?.isFullPaid) {
+        await this.offerService.redeemInvoiceOffersForInvoice(tx, invoice.id);
+      }
+      if (!invoice) {
+        throw new AppError(status.INTERNAL_SERVER_ERROR, 'Invoice was not created for the confirmed booking');
+      }
+
+      const giftReward = await this.offerService.awardAutomaticGiftForBooking(
+        tx,
+        user,
+        bookingId,
+        invoice.id,
+      );
+
+      return {
+        booking: updatedBooking,
+        invoice,
+        rewardMessage: giftReward?.message ?? reward?.message ?? null,
+        reward: giftReward
+          ? {
+            offerId: giftReward.offerId,
+            benefitType: giftReward.benefitType,
+            giftName: giftReward.giftName,
+            giftQuantity: giftReward.giftQuantity,
+          }
+          : reward ?? null,
+      };
     });
+
+    if (result.invoice) void this.invoiceService.sendBookingInvoiceEmail(result.invoice.id);
+    return result;
   }
 
   // Verify advance payment (PROCESSING -> SUCCEEDED) and update invoice
@@ -1670,7 +2017,7 @@ export class BookingService {
     const { booking } = await this.loadAuthorizedBooking(
       user,
       bookingId,
-      'BOOKING_MANAGE',
+      ManagerPermission.BOOKING_MANAGE,
     );
 
     if (
@@ -1683,7 +2030,7 @@ export class BookingService {
       );
     }
 
-    return prisma.$transaction(async (tx) => {
+    const result = await prisma.$transaction(async (tx) => {
       const invoice = await tx.invoice.findUnique({ where: { bookingId } });
       if (!invoice) {
         throw new AppError(status.NOT_FOUND, 'No invoice found for this booking');
@@ -1712,10 +2059,18 @@ export class BookingService {
 
       await this.invoiceService.recalculateInvoice(tx, invoice.id);
 
+      const updated = await tx.invoice.findUnique({ where: { id: invoice.id } });
+      if (updated?.isFullPaid) {
+        await this.offerService.redeemInvoiceOffersForInvoice(tx, invoice.id);
+      }
+
       return {
-        invoice: await tx.invoice.findUnique({ where: { id: invoice.id } }),
+        invoice: updated,
         verifiedPayments: paymentIds.length,
       };
     });
+
+    if (result.invoice?.id) void this.invoiceService.sendBookingInvoiceEmail(result.invoice.id);
+    return result;
   }
 }

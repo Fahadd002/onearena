@@ -1,0 +1,19 @@
+model NumberingCounter {
+  key          String   @id
+  currentValue Int      @default(0)
+  updatedAt    DateTime @updatedAt
+
+  @@map("numbering_counter")
+}
+
+model TurfNumberingCounter {
+  key          String
+  turfId       String
+  currentValue Int      @default(0)
+  updatedAt    DateTime @updatedAt
+
+  turf Turf @relation(fields: [turfId], references: [id], onDelete: Cascade)
+
+  @@id([key, turfId])
+  @@map("turf_numbering_counter")
+}

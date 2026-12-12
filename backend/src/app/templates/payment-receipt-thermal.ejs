@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Receipt <%= receiptNumber %></title>
+  <style>
+    @page { size: 80mm 300mm; margin: 3mm; }
+    html, body { margin: 0; padding: 0; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: Calibri, 'Segoe UI', sans-serif;
+      font-size: 11px;
+      color: #000;
+      line-height: 1.35;
+    }
+    .center { text-align: center; }
+    .bold { font-weight: 700; }
+    .small { font-size: 9px; color: #444; }
+    .line { border-top: 1px dashed #666; margin: 5px 0; }
+    .line-solid { border-top: 1px solid #000; margin: 5px 0; }
+    .section-title {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin: 0 0 3px;
+    }
+    .kv {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+    .kv td {
+      padding: 1px 0;
+      vertical-align: top;
+    }
+    .kv .lbl {
+      width: 1%;
+      white-space: nowrap;
+      padding-right: 8px;
+      color: #333;
+    }
+    .kv .val {
+      text-align: right;
+      font-weight: 700;
+      color: #000;
+      word-break: break-word;
+    }
+    .slots .kv .lbl,
+    .slots .kv .val {
+      font-size: 9px;
+      font-weight: 400;
+    }
+    .slots .kv .val {
+      font-weight: 700;
+    }
+    .brand {
+      margin-top: 5px;
+      font-size: 9px;
+      color: #444;
+      text-align: center;
+      line-height: 1.4;
+    }
+    .brand a {
+      color: #000;
+      font-weight: 700;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="center bold" style="font-size:14px;letter-spacing:0.5px;">PAYMENT RECEIPT</div>
+  <div class="center small"><%= companyName %></div>
+  <div class="center small"><%= companyPhone %></div>
+  <div class="center small"><%= companyEmail %></div>
+  <div class="center small"><%= companyAddress %></div>
+  <div class="center small">Time Zone: <%= timeZone %></div>
+
+  <div class="line-solid"></div>
+
+  <table class="kv" role="presentation">
+    <tr><td class="lbl">Receipt No</td><td class="val"><%= receiptNumber %></td></tr>
+    <tr><td class="lbl">Invoice</td><td class="val"><%= invoiceNumber %></td></tr>
+    <tr><td class="lbl">Date</td><td class="val"><%= receiptDate %></td></tr>
+    <tr><td class="lbl">Status</td><td class="val"><%= paymentStatus %></td></tr>
+    <tr><td class="lbl">Customer</td><td class="val"><%= customerName %></td></tr>
+  </table>
+
+  <div class="line"></div>
+
+  <div class="section-title">Booking</div>
+  <table class="kv" role="presentation">
+    <tr><td class="lbl">Booking No</td><td class="val"><%= bookingNumber %></td></tr>
+    <tr><td class="lbl">Status</td><td class="val"><%= bookingStatus %></td></tr>
+    <tr><td class="lbl">Created</td><td class="val"><%= bookingCreatedAt %></td></tr>
+  </table>
+
+  <div class="line"></div>
+
+  <div class="section-title">Slots (<%= numberOfSlots %>)</div>
+  <div class="slots">
+    <% slots.forEach(function(slot) { %>
+      <div style="margin-bottom:4px;">
+        <div style="font-size:10px;font-weight:700;color:#000;"><%= slot.turfName %></div>
+        <table class="kv" role="presentation">
+          <tr>
+            <td class="lbl">Date</td>
+            <td class="val" style="white-space:nowrap;"><%= slot.date %></td>
+          </tr>
+          <tr>
+            <td class="lbl">Time</td>
+            <td class="val" style="white-space:nowrap;"><%= slot.time %></td>
+          </tr>
+        </table>
+      </div>
+    <% }); %>
+  </div>
+
+  <div class="line-solid"></div>
+
+  <div class="section-title">Payment Summary</div>
+  <table class="kv" role="presentation">
+    <tr><td class="lbl">Total</td><td class="val">৳ <%= totalAmount %></td></tr>
+    <tr><td class="lbl">Paid</td><td class="val">৳ <%= paidAmount %></td></tr>
+    <tr><td class="lbl">Method</td><td class="val"><%= method %></td></tr>
+    <tr><td class="lbl">Type</td><td class="val"><%= type %></td></tr>
+    <% if (reference) { %>
+      <tr><td class="lbl">Ref</td><td class="val"><%= reference %></td></tr>
+    <% } %>
+    <tr><td class="lbl">Received By</td><td class="val"><%= receivedByName %></td></tr>
+    <tr><td class="lbl">Paid At</td><td class="val"><%= paidAt %></td></tr>
+    <% if (payerMobileNumber) { %>
+      <tr><td class="lbl">Mobile</td><td class="val"><%= payerMobileNumber %></td></tr>
+    <% } %>
+    <% if (note) { %>
+      <tr><td class="lbl">Note</td><td class="val"><%= note %></td></tr>
+    <% } %>
+  </table>
+
+  <div class="line-solid"></div>
+
+  <div class="center" style="margin:6px 10px 2px;">
+    <svg id="payment-barcode" style="max-width:100%;height:42px;"></svg>
+  </div>
+  <div class="center small"><%= receiptNumber %></div>
+
+  <div class="line"></div>
+
+  <div class="brand">
+    Thank you for booking with Turfbook.com.bd<br>
+    Keep this receipt for support.<br>
+    <span style="display:inline-block;margin-top:4px;">Developed and maintained by <a href="https://onersystems.com/">Oner Systems Ltd.</a></span>
+  </div>
+
+  <script><%- jsBarcodeScript %></script>
+  <script>
+    JsBarcode("#payment-barcode", "<%= receiptNumber %>", {
+      format: "CODE128",
+      lineColor: "#000",
+      width: 1.2,
+      height: 38,
+      displayValue: false,
+      margin: 8
+    });
+  </script>
+</body>
+</html>

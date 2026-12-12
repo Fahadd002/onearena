@@ -2,12 +2,16 @@ import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, Res, Use
 import { Request, Response } from 'express';
 import status from 'http-status';
 import { AuthRoles } from '../../../common/decorators/auth-roles.decorator';
+import { RequireManagerPermission } from '../../../common/decorators/manager-permission.decorator';
 import { CheckAuthGuard } from '../../../common/guards/check-auth.guard';
-import { UserRole } from '../../../generated/prisma/enums';
+import { ManagerPermission, UserRole } from '../../../generated/prisma/enums';
+import { ManagerPermissionGuard } from '../../../common/guards/manager-permission.guard';
 import sendResponse from '../../../shared/sendResponse';
 import { UserService } from './user.service';
 
-@Controller('api/v1')
+import config from '../../../config/index';
+
+@Controller(config.apiPrefix)
 export class UserController {
   constructor(private readonly service: UserService) {}
 
@@ -47,7 +51,8 @@ export class UserController {
    */
   @Get('users/search')
   @AuthRoles(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.MANAGER)
-  @UseGuards(CheckAuthGuard)
+  @RequireManagerPermission(ManagerPermission.BOOKING_MANAGE)
+  @UseGuards(CheckAuthGuard, ManagerPermissionGuard)
   async search(@Res() res: Response, @Query('q') q?: string) {
     const data = await this.service.findByNameOrPhone(q || '');
     sendResponse(res, {

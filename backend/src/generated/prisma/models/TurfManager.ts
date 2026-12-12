@@ -27,22 +27,46 @@ export type AggregateTurfManager = {
 export type TurfManagerMinAggregateOutputType = {
   id: string | null
   turfId: string | null
-  managerId: string | null
+  alternativeNumber: string | null
+  presentAddress: string | null
+  permanentAddress: string | null
+  emergencyContactName: string | null
+  emergencyContactRelation: string | null
+  emergencyContactNumber: string | null
+  nidNumber: string | null
+  nidImage: string | null
   createdAt: Date | null
+  managerId: string | null
 }
 
 export type TurfManagerMaxAggregateOutputType = {
   id: string | null
   turfId: string | null
-  managerId: string | null
+  alternativeNumber: string | null
+  presentAddress: string | null
+  permanentAddress: string | null
+  emergencyContactName: string | null
+  emergencyContactRelation: string | null
+  emergencyContactNumber: string | null
+  nidNumber: string | null
+  nidImage: string | null
   createdAt: Date | null
+  managerId: string | null
 }
 
 export type TurfManagerCountAggregateOutputType = {
   id: number
   turfId: number
-  managerId: number
+  alternativeNumber: number
+  presentAddress: number
+  permanentAddress: number
+  emergencyContactName: number
+  emergencyContactRelation: number
+  emergencyContactNumber: number
+  nidNumber: number
+  nidImage: number
   createdAt: number
+  managerId: number
   _all: number
 }
 
@@ -50,22 +74,46 @@ export type TurfManagerCountAggregateOutputType = {
 export type TurfManagerMinAggregateInputType = {
   id?: true
   turfId?: true
-  managerId?: true
+  alternativeNumber?: true
+  presentAddress?: true
+  permanentAddress?: true
+  emergencyContactName?: true
+  emergencyContactRelation?: true
+  emergencyContactNumber?: true
+  nidNumber?: true
+  nidImage?: true
   createdAt?: true
+  managerId?: true
 }
 
 export type TurfManagerMaxAggregateInputType = {
   id?: true
   turfId?: true
-  managerId?: true
+  alternativeNumber?: true
+  presentAddress?: true
+  permanentAddress?: true
+  emergencyContactName?: true
+  emergencyContactRelation?: true
+  emergencyContactNumber?: true
+  nidNumber?: true
+  nidImage?: true
   createdAt?: true
+  managerId?: true
 }
 
 export type TurfManagerCountAggregateInputType = {
   id?: true
   turfId?: true
-  managerId?: true
+  alternativeNumber?: true
+  presentAddress?: true
+  permanentAddress?: true
+  emergencyContactName?: true
+  emergencyContactRelation?: true
+  emergencyContactNumber?: true
+  nidNumber?: true
+  nidImage?: true
   createdAt?: true
+  managerId?: true
   _all?: true
 }
 
@@ -144,8 +192,16 @@ export type TurfManagerGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inte
 export type TurfManagerGroupByOutputType = {
   id: string
   turfId: string
-  managerId: string
+  alternativeNumber: string | null
+  presentAddress: string | null
+  permanentAddress: string | null
+  emergencyContactName: string | null
+  emergencyContactRelation: string | null
+  emergencyContactNumber: string | null
+  nidNumber: string | null
+  nidImage: string | null
   createdAt: Date
+  managerId: string
   _count: TurfManagerCountAggregateOutputType | null
   _min: TurfManagerMinAggregateOutputType | null
   _max: TurfManagerMaxAggregateOutputType | null
@@ -172,42 +228,74 @@ export type TurfManagerWhereInput = {
   NOT?: Prisma.TurfManagerWhereInput | Prisma.TurfManagerWhereInput[]
   id?: Prisma.StringFilter<"TurfManager"> | string
   turfId?: Prisma.StringFilter<"TurfManager"> | string
-  managerId?: Prisma.StringFilter<"TurfManager"> | string
+  alternativeNumber?: Prisma.StringNullableFilter<"TurfManager"> | string | null
+  presentAddress?: Prisma.StringNullableFilter<"TurfManager"> | string | null
+  permanentAddress?: Prisma.StringNullableFilter<"TurfManager"> | string | null
+  emergencyContactName?: Prisma.StringNullableFilter<"TurfManager"> | string | null
+  emergencyContactRelation?: Prisma.StringNullableFilter<"TurfManager"> | string | null
+  emergencyContactNumber?: Prisma.StringNullableFilter<"TurfManager"> | string | null
+  nidNumber?: Prisma.StringNullableFilter<"TurfManager"> | string | null
+  nidImage?: Prisma.StringNullableFilter<"TurfManager"> | string | null
   createdAt?: Prisma.DateTimeFilter<"TurfManager"> | Date | string
+  managerId?: Prisma.StringFilter<"TurfManager"> | string
   permissions?: Prisma.ManagerPermissionGrantListRelationFilter
-  manager?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   turf?: Prisma.XOR<Prisma.TurfScalarRelationFilter, Prisma.TurfWhereInput>
 }
 
 export type TurfManagerOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   turfId?: Prisma.SortOrder
-  managerId?: Prisma.SortOrder
+  alternativeNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  presentAddress?: Prisma.SortOrderInput | Prisma.SortOrder
+  permanentAddress?: Prisma.SortOrderInput | Prisma.SortOrder
+  emergencyContactName?: Prisma.SortOrderInput | Prisma.SortOrder
+  emergencyContactRelation?: Prisma.SortOrderInput | Prisma.SortOrder
+  emergencyContactNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  nidNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  nidImage?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  managerId?: Prisma.SortOrder
   permissions?: Prisma.ManagerPermissionGrantOrderByRelationAggregateInput
-  manager?: Prisma.UserOrderByWithRelationInput
+  user?: Prisma.UserOrderByWithRelationInput
   turf?: Prisma.TurfOrderByWithRelationInput
 }
 
 export type TurfManagerWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  managerId?: string
   turfId_managerId?: Prisma.TurfManagerTurfIdManagerIdCompoundUniqueInput
   AND?: Prisma.TurfManagerWhereInput | Prisma.TurfManagerWhereInput[]
   OR?: Prisma.TurfManagerWhereInput[]
   NOT?: Prisma.TurfManagerWhereInput | Prisma.TurfManagerWhereInput[]
   turfId?: Prisma.StringFilter<"TurfManager"> | string
-  managerId?: Prisma.StringFilter<"TurfManager"> | string
+  alternativeNumber?: Prisma.StringNullableFilter<"TurfManager"> | string | null
+  presentAddress?: Prisma.StringNullableFilter<"TurfManager"> | string | null
+  permanentAddress?: Prisma.StringNullableFilter<"TurfManager"> | string | null
+  emergencyContactName?: Prisma.StringNullableFilter<"TurfManager"> | string | null
+  emergencyContactRelation?: Prisma.StringNullableFilter<"TurfManager"> | string | null
+  emergencyContactNumber?: Prisma.StringNullableFilter<"TurfManager"> | string | null
+  nidNumber?: Prisma.StringNullableFilter<"TurfManager"> | string | null
+  nidImage?: Prisma.StringNullableFilter<"TurfManager"> | string | null
   createdAt?: Prisma.DateTimeFilter<"TurfManager"> | Date | string
   permissions?: Prisma.ManagerPermissionGrantListRelationFilter
-  manager?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   turf?: Prisma.XOR<Prisma.TurfScalarRelationFilter, Prisma.TurfWhereInput>
-}, "id" | "turfId_managerId">
+}, "id" | "managerId" | "turfId_managerId">
 
 export type TurfManagerOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   turfId?: Prisma.SortOrder
-  managerId?: Prisma.SortOrder
+  alternativeNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  presentAddress?: Prisma.SortOrderInput | Prisma.SortOrder
+  permanentAddress?: Prisma.SortOrderInput | Prisma.SortOrder
+  emergencyContactName?: Prisma.SortOrderInput | Prisma.SortOrder
+  emergencyContactRelation?: Prisma.SortOrderInput | Prisma.SortOrder
+  emergencyContactNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  nidNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  nidImage?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  managerId?: Prisma.SortOrder
   _count?: Prisma.TurfManagerCountOrderByAggregateInput
   _max?: Prisma.TurfManagerMaxOrderByAggregateInput
   _min?: Prisma.TurfManagerMinOrderByAggregateInput
@@ -219,59 +307,123 @@ export type TurfManagerScalarWhereWithAggregatesInput = {
   NOT?: Prisma.TurfManagerScalarWhereWithAggregatesInput | Prisma.TurfManagerScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"TurfManager"> | string
   turfId?: Prisma.StringWithAggregatesFilter<"TurfManager"> | string
-  managerId?: Prisma.StringWithAggregatesFilter<"TurfManager"> | string
+  alternativeNumber?: Prisma.StringNullableWithAggregatesFilter<"TurfManager"> | string | null
+  presentAddress?: Prisma.StringNullableWithAggregatesFilter<"TurfManager"> | string | null
+  permanentAddress?: Prisma.StringNullableWithAggregatesFilter<"TurfManager"> | string | null
+  emergencyContactName?: Prisma.StringNullableWithAggregatesFilter<"TurfManager"> | string | null
+  emergencyContactRelation?: Prisma.StringNullableWithAggregatesFilter<"TurfManager"> | string | null
+  emergencyContactNumber?: Prisma.StringNullableWithAggregatesFilter<"TurfManager"> | string | null
+  nidNumber?: Prisma.StringNullableWithAggregatesFilter<"TurfManager"> | string | null
+  nidImage?: Prisma.StringNullableWithAggregatesFilter<"TurfManager"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"TurfManager"> | Date | string
+  managerId?: Prisma.StringWithAggregatesFilter<"TurfManager"> | string
 }
 
 export type TurfManagerCreateInput = {
   id?: string
+  alternativeNumber?: string | null
+  presentAddress?: string | null
+  permanentAddress?: string | null
+  emergencyContactName?: string | null
+  emergencyContactRelation?: string | null
+  emergencyContactNumber?: string | null
+  nidNumber?: string | null
+  nidImage?: string | null
   createdAt?: Date | string
   permissions?: Prisma.ManagerPermissionGrantCreateNestedManyWithoutAssignmentInput
-  manager: Prisma.UserCreateNestedOneWithoutManagedTurfsInput
+  user: Prisma.UserCreateNestedOneWithoutManagedTurfsInput
   turf: Prisma.TurfCreateNestedOneWithoutManagersInput
 }
 
 export type TurfManagerUncheckedCreateInput = {
   id?: string
   turfId: string
-  managerId: string
+  alternativeNumber?: string | null
+  presentAddress?: string | null
+  permanentAddress?: string | null
+  emergencyContactName?: string | null
+  emergencyContactRelation?: string | null
+  emergencyContactNumber?: string | null
+  nidNumber?: string | null
+  nidImage?: string | null
   createdAt?: Date | string
+  managerId: string
   permissions?: Prisma.ManagerPermissionGrantUncheckedCreateNestedManyWithoutAssignmentInput
 }
 
 export type TurfManagerUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  alternativeNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  presentAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  permanentAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nidNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nidImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   permissions?: Prisma.ManagerPermissionGrantUpdateManyWithoutAssignmentNestedInput
-  manager?: Prisma.UserUpdateOneRequiredWithoutManagedTurfsNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutManagedTurfsNestedInput
   turf?: Prisma.TurfUpdateOneRequiredWithoutManagersNestedInput
 }
 
 export type TurfManagerUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   turfId?: Prisma.StringFieldUpdateOperationsInput | string
-  managerId?: Prisma.StringFieldUpdateOperationsInput | string
+  alternativeNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  presentAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  permanentAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nidNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nidImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  managerId?: Prisma.StringFieldUpdateOperationsInput | string
   permissions?: Prisma.ManagerPermissionGrantUncheckedUpdateManyWithoutAssignmentNestedInput
 }
 
 export type TurfManagerCreateManyInput = {
   id?: string
   turfId: string
-  managerId: string
+  alternativeNumber?: string | null
+  presentAddress?: string | null
+  permanentAddress?: string | null
+  emergencyContactName?: string | null
+  emergencyContactRelation?: string | null
+  emergencyContactNumber?: string | null
+  nidNumber?: string | null
+  nidImage?: string | null
   createdAt?: Date | string
+  managerId: string
 }
 
 export type TurfManagerUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  alternativeNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  presentAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  permanentAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nidNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nidImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type TurfManagerUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   turfId?: Prisma.StringFieldUpdateOperationsInput | string
-  managerId?: Prisma.StringFieldUpdateOperationsInput | string
+  alternativeNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  presentAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  permanentAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nidNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nidImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  managerId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type TurfManagerTurfIdManagerIdCompoundUniqueInput = {
@@ -282,22 +434,46 @@ export type TurfManagerTurfIdManagerIdCompoundUniqueInput = {
 export type TurfManagerCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   turfId?: Prisma.SortOrder
-  managerId?: Prisma.SortOrder
+  alternativeNumber?: Prisma.SortOrder
+  presentAddress?: Prisma.SortOrder
+  permanentAddress?: Prisma.SortOrder
+  emergencyContactName?: Prisma.SortOrder
+  emergencyContactRelation?: Prisma.SortOrder
+  emergencyContactNumber?: Prisma.SortOrder
+  nidNumber?: Prisma.SortOrder
+  nidImage?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  managerId?: Prisma.SortOrder
 }
 
 export type TurfManagerMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   turfId?: Prisma.SortOrder
-  managerId?: Prisma.SortOrder
+  alternativeNumber?: Prisma.SortOrder
+  presentAddress?: Prisma.SortOrder
+  permanentAddress?: Prisma.SortOrder
+  emergencyContactName?: Prisma.SortOrder
+  emergencyContactRelation?: Prisma.SortOrder
+  emergencyContactNumber?: Prisma.SortOrder
+  nidNumber?: Prisma.SortOrder
+  nidImage?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  managerId?: Prisma.SortOrder
 }
 
 export type TurfManagerMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   turfId?: Prisma.SortOrder
-  managerId?: Prisma.SortOrder
+  alternativeNumber?: Prisma.SortOrder
+  presentAddress?: Prisma.SortOrder
+  permanentAddress?: Prisma.SortOrder
+  emergencyContactName?: Prisma.SortOrder
+  emergencyContactRelation?: Prisma.SortOrder
+  emergencyContactNumber?: Prisma.SortOrder
+  nidNumber?: Prisma.SortOrder
+  nidImage?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  managerId?: Prisma.SortOrder
 }
 
 export type TurfManagerScalarRelationFilter = {
@@ -371,60 +547,76 @@ export type TurfManagerUncheckedUpdateManyWithoutTurfNestedInput = {
   deleteMany?: Prisma.TurfManagerScalarWhereInput | Prisma.TurfManagerScalarWhereInput[]
 }
 
-export type TurfManagerCreateNestedManyWithoutManagerInput = {
-  create?: Prisma.XOR<Prisma.TurfManagerCreateWithoutManagerInput, Prisma.TurfManagerUncheckedCreateWithoutManagerInput> | Prisma.TurfManagerCreateWithoutManagerInput[] | Prisma.TurfManagerUncheckedCreateWithoutManagerInput[]
-  connectOrCreate?: Prisma.TurfManagerCreateOrConnectWithoutManagerInput | Prisma.TurfManagerCreateOrConnectWithoutManagerInput[]
-  createMany?: Prisma.TurfManagerCreateManyManagerInputEnvelope
+export type TurfManagerCreateNestedManyWithoutUserInput = {
+  create?: Prisma.XOR<Prisma.TurfManagerCreateWithoutUserInput, Prisma.TurfManagerUncheckedCreateWithoutUserInput> | Prisma.TurfManagerCreateWithoutUserInput[] | Prisma.TurfManagerUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.TurfManagerCreateOrConnectWithoutUserInput | Prisma.TurfManagerCreateOrConnectWithoutUserInput[]
+  createMany?: Prisma.TurfManagerCreateManyUserInputEnvelope
   connect?: Prisma.TurfManagerWhereUniqueInput | Prisma.TurfManagerWhereUniqueInput[]
 }
 
-export type TurfManagerUncheckedCreateNestedManyWithoutManagerInput = {
-  create?: Prisma.XOR<Prisma.TurfManagerCreateWithoutManagerInput, Prisma.TurfManagerUncheckedCreateWithoutManagerInput> | Prisma.TurfManagerCreateWithoutManagerInput[] | Prisma.TurfManagerUncheckedCreateWithoutManagerInput[]
-  connectOrCreate?: Prisma.TurfManagerCreateOrConnectWithoutManagerInput | Prisma.TurfManagerCreateOrConnectWithoutManagerInput[]
-  createMany?: Prisma.TurfManagerCreateManyManagerInputEnvelope
+export type TurfManagerUncheckedCreateNestedManyWithoutUserInput = {
+  create?: Prisma.XOR<Prisma.TurfManagerCreateWithoutUserInput, Prisma.TurfManagerUncheckedCreateWithoutUserInput> | Prisma.TurfManagerCreateWithoutUserInput[] | Prisma.TurfManagerUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.TurfManagerCreateOrConnectWithoutUserInput | Prisma.TurfManagerCreateOrConnectWithoutUserInput[]
+  createMany?: Prisma.TurfManagerCreateManyUserInputEnvelope
   connect?: Prisma.TurfManagerWhereUniqueInput | Prisma.TurfManagerWhereUniqueInput[]
 }
 
-export type TurfManagerUpdateManyWithoutManagerNestedInput = {
-  create?: Prisma.XOR<Prisma.TurfManagerCreateWithoutManagerInput, Prisma.TurfManagerUncheckedCreateWithoutManagerInput> | Prisma.TurfManagerCreateWithoutManagerInput[] | Prisma.TurfManagerUncheckedCreateWithoutManagerInput[]
-  connectOrCreate?: Prisma.TurfManagerCreateOrConnectWithoutManagerInput | Prisma.TurfManagerCreateOrConnectWithoutManagerInput[]
-  upsert?: Prisma.TurfManagerUpsertWithWhereUniqueWithoutManagerInput | Prisma.TurfManagerUpsertWithWhereUniqueWithoutManagerInput[]
-  createMany?: Prisma.TurfManagerCreateManyManagerInputEnvelope
+export type TurfManagerUpdateManyWithoutUserNestedInput = {
+  create?: Prisma.XOR<Prisma.TurfManagerCreateWithoutUserInput, Prisma.TurfManagerUncheckedCreateWithoutUserInput> | Prisma.TurfManagerCreateWithoutUserInput[] | Prisma.TurfManagerUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.TurfManagerCreateOrConnectWithoutUserInput | Prisma.TurfManagerCreateOrConnectWithoutUserInput[]
+  upsert?: Prisma.TurfManagerUpsertWithWhereUniqueWithoutUserInput | Prisma.TurfManagerUpsertWithWhereUniqueWithoutUserInput[]
+  createMany?: Prisma.TurfManagerCreateManyUserInputEnvelope
   set?: Prisma.TurfManagerWhereUniqueInput | Prisma.TurfManagerWhereUniqueInput[]
   disconnect?: Prisma.TurfManagerWhereUniqueInput | Prisma.TurfManagerWhereUniqueInput[]
   delete?: Prisma.TurfManagerWhereUniqueInput | Prisma.TurfManagerWhereUniqueInput[]
   connect?: Prisma.TurfManagerWhereUniqueInput | Prisma.TurfManagerWhereUniqueInput[]
-  update?: Prisma.TurfManagerUpdateWithWhereUniqueWithoutManagerInput | Prisma.TurfManagerUpdateWithWhereUniqueWithoutManagerInput[]
-  updateMany?: Prisma.TurfManagerUpdateManyWithWhereWithoutManagerInput | Prisma.TurfManagerUpdateManyWithWhereWithoutManagerInput[]
+  update?: Prisma.TurfManagerUpdateWithWhereUniqueWithoutUserInput | Prisma.TurfManagerUpdateWithWhereUniqueWithoutUserInput[]
+  updateMany?: Prisma.TurfManagerUpdateManyWithWhereWithoutUserInput | Prisma.TurfManagerUpdateManyWithWhereWithoutUserInput[]
   deleteMany?: Prisma.TurfManagerScalarWhereInput | Prisma.TurfManagerScalarWhereInput[]
 }
 
-export type TurfManagerUncheckedUpdateManyWithoutManagerNestedInput = {
-  create?: Prisma.XOR<Prisma.TurfManagerCreateWithoutManagerInput, Prisma.TurfManagerUncheckedCreateWithoutManagerInput> | Prisma.TurfManagerCreateWithoutManagerInput[] | Prisma.TurfManagerUncheckedCreateWithoutManagerInput[]
-  connectOrCreate?: Prisma.TurfManagerCreateOrConnectWithoutManagerInput | Prisma.TurfManagerCreateOrConnectWithoutManagerInput[]
-  upsert?: Prisma.TurfManagerUpsertWithWhereUniqueWithoutManagerInput | Prisma.TurfManagerUpsertWithWhereUniqueWithoutManagerInput[]
-  createMany?: Prisma.TurfManagerCreateManyManagerInputEnvelope
+export type TurfManagerUncheckedUpdateManyWithoutUserNestedInput = {
+  create?: Prisma.XOR<Prisma.TurfManagerCreateWithoutUserInput, Prisma.TurfManagerUncheckedCreateWithoutUserInput> | Prisma.TurfManagerCreateWithoutUserInput[] | Prisma.TurfManagerUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.TurfManagerCreateOrConnectWithoutUserInput | Prisma.TurfManagerCreateOrConnectWithoutUserInput[]
+  upsert?: Prisma.TurfManagerUpsertWithWhereUniqueWithoutUserInput | Prisma.TurfManagerUpsertWithWhereUniqueWithoutUserInput[]
+  createMany?: Prisma.TurfManagerCreateManyUserInputEnvelope
   set?: Prisma.TurfManagerWhereUniqueInput | Prisma.TurfManagerWhereUniqueInput[]
   disconnect?: Prisma.TurfManagerWhereUniqueInput | Prisma.TurfManagerWhereUniqueInput[]
   delete?: Prisma.TurfManagerWhereUniqueInput | Prisma.TurfManagerWhereUniqueInput[]
   connect?: Prisma.TurfManagerWhereUniqueInput | Prisma.TurfManagerWhereUniqueInput[]
-  update?: Prisma.TurfManagerUpdateWithWhereUniqueWithoutManagerInput | Prisma.TurfManagerUpdateWithWhereUniqueWithoutManagerInput[]
-  updateMany?: Prisma.TurfManagerUpdateManyWithWhereWithoutManagerInput | Prisma.TurfManagerUpdateManyWithWhereWithoutManagerInput[]
+  update?: Prisma.TurfManagerUpdateWithWhereUniqueWithoutUserInput | Prisma.TurfManagerUpdateWithWhereUniqueWithoutUserInput[]
+  updateMany?: Prisma.TurfManagerUpdateManyWithWhereWithoutUserInput | Prisma.TurfManagerUpdateManyWithWhereWithoutUserInput[]
   deleteMany?: Prisma.TurfManagerScalarWhereInput | Prisma.TurfManagerScalarWhereInput[]
 }
 
 export type TurfManagerCreateWithoutPermissionsInput = {
   id?: string
+  alternativeNumber?: string | null
+  presentAddress?: string | null
+  permanentAddress?: string | null
+  emergencyContactName?: string | null
+  emergencyContactRelation?: string | null
+  emergencyContactNumber?: string | null
+  nidNumber?: string | null
+  nidImage?: string | null
   createdAt?: Date | string
-  manager: Prisma.UserCreateNestedOneWithoutManagedTurfsInput
+  user: Prisma.UserCreateNestedOneWithoutManagedTurfsInput
   turf: Prisma.TurfCreateNestedOneWithoutManagersInput
 }
 
 export type TurfManagerUncheckedCreateWithoutPermissionsInput = {
   id?: string
   turfId: string
-  managerId: string
+  alternativeNumber?: string | null
+  presentAddress?: string | null
+  permanentAddress?: string | null
+  emergencyContactName?: string | null
+  emergencyContactRelation?: string | null
+  emergencyContactNumber?: string | null
+  nidNumber?: string | null
+  nidImage?: string | null
   createdAt?: Date | string
+  managerId: string
 }
 
 export type TurfManagerCreateOrConnectWithoutPermissionsInput = {
@@ -445,29 +637,61 @@ export type TurfManagerUpdateToOneWithWhereWithoutPermissionsInput = {
 
 export type TurfManagerUpdateWithoutPermissionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  alternativeNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  presentAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  permanentAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nidNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nidImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  manager?: Prisma.UserUpdateOneRequiredWithoutManagedTurfsNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutManagedTurfsNestedInput
   turf?: Prisma.TurfUpdateOneRequiredWithoutManagersNestedInput
 }
 
 export type TurfManagerUncheckedUpdateWithoutPermissionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   turfId?: Prisma.StringFieldUpdateOperationsInput | string
-  managerId?: Prisma.StringFieldUpdateOperationsInput | string
+  alternativeNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  presentAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  permanentAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nidNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nidImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  managerId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type TurfManagerCreateWithoutTurfInput = {
   id?: string
+  alternativeNumber?: string | null
+  presentAddress?: string | null
+  permanentAddress?: string | null
+  emergencyContactName?: string | null
+  emergencyContactRelation?: string | null
+  emergencyContactNumber?: string | null
+  nidNumber?: string | null
+  nidImage?: string | null
   createdAt?: Date | string
   permissions?: Prisma.ManagerPermissionGrantCreateNestedManyWithoutAssignmentInput
-  manager: Prisma.UserCreateNestedOneWithoutManagedTurfsInput
+  user: Prisma.UserCreateNestedOneWithoutManagedTurfsInput
 }
 
 export type TurfManagerUncheckedCreateWithoutTurfInput = {
   id?: string
-  managerId: string
+  alternativeNumber?: string | null
+  presentAddress?: string | null
+  permanentAddress?: string | null
+  emergencyContactName?: string | null
+  emergencyContactRelation?: string | null
+  emergencyContactNumber?: string | null
+  nidNumber?: string | null
+  nidImage?: string | null
   createdAt?: Date | string
+  managerId: string
   permissions?: Prisma.ManagerPermissionGrantUncheckedCreateNestedManyWithoutAssignmentInput
 }
 
@@ -503,99 +727,187 @@ export type TurfManagerScalarWhereInput = {
   NOT?: Prisma.TurfManagerScalarWhereInput | Prisma.TurfManagerScalarWhereInput[]
   id?: Prisma.StringFilter<"TurfManager"> | string
   turfId?: Prisma.StringFilter<"TurfManager"> | string
-  managerId?: Prisma.StringFilter<"TurfManager"> | string
+  alternativeNumber?: Prisma.StringNullableFilter<"TurfManager"> | string | null
+  presentAddress?: Prisma.StringNullableFilter<"TurfManager"> | string | null
+  permanentAddress?: Prisma.StringNullableFilter<"TurfManager"> | string | null
+  emergencyContactName?: Prisma.StringNullableFilter<"TurfManager"> | string | null
+  emergencyContactRelation?: Prisma.StringNullableFilter<"TurfManager"> | string | null
+  emergencyContactNumber?: Prisma.StringNullableFilter<"TurfManager"> | string | null
+  nidNumber?: Prisma.StringNullableFilter<"TurfManager"> | string | null
+  nidImage?: Prisma.StringNullableFilter<"TurfManager"> | string | null
   createdAt?: Prisma.DateTimeFilter<"TurfManager"> | Date | string
+  managerId?: Prisma.StringFilter<"TurfManager"> | string
 }
 
-export type TurfManagerCreateWithoutManagerInput = {
+export type TurfManagerCreateWithoutUserInput = {
   id?: string
+  alternativeNumber?: string | null
+  presentAddress?: string | null
+  permanentAddress?: string | null
+  emergencyContactName?: string | null
+  emergencyContactRelation?: string | null
+  emergencyContactNumber?: string | null
+  nidNumber?: string | null
+  nidImage?: string | null
   createdAt?: Date | string
   permissions?: Prisma.ManagerPermissionGrantCreateNestedManyWithoutAssignmentInput
   turf: Prisma.TurfCreateNestedOneWithoutManagersInput
 }
 
-export type TurfManagerUncheckedCreateWithoutManagerInput = {
+export type TurfManagerUncheckedCreateWithoutUserInput = {
   id?: string
   turfId: string
+  alternativeNumber?: string | null
+  presentAddress?: string | null
+  permanentAddress?: string | null
+  emergencyContactName?: string | null
+  emergencyContactRelation?: string | null
+  emergencyContactNumber?: string | null
+  nidNumber?: string | null
+  nidImage?: string | null
   createdAt?: Date | string
   permissions?: Prisma.ManagerPermissionGrantUncheckedCreateNestedManyWithoutAssignmentInput
 }
 
-export type TurfManagerCreateOrConnectWithoutManagerInput = {
+export type TurfManagerCreateOrConnectWithoutUserInput = {
   where: Prisma.TurfManagerWhereUniqueInput
-  create: Prisma.XOR<Prisma.TurfManagerCreateWithoutManagerInput, Prisma.TurfManagerUncheckedCreateWithoutManagerInput>
+  create: Prisma.XOR<Prisma.TurfManagerCreateWithoutUserInput, Prisma.TurfManagerUncheckedCreateWithoutUserInput>
 }
 
-export type TurfManagerCreateManyManagerInputEnvelope = {
-  data: Prisma.TurfManagerCreateManyManagerInput | Prisma.TurfManagerCreateManyManagerInput[]
+export type TurfManagerCreateManyUserInputEnvelope = {
+  data: Prisma.TurfManagerCreateManyUserInput | Prisma.TurfManagerCreateManyUserInput[]
   skipDuplicates?: boolean
 }
 
-export type TurfManagerUpsertWithWhereUniqueWithoutManagerInput = {
+export type TurfManagerUpsertWithWhereUniqueWithoutUserInput = {
   where: Prisma.TurfManagerWhereUniqueInput
-  update: Prisma.XOR<Prisma.TurfManagerUpdateWithoutManagerInput, Prisma.TurfManagerUncheckedUpdateWithoutManagerInput>
-  create: Prisma.XOR<Prisma.TurfManagerCreateWithoutManagerInput, Prisma.TurfManagerUncheckedCreateWithoutManagerInput>
+  update: Prisma.XOR<Prisma.TurfManagerUpdateWithoutUserInput, Prisma.TurfManagerUncheckedUpdateWithoutUserInput>
+  create: Prisma.XOR<Prisma.TurfManagerCreateWithoutUserInput, Prisma.TurfManagerUncheckedCreateWithoutUserInput>
 }
 
-export type TurfManagerUpdateWithWhereUniqueWithoutManagerInput = {
+export type TurfManagerUpdateWithWhereUniqueWithoutUserInput = {
   where: Prisma.TurfManagerWhereUniqueInput
-  data: Prisma.XOR<Prisma.TurfManagerUpdateWithoutManagerInput, Prisma.TurfManagerUncheckedUpdateWithoutManagerInput>
+  data: Prisma.XOR<Prisma.TurfManagerUpdateWithoutUserInput, Prisma.TurfManagerUncheckedUpdateWithoutUserInput>
 }
 
-export type TurfManagerUpdateManyWithWhereWithoutManagerInput = {
+export type TurfManagerUpdateManyWithWhereWithoutUserInput = {
   where: Prisma.TurfManagerScalarWhereInput
-  data: Prisma.XOR<Prisma.TurfManagerUpdateManyMutationInput, Prisma.TurfManagerUncheckedUpdateManyWithoutManagerInput>
+  data: Prisma.XOR<Prisma.TurfManagerUpdateManyMutationInput, Prisma.TurfManagerUncheckedUpdateManyWithoutUserInput>
 }
 
 export type TurfManagerCreateManyTurfInput = {
   id?: string
-  managerId: string
+  alternativeNumber?: string | null
+  presentAddress?: string | null
+  permanentAddress?: string | null
+  emergencyContactName?: string | null
+  emergencyContactRelation?: string | null
+  emergencyContactNumber?: string | null
+  nidNumber?: string | null
+  nidImage?: string | null
   createdAt?: Date | string
+  managerId: string
 }
 
 export type TurfManagerUpdateWithoutTurfInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  alternativeNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  presentAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  permanentAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nidNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nidImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   permissions?: Prisma.ManagerPermissionGrantUpdateManyWithoutAssignmentNestedInput
-  manager?: Prisma.UserUpdateOneRequiredWithoutManagedTurfsNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutManagedTurfsNestedInput
 }
 
 export type TurfManagerUncheckedUpdateWithoutTurfInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  managerId?: Prisma.StringFieldUpdateOperationsInput | string
+  alternativeNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  presentAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  permanentAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nidNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nidImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  managerId?: Prisma.StringFieldUpdateOperationsInput | string
   permissions?: Prisma.ManagerPermissionGrantUncheckedUpdateManyWithoutAssignmentNestedInput
 }
 
 export type TurfManagerUncheckedUpdateManyWithoutTurfInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  managerId?: Prisma.StringFieldUpdateOperationsInput | string
+  alternativeNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  presentAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  permanentAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nidNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nidImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  managerId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
-export type TurfManagerCreateManyManagerInput = {
+export type TurfManagerCreateManyUserInput = {
   id?: string
   turfId: string
+  alternativeNumber?: string | null
+  presentAddress?: string | null
+  permanentAddress?: string | null
+  emergencyContactName?: string | null
+  emergencyContactRelation?: string | null
+  emergencyContactNumber?: string | null
+  nidNumber?: string | null
+  nidImage?: string | null
   createdAt?: Date | string
 }
 
-export type TurfManagerUpdateWithoutManagerInput = {
+export type TurfManagerUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  alternativeNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  presentAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  permanentAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nidNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nidImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   permissions?: Prisma.ManagerPermissionGrantUpdateManyWithoutAssignmentNestedInput
   turf?: Prisma.TurfUpdateOneRequiredWithoutManagersNestedInput
 }
 
-export type TurfManagerUncheckedUpdateWithoutManagerInput = {
+export type TurfManagerUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   turfId?: Prisma.StringFieldUpdateOperationsInput | string
+  alternativeNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  presentAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  permanentAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nidNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nidImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   permissions?: Prisma.ManagerPermissionGrantUncheckedUpdateManyWithoutAssignmentNestedInput
 }
 
-export type TurfManagerUncheckedUpdateManyWithoutManagerInput = {
+export type TurfManagerUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   turfId?: Prisma.StringFieldUpdateOperationsInput | string
+  alternativeNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  presentAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  permanentAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nidNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nidImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -633,10 +945,18 @@ export type TurfManagerCountOutputTypeCountPermissionsArgs<ExtArgs extends runti
 export type TurfManagerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   turfId?: boolean
-  managerId?: boolean
+  alternativeNumber?: boolean
+  presentAddress?: boolean
+  permanentAddress?: boolean
+  emergencyContactName?: boolean
+  emergencyContactRelation?: boolean
+  emergencyContactNumber?: boolean
+  nidNumber?: boolean
+  nidImage?: boolean
   createdAt?: boolean
+  managerId?: boolean
   permissions?: boolean | Prisma.TurfManager$permissionsArgs<ExtArgs>
-  manager?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   turf?: boolean | Prisma.TurfDefaultArgs<ExtArgs>
   _count?: boolean | Prisma.TurfManagerCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["turfManager"]>
@@ -644,41 +964,65 @@ export type TurfManagerSelect<ExtArgs extends runtime.Types.Extensions.InternalA
 export type TurfManagerSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   turfId?: boolean
-  managerId?: boolean
+  alternativeNumber?: boolean
+  presentAddress?: boolean
+  permanentAddress?: boolean
+  emergencyContactName?: boolean
+  emergencyContactRelation?: boolean
+  emergencyContactNumber?: boolean
+  nidNumber?: boolean
+  nidImage?: boolean
   createdAt?: boolean
-  manager?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  managerId?: boolean
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   turf?: boolean | Prisma.TurfDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["turfManager"]>
 
 export type TurfManagerSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   turfId?: boolean
-  managerId?: boolean
+  alternativeNumber?: boolean
+  presentAddress?: boolean
+  permanentAddress?: boolean
+  emergencyContactName?: boolean
+  emergencyContactRelation?: boolean
+  emergencyContactNumber?: boolean
+  nidNumber?: boolean
+  nidImage?: boolean
   createdAt?: boolean
-  manager?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  managerId?: boolean
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   turf?: boolean | Prisma.TurfDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["turfManager"]>
 
 export type TurfManagerSelectScalar = {
   id?: boolean
   turfId?: boolean
-  managerId?: boolean
+  alternativeNumber?: boolean
+  presentAddress?: boolean
+  permanentAddress?: boolean
+  emergencyContactName?: boolean
+  emergencyContactRelation?: boolean
+  emergencyContactNumber?: boolean
+  nidNumber?: boolean
+  nidImage?: boolean
   createdAt?: boolean
+  managerId?: boolean
 }
 
-export type TurfManagerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "turfId" | "managerId" | "createdAt", ExtArgs["result"]["turfManager"]>
+export type TurfManagerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "turfId" | "alternativeNumber" | "presentAddress" | "permanentAddress" | "emergencyContactName" | "emergencyContactRelation" | "emergencyContactNumber" | "nidNumber" | "nidImage" | "createdAt" | "managerId", ExtArgs["result"]["turfManager"]>
 export type TurfManagerInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   permissions?: boolean | Prisma.TurfManager$permissionsArgs<ExtArgs>
-  manager?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   turf?: boolean | Prisma.TurfDefaultArgs<ExtArgs>
   _count?: boolean | Prisma.TurfManagerCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type TurfManagerIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  manager?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   turf?: boolean | Prisma.TurfDefaultArgs<ExtArgs>
 }
 export type TurfManagerIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  manager?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   turf?: boolean | Prisma.TurfDefaultArgs<ExtArgs>
 }
 
@@ -686,14 +1030,22 @@ export type $TurfManagerPayload<ExtArgs extends runtime.Types.Extensions.Interna
   name: "TurfManager"
   objects: {
     permissions: Prisma.$ManagerPermissionGrantPayload<ExtArgs>[]
-    manager: Prisma.$UserPayload<ExtArgs>
+    user: Prisma.$UserPayload<ExtArgs>
     turf: Prisma.$TurfPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     turfId: string
-    managerId: string
+    alternativeNumber: string | null
+    presentAddress: string | null
+    permanentAddress: string | null
+    emergencyContactName: string | null
+    emergencyContactRelation: string | null
+    emergencyContactNumber: string | null
+    nidNumber: string | null
+    nidImage: string | null
     createdAt: Date
+    managerId: string
   }, ExtArgs["result"]["turfManager"]>
   composites: {}
 }
@@ -1089,7 +1441,7 @@ readonly fields: TurfManagerFieldRefs;
 export interface Prisma__TurfManagerClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   permissions<T extends Prisma.TurfManager$permissionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TurfManager$permissionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ManagerPermissionGrantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  manager<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   turf<T extends Prisma.TurfDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TurfDefaultArgs<ExtArgs>>): Prisma.Prisma__TurfClient<runtime.Types.Result.GetResult<Prisma.$TurfPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1122,8 +1474,16 @@ export interface Prisma__TurfManagerClient<T, Null = never, ExtArgs extends runt
 export interface TurfManagerFieldRefs {
   readonly id: Prisma.FieldRef<"TurfManager", 'String'>
   readonly turfId: Prisma.FieldRef<"TurfManager", 'String'>
-  readonly managerId: Prisma.FieldRef<"TurfManager", 'String'>
+  readonly alternativeNumber: Prisma.FieldRef<"TurfManager", 'String'>
+  readonly presentAddress: Prisma.FieldRef<"TurfManager", 'String'>
+  readonly permanentAddress: Prisma.FieldRef<"TurfManager", 'String'>
+  readonly emergencyContactName: Prisma.FieldRef<"TurfManager", 'String'>
+  readonly emergencyContactRelation: Prisma.FieldRef<"TurfManager", 'String'>
+  readonly emergencyContactNumber: Prisma.FieldRef<"TurfManager", 'String'>
+  readonly nidNumber: Prisma.FieldRef<"TurfManager", 'String'>
+  readonly nidImage: Prisma.FieldRef<"TurfManager", 'String'>
   readonly createdAt: Prisma.FieldRef<"TurfManager", 'DateTime'>
+  readonly managerId: Prisma.FieldRef<"TurfManager", 'String'>
 }
     
 
