@@ -5,15 +5,17 @@ import { createPortal } from "react-dom";
 import { MapPinOff, RotateCcw } from "lucide-react";
 
 import { ymd } from "@/lib/slotsUtils";
-import { NAVBAR_HEIGHT, TURF_SECTION_ID } from "@/lib/turfs";
+import { NAVBAR_HEIGHT, TURF_SECTION_ID } from "@/lib/turfs/constants";
 
 import { CartBar } from "./CartBar";
 import { CheckoutDrawer } from "./CheckoutDrawer";
-import { TurfRow, visibleSlotsOf } from "./TurfRow";
+import { TurfRow } from "./TurfRow";
 import { TurfRowSkeleton } from "./TurfRowSkeleton";
 import { TurfSearchDeck } from "./TurfSearchDeck";
+import { TurfEmptyState } from "./TurfEmptyState";
+import { visibleSlotsOf } from "@/lib/turfs/slotHelpers";
 import { useTurfExplorer } from "./TurfExplorerProvider";
-import { useIsMounted } from "./useIsToday";
+import { useIsMounted } from "@/hooks/useIsMounted";
 
 /** Strip of video left between the headline block and the sheet, and the sheet's own padding. */
 const SHEET_GAP = 48;
@@ -26,6 +28,7 @@ export function TurfList() {
     isLoading,
     date,
     bucket,
+    filters,
     cart,
     toggle,
     selectSlot,
@@ -39,6 +42,7 @@ export function TurfList() {
     resetAll,
     bannerRef,
     copyRef,
+    offerRef,
   } = useTurfExplorer();
 
   const rootRef = useRef<HTMLDivElement>(null);
@@ -96,7 +100,14 @@ export function TurfList() {
 
       const bannerBox = banner.getBoundingClientRect();
       const copyBottom = copy.getBoundingClientRect().bottom - bannerBox.top;
-      const overlap = Math.max(0, bannerBox.height - copyBottom - SHEET_GAP + SHEET_PAD);
+      /* The offer card stacks under the copy on mobile, so the sheet must clear
+         whichever block sits lowest; on desktop the offer is a short right
+         column and the copy stays the lower edge. */
+      const offerBottom = offerRef.current
+        ? offerRef.current.getBoundingClientRect().bottom - bannerBox.top
+        : 0;
+      const contentBottom = Math.max(copyBottom, offerBottom);
+      const overlap = Math.max(0, bannerBox.height - contentBottom - SHEET_GAP + SHEET_PAD);
 
       document.documentElement.style.setProperty("--hero-overlap", `${Math.round(overlap)}px`);
     };
@@ -112,7 +123,7 @@ export function TurfList() {
       window.removeEventListener("resize", measure);
       document.documentElement.style.removeProperty("--hero-overlap");
     };
-  }, [bannerRef, copyRef]);
+  }, [bannerRef, copyRef, offerRef]);
 
   /* Once a slot is picked, only that turf's row stays: one booking, one venue. */
   const pickedTurfIds = new Set(cart.map((slot) => slot.turfId));
@@ -120,7 +131,7 @@ export function TurfList() {
   /* A pick restored from another page may not be in this one; then show everything. */
   const hasPicked = pickedTurfs.length > 0;
   const visibleTurfs = (hasPicked ? pickedTurfs : turfs).filter(
-    (turf) => visibleSlotsOf(turf, date, bucket, mounted).length > 0,
+    (turf) => visibleSlotsOf(turf, date, bucket, mounted, filters.available ? "AVAILABLE" : "all").length > 0,
   );
 
   return (
@@ -143,26 +154,22 @@ export function TurfList() {
           {isLoading ? (
             <TurfRowSkeleton />
           ) : visibleTurfs.length === 0 ? (
-            <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border/60 bg-card/50 py-8 text-center animate-in fade-in slide-in-from-bottom-2">
-              <div className="flex size-14 items-center justify-center rounded-full bg-muted">
-                <MapPinOff className="size-6 text-muted-foreground" />
-              </div>
-              <div>
-                <p className="text-sm font-bold text-foreground">No venues found</p>
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  Try adjusting filters, area, or date
-                </p>
-              </div>
-              {hasActiveFilters && (
-                <button
-                  onClick={resetAll}
-                  className="mt-1 inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background px-3.5 py-1.5 text-[11px] font-bold text-foreground transition hover:border-neutral-400/50 hover:bg-neutral-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-                >
-                  <RotateCcw className="size-3" />
-                  Reset all filters
-                </button>
-              )}
-            </div>
+            <TurfEmptyState
+              icon={MapPinOff}
+              title="No venues found"
+              description="Try adjusting filters, area, or date"
+              action={
+                hasActiveFilters ? (
+                  <button
+                    onClick={resetAll}
+                    className="mt-1 inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background px-3.5 py-1.5 text-[11px] font-bold text-foreground transition hover:border-neutral-400/50 hover:bg-neutral-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                  >
+                    <RotateCcw className="size-3" />
+                    Reset all filters
+                  </button>
+                ) : undefined
+              }
+            />
           ) : (
             <div className="space-y-2.5">
               {visibleTurfs.map((turf) => (
@@ -171,6 +178,7 @@ export function TurfList() {
                   turf={turf}
                   date={date}
                   bucket={bucket}
+                  availableOnly={filters.available}
                   cart={cart}
                   toggle={toggle}
                   onSelect={selectSlot}
@@ -215,7 +223,7 @@ export function TurfList() {
 
       {typeof document !== "undefined" && (
         <>
-          {createPortal(<CartBar count={cart.length} onCheckout={openDrawer} />, document.body)}
+          {createPortal(<CartBar count={cart.length} onCheckout={openDrawer} onClear={() => onCartChange([])} />, document.body)}
           {createPortal(<CheckoutDrawer isOpen={drawerOpen} onClose={closeDrawer} cart={cart} date={ymd(date)} onCartChange={onCartChange} />, document.body)}
         </>
       )}

@@ -6,102 +6,105 @@ import { DayButton, DayPicker, getDefaultClassNames } from "react-day-picker";
 
 import { cn } from "@/lib/utils";
 import { formatDate } from "@/lib/time-utils";
-import { Button, buttonVariants } from "@/components/ui/button";
 
 function Calendar({
   className,
   classNames,
   showOutsideDays = true,
-  captionLayout = "label",
-  buttonVariant = "ghost",
+  captionLayout = "dropdown",
   formatters,
   components,
+  startMonth,
+  endMonth,
   ...props
 }: React.ComponentProps<typeof DayPicker> & {
-  buttonVariant?: React.ComponentProps<typeof Button>["variant"];
+  captionLayout?: "dropdown" | "label";
 }) {
   const defaultClassNames = getDefaultClassNames();
+  const today = React.useMemo(() => new Date(), []);
+  const from = startMonth ?? new Date(1700, 0);
+  const to = endMonth ?? new Date(today.getFullYear() + 100, 11);
 
   return (
     <DayPicker
       showOutsideDays={showOutsideDays}
       className={cn(
-        "bg-background group/calendar p-3 [--cell-size:2rem] [[data-slot=card-content]_&]:bg-transparent [[data-slot=popover-content]_&]:bg-transparent",
-        String.raw`rtl:**:[.rdp-button\_next>svg]:rotate-180`,
-        String.raw`rtl:**:[.rdp-button\_previous>svg]:rotate-180`,
+        "group/calendar w-fit p-2.5 [--cell-size:2rem]",
+        "bg-popover text-popover-foreground",
         className,
       )}
       captionLayout={captionLayout}
+      startMonth={from}
+      endMonth={to}
       formatters={{
         formatMonthDropdown: (date) => formatDate(date, { month: "short" }),
         ...formatters,
       }}
       classNames={{
-        root: cn("w-fit", defaultClassNames.root),
+        root: cn("w-fit select-none", defaultClassNames.root),
         months: cn("relative flex flex-col gap-4 md:flex-row", defaultClassNames.months),
-        month: cn("flex w-full flex-col gap-4", defaultClassNames.month),
+        month: cn("flex w-full flex-col gap-3", defaultClassNames.month),
         nav: cn(
-          "absolute inset-x-0 top-0 flex w-full items-center justify-between gap-1",
+          "absolute inset-x-0 top-0 flex h-7 w-full items-center justify-between gap-1 px-0.5",
           defaultClassNames.nav,
         ),
         button_previous: cn(
-          buttonVariants({ variant: buttonVariant }),
-          "h-(--cell-size) w-(--cell-size) select-none p-0 aria-disabled:opacity-50",
+          "group/nav inline-flex size-7 items-center justify-center rounded-md border border-border/60 bg-surface-input text-foreground shadow-xs",
+          "transition-all duration-200 ease-out hover:-translate-x-0.5 hover:border-primary/40 hover:bg-primary/10 hover:text-primary hover:shadow-sm",
+          "disabled:pointer-events-none disabled:opacity-40",
           defaultClassNames.button_previous,
         ),
         button_next: cn(
-          buttonVariants({ variant: buttonVariant }),
-          "h-(--cell-size) w-(--cell-size) select-none p-0 aria-disabled:opacity-50",
+          "group/nav inline-flex size-7 items-center justify-center rounded-md border border-border/60 bg-surface-input text-foreground shadow-xs",
+          "transition-all duration-200 ease-out hover:translate-x-0.5 hover:border-primary/40 hover:bg-primary/10 hover:text-primary hover:shadow-sm",
+          "disabled:pointer-events-none disabled:opacity-40",
           defaultClassNames.button_next,
         ),
         month_caption: cn(
-          "flex h-(--cell-size) w-full items-center justify-center px-(--cell-size)",
+          "flex h-7 w-full items-center justify-center px-[calc(var(--cell-size)+0.25rem)]",
           defaultClassNames.month_caption,
         ),
         dropdowns: cn(
-          "flex h-(--cell-size) w-full items-center justify-center gap-1.5 text-sm font-medium",
+          "flex h-7 w-full items-center justify-center gap-1 font-sans text-xs font-medium",
           defaultClassNames.dropdowns,
         ),
         dropdown_root: cn(
-          "has-focus:border-ring border-input shadow-xs has-focus:ring-ring/50 has-focus:ring-[3px] relative rounded-md border",
+          "relative h-7 rounded-md border border-border/60 bg-surface-input shadow-xs transition-all duration-200",
           defaultClassNames.dropdown_root,
         ),
-        dropdown: cn("bg-popover absolute inset-0 opacity-0", defaultClassNames.dropdown),
+        dropdown: cn(
+          "absolute inset-0 h-7 cursor-pointer rounded-md bg-popover text-popover-foreground font-sans text-xs opacity-0",
+          defaultClassNames.dropdown,
+        ),
         caption_label: cn(
-          "select-none font-medium",
+          "select-none font-sans font-medium text-foreground",
           captionLayout === "label"
-            ? "text-sm"
-            : "[&>svg]:text-muted-foreground flex h-8 items-center gap-1 rounded-md pl-2 pr-1 text-sm [&>svg]:size-3.5",
+            ? "text-xs"
+            : "inline-flex h-7 items-center gap-1 rounded-md px-2 text-xs transition-colors hover:bg-primary/8 [&>svg]:size-3 [&>svg]:text-muted-foreground [&>svg]:transition-transform [&>svg]:duration-200",
           defaultClassNames.caption_label,
         ),
-        table: "w-full border-collapse",
-        weekdays: cn("flex", defaultClassNames.weekdays),
+        table: "w-full border-collapse border-spacing-0",
+        weekdays: cn("flex pb-0.5", defaultClassNames.weekdays),
         weekday: cn(
-          "text-muted-foreground flex-1 select-none rounded-md text-[0.8rem] font-normal",
+          "flex-1 select-none py-0.5 text-center text-[0.625rem] font-semibold uppercase tracking-[0.06em] text-muted-foreground/80",
           defaultClassNames.weekday,
         ),
-        week: cn("mt-2 flex w-full", defaultClassNames.week),
+        week: cn("mt-0.5 flex w-full gap-0.5", defaultClassNames.week),
         week_number_header: cn("w-(--cell-size) select-none", defaultClassNames.week_number_header),
         week_number: cn(
           "text-muted-foreground select-none text-[0.8rem]",
           defaultClassNames.week_number,
         ),
         day: cn(
-          "group/day relative aspect-square h-full w-full select-none p-0 text-center [&:first-child[data-selected=true]_button]:rounded-l-md [&:last-child[data-selected=true]_button]:rounded-r-md",
+          "group/day relative aspect-square h-full w-full select-none p-0 text-center",
           defaultClassNames.day,
         ),
-        range_start: cn("bg-accent rounded-l-md", defaultClassNames.range_start),
-        range_middle: cn("rounded-none", defaultClassNames.range_middle),
-        range_end: cn("bg-accent rounded-r-md", defaultClassNames.range_end),
-        today: cn(
-          "bg-accent text-accent-foreground rounded-md data-[selected=true]:rounded-none",
-          defaultClassNames.today,
-        ),
-        outside: cn(
-          "text-muted-foreground aria-selected:text-muted-foreground",
-          defaultClassNames.outside,
-        ),
-        disabled: cn("text-muted-foreground opacity-50", defaultClassNames.disabled),
+        range_start: cn("rounded-l-md bg-primary/12", defaultClassNames.range_start),
+        range_middle: cn("rounded-none bg-primary/8", defaultClassNames.range_middle),
+        range_end: cn("rounded-r-md bg-primary/12", defaultClassNames.range_end),
+        today: cn(defaultClassNames.today),
+        outside: cn(defaultClassNames.outside),
+        disabled: cn(defaultClassNames.disabled),
         hidden: cn("invisible", defaultClassNames.hidden),
         ...classNames,
       }}
@@ -111,20 +114,28 @@ function Calendar({
         },
         Chevron: ({ className, orientation, ...props }) => {
           if (orientation === "left") {
-            return <ChevronLeftIcon className={cn("size-4", className)} {...props} />;
+            return (
+              <ChevronLeftIcon
+                className={cn("size-4 transition-transform duration-200 group-hover/nav:-translate-x-px", className)}
+                {...props}
+              />
+            );
           }
-
           if (orientation === "right") {
-            return <ChevronRightIcon className={cn("size-4", className)} {...props} />;
+            return (
+              <ChevronRightIcon
+                className={cn("size-4 transition-transform duration-200 group-hover/nav:translate-x-px", className)}
+                {...props}
+              />
+            );
           }
-
-          return <ChevronDownIcon className={cn("size-4", className)} {...props} />;
+          return <ChevronDownIcon className={cn("size-4 text-muted-foreground", className)} {...props} />;
         },
         DayButton: CalendarDayButton,
         WeekNumber: ({ children, ...props }) => {
           return (
             <td {...props}>
-              <div className="flex size-(--cell-size) items-center justify-center text-center">
+              <div className="flex size-(--cell-size) items-center justify-center text-center text-xs text-muted-foreground">
                 {children}
               </div>
             </td>
@@ -141,37 +152,59 @@ function CalendarDayButton({
   className,
   day,
   modifiers,
+  children,
   ...props
 }: React.ComponentProps<typeof DayButton>) {
   const defaultClassNames = getDefaultClassNames();
-
   const ref = React.useRef<HTMLButtonElement>(null);
+
   React.useEffect(() => {
     if (modifiers["focused"]) ref.current?.focus();
   }, [modifiers]);
 
+  const isSelected =
+    modifiers["selected"] && !modifiers["range_start"] && !modifiers["range_end"] && !modifiers["range_middle"];
+  const isRangeStart = modifiers["range_start"];
+  const isRangeEnd = modifiers["range_end"];
+  const isRangeMiddle = modifiers["range_middle"];
+  const isFocused = modifiers["focused"];
+  const isToday = modifiers["today"];
+  const isOutside = modifiers["outside"];
+  const isDisabled = modifiers["disabled"];
+  const isEdge = isSelected || isRangeStart || isRangeEnd;
+
   return (
-    <Button
+    <button
       ref={ref}
-      variant="ghost"
-      size="icon"
+      type="button"
       data-day={formatDate(day.date, { month: "numeric", day: "numeric", year: "numeric" })}
-      data-selected-single={
-        modifiers["selected"] &&
-        !modifiers["range_start"] &&
-        !modifiers["range_end"] &&
-        !modifiers["range_middle"]
-      }
-      data-range-start={modifiers["range_start"]}
-      data-range-end={modifiers["range_end"]}
-      data-range-middle={modifiers["range_middle"]}
+      data-selected-single={isSelected}
+      data-range-start={isRangeStart}
+      data-range-end={isRangeEnd}
+      data-range-middle={isRangeMiddle}
+      disabled={isDisabled}
       className={cn(
-        "data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground data-[range-middle=true]:bg-accent data-[range-middle=true]:text-accent-foreground data-[range-start=true]:bg-primary data-[range-start=true]:text-primary-foreground data-[range-end=true]:bg-primary data-[range-end=true]:text-primary-foreground group-data-[focused=true]/day:border-ring group-data-[focused=true]/day:ring-ring/50 flex aspect-square h-auto w-full min-w-(--cell-size) flex-col gap-1 font-normal leading-none data-[range-end=true]:rounded-md data-[range-middle=true]:rounded-none data-[range-start=true]:rounded-md group-data-[focused=true]/day:relative group-data-[focused=true]/day:z-10 group-data-[focused=true]/day:ring-[3px] [&>span]:text-xs [&>span]:opacity-70",
         defaultClassNames.day,
+        "relative isolate flex aspect-square h-full w-full min-w-(--cell-size) items-center justify-center rounded-md text-xs font-medium tabular-nums",
+        "text-foreground outline-none transition-all duration-200 ease-out will-change-transform",
+        !isDisabled && !isEdge && !isRangeMiddle && "hover:bg-primary/10 hover:text-primary active:scale-95",
+        isToday && !isEdge && !isRangeMiddle && "font-semibold text-primary",
+        isToday && !isEdge && !isRangeMiddle &&
+          "after:pointer-events-none after:absolute after:bottom-[18%] after:left-1/2 after:h-1 after:w-1 after:-translate-x-1/2 after:rounded-full after:bg-primary after:content-['']",
+        isOutside && "text-muted-foreground/45 hover:text-muted-foreground/70",
+        isDisabled && "pointer-events-none text-muted-foreground/35",
+        isRangeMiddle && "rounded-none bg-primary/10 text-foreground hover:bg-primary/15",
+        isEdge &&
+          "z-10 bg-[image:var(--gradient-pitch)] text-primary-foreground shadow-[var(--shadow-glow)] hover:brightness-110 active:scale-[0.97]",
+        isRangeStart && !isRangeEnd && "rounded-l-md rounded-r-none",
+        isRangeEnd && !isRangeStart && "rounded-l-none rounded-r-md",
+        isFocused && !isEdge && "z-20 bg-primary/10 text-primary",
         className,
       )}
       {...props}
-    />
+    >
+      <span className="relative z-[1]">{children}</span>
+    </button>
   );
 }
 

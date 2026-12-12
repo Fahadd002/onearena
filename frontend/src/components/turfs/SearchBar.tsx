@@ -1,9 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { SlidersHorizontal, LocateFixed, ArrowUpDown, ChevronDown, Check } from "lucide-react";
+import { SlidersHorizontal, LocateFixed, ArrowUpDown, ChevronDown, Check, MapPin } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useCategoryOptions } from "@/hooks/useCategoryOptions";
+import { getAreas, getDistricts, getDivisions, getThanas } from "@/services/locations.services";
+import type { LocationFilters } from "@/lib/turfs/api";
 import { AnchoredPopover } from "./AnchoredPopover";
 import {
   SORT_OPTIONS,
@@ -12,9 +16,11 @@ import {
   sanitizeAmount,
   isPriceRangeInverted,
   type Filters,
-} from "./searchFilters";
+} from "@/lib/turfs/searchFilters";
 
 interface Props {
+  location: LocationFilters;
+  onLocation: (location: LocationFilters) => void;
   geo: { lat: number; lng: number } | null;
   locating: boolean;
   onNearby: () => void;
@@ -26,6 +32,8 @@ interface Props {
 
 /** Category / filters / nearby / sort controls, shown above the time buckets. */
 export function SearchBar({
+  location,
+  onLocation,
   geo,
   locating,
   onNearby,
@@ -37,10 +45,29 @@ export function SearchBar({
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [sortOpen, setSortOpen] = useState(false);
   const [categoryOpen, setCategoryOpen] = useState(false);
+  const [locationOpen, setLocationOpen] = useState(false);
   const filtersBtnRef = useRef<HTMLButtonElement>(null);
   const sortBtnRef = useRef<HTMLButtonElement>(null);
   const categoryBtnRef = useRef<HTMLButtonElement>(null);
+  const locationBtnRef = useRef<HTMLButtonElement>(null);
   const { options: categories, loading: categoriesLoading } = useCategoryOptions();
+  const divisions = useQuery({ queryKey: ["locations-divisions"], queryFn: getDivisions, enabled: locationOpen });
+  const districts = useQuery({
+    queryKey: ["locations-districts", location.divisionId],
+    queryFn: () => getDistricts(location.divisionId),
+    enabled: locationOpen && !!location.divisionId,
+  });
+  const thanas = useQuery({
+    queryKey: ["locations-thanas", location.districtId],
+    queryFn: () => getThanas(location.districtId),
+    enabled: locationOpen && !!location.districtId,
+  });
+  const areas = useQuery({
+    queryKey: ["locations-areas", location.thanaId],
+    queryFn: () => getAreas(location.thanaId),
+    enabled: locationOpen && !!location.thanaId,
+  });
+  const hasLocation = Object.values(location).some(Boolean);
 
   const categoryChoices = useMemo(
     () => [{ value: "", label: "All categories" }, ...categories],
@@ -50,17 +77,18 @@ export function SearchBar({
 
   // Only one popover at a time.
   useEffect(() => {
-    if (!filtersOpen && !sortOpen && !categoryOpen) return;
+    if (!filtersOpen && !sortOpen && !categoryOpen && !locationOpen) return;
     const onScroll = (e: Event) => {
       const t = e.target as HTMLElement | null;
       if (t?.closest?.("[data-popover-panel]")) return;
       setFiltersOpen(false);
       setSortOpen(false);
       setCategoryOpen(false);
+      setLocationOpen(false);
     };
     window.addEventListener("scroll", onScroll, true);
     return () => window.removeEventListener("scroll", onScroll, true);
-  }, [filtersOpen, sortOpen, categoryOpen]);
+  }, [filtersOpen, sortOpen, categoryOpen, locationOpen]);
 
   const set = (patch: Partial<Filters>) => onFilters({ ...filters, ...patch });
 
@@ -76,6 +104,7 @@ export function SearchBar({
       maxPrice: "",
       sortBy: DEFAULT_SORT.sortBy,
       sortOrder: DEFAULT_SORT.sortOrder,
+      available: false,
     });
   const priceError = isPriceRangeInverted(filters.minPrice, filters.maxPrice);
 
@@ -92,6 +121,7 @@ export function SearchBar({
           setCategoryOpen((o) => !o);
           setFiltersOpen(false);
           setSortOpen(false);
+          setLocationOpen(false);
         }}
         className={`inline-flex h-7 max-w-[7rem] min-w-[4.25rem] items-center justify-between gap-1 rounded-full border px-2 text-[10px] font-semibold transition-colors duration-200 ${
           categoryOpen || filters.categoryId
@@ -158,6 +188,7 @@ export function SearchBar({
           setFiltersOpen((o) => !o);
           setSortOpen(false);
           setCategoryOpen(false);
+          setLocationOpen(false);
         }}
         aria-expanded={filtersOpen}
         aria-label="Open filters"
@@ -272,6 +303,7 @@ export function SearchBar({
           setSortOpen((o) => !o);
           setFiltersOpen(false);
           setCategoryOpen(false);
+          setLocationOpen(false);
         }}
         aria-expanded={sortOpen}
         aria-label="Sort results"
@@ -318,6 +350,32 @@ export function SearchBar({
     </div>
   );
 
+  const availableButton = (
+    <button
+      type="button"
+      aria-pressed={filters.available}
+      onClick={() => {
+        set({ available: !filters.available });
+        setFiltersOpen(false);
+        setSortOpen(false);
+        setCategoryOpen(false);
+        setLocationOpen(false);
+      }}
+      className={`group inline-flex h-7 min-w-[4.25rem] shrink-0 items-center justify-center gap-1 rounded-full border px-2 text-[10px] font-bold transition-colors duration-200 ${
+        filters.available
+          ? "border-primary bg-gradient-to-r from-primary to-primary-glow text-primary-foreground"
+          : "border-border/60 bg-card text-foreground hover:border-neutral-400/50 hover:bg-neutral-500/10"
+      }`}
+    >
+      <Check
+        className={`size-3 shrink-0 transition-transform group-hover:scale-110 ${
+          filters.available ? "" : "text-foreground/70"
+        }`}
+      />
+      <span>Available</span>
+    </button>
+  );
+
   const radiusRow = geo ? (
     /* `appearance-none` strips the native thumb, so it is restyled below. */
     <div className="flex min-w-0 items-center gap-1.5 rounded-full border border-primary/20 bg-primary/5 py-0.5 pl-2.5 pr-1 animate-in fade-in slide-in-from-top-1">
@@ -345,12 +403,84 @@ export function SearchBar({
     </div>
   ) : null;
 
+  const locationButton = (
+    <div className="relative shrink-0">
+      <button
+        ref={locationBtnRef}
+        type="button"
+        aria-expanded={locationOpen}
+        aria-label="Filter by location"
+        onClick={() => {
+          setLocationOpen((open) => !open);
+          setCategoryOpen(false);
+          setFiltersOpen(false);
+          setSortOpen(false);
+        }}
+        className={`inline-flex h-7 items-center gap-1 rounded-full border px-2 text-[10px] font-bold transition-colors ${
+          locationOpen || hasLocation
+            ? "border-primary/50 bg-primary/10 text-primary"
+            : "border-border/60 bg-card text-foreground hover:bg-neutral-500/10"
+        }`}
+      >
+        <MapPin className="size-3" />
+        Location
+        <ChevronDown className={`size-2.5 ${locationOpen ? "rotate-180" : ""}`} />
+      </button>
+      <AnchoredPopover open={locationOpen} onClose={() => setLocationOpen(false)} anchorRef={locationBtnRef} width={280} maxHeight={400}>
+        <div className="space-y-3 p-4">
+          {[
+            { key: "divisionId" as const, label: "Division", all: "All divisions", query: divisions, disabled: false },
+            { key: "districtId" as const, label: "District", all: "All districts", query: districts, disabled: !location.divisionId },
+            { key: "thanaId" as const, label: "Thana / Upazila", all: "All thanas", query: thanas, disabled: !location.districtId },
+            { key: "areaId" as const, label: "Area", all: "All areas", query: areas, disabled: !location.thanaId },
+          ].map(({ key, label, all, query, disabled }) => (
+            <div key={key} className="space-y-1">
+              <label htmlFor={`location-filter-${key}`} className="block text-xs font-semibold">{label}</label>
+              <Select
+                value={location[key] || "__all__"}
+                disabled={disabled || query.isLoading}
+                onValueChange={(selected) => {
+                  const value = selected === "__all__" ? "" : selected;
+                  if (key === "divisionId") onLocation({ divisionId: value, districtId: "", thanaId: "", areaId: "" });
+                  else if (key === "districtId") onLocation({ ...location, districtId: value, thanaId: "", areaId: "" });
+                  else if (key === "thanaId") onLocation({ ...location, thanaId: value, areaId: "" });
+                  else onLocation({ ...location, areaId: value });
+                }}
+              >
+                <SelectTrigger id={`location-filter-${key}`} className="h-7 px-2 py-0 font-[inherit] text-xs shadow-none">
+                  <SelectValue placeholder={all}>{query.isLoading ? "Loading..." : undefined}</SelectValue>
+                </SelectTrigger>
+                <SelectContent data-popover-panel className="z-[101] font-[inherit]">
+                  <SelectItem value="__all__" className="rounded-lg text-xs font-semibold focus:bg-neutral-500/10 data-[state=checked]:bg-primary/10 data-[state=checked]:text-primary">{all}</SelectItem>
+                  {(query.data ?? []).map((item) => (
+                    <SelectItem key={item.id} value={item.id} className="rounded-lg text-xs font-semibold focus:bg-neutral-500/10 data-[state=checked]:bg-primary/10 data-[state=checked]:text-primary">{item.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {query.isError && <p role="alert" className="text-xs text-destructive">Could not load {label.toLowerCase()} options.</p>}
+            </div>
+          ))}
+          <button
+            type="button"
+            disabled={!hasLocation}
+            onClick={() => onLocation({ divisionId: "", districtId: "", thanaId: "", areaId: "" })}
+            className="text-xs font-semibold text-primary disabled:opacity-50"
+          >
+            Clear location
+          </button>
+        </div>
+      </AnchoredPopover>
+    </div>
+  );
+
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <div className="no-scrollbar -mx-1 flex snap-x items-center gap-1 overflow-x-auto px-1">
+        {availableButton}
+        {nearbyButton}
+        {locationButton}
         {categoryButton}
         {filtersButton}
-        {nearbyButton}
         {sortButton}
       </div>
       {radiusRow}

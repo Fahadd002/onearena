@@ -1,18 +1,19 @@
 "use client";
 
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState, useEffect } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { paginationParams } from "@/types/api.type";
+import { PaginationMeta } from "@/types/api.type";
 import { httpClient } from "@/lib/axios/httpClient";
 import { API_ENDPOINTS } from "@/lib/api/config";
-import { useAuth } from "@/lib/auth";
+import { useAuth } from '@/context/AuthContext';
 import { toast } from "sonner";
-import { Star, MessageSquare, Loader2, ArrowLeft, X } from "lucide-react";
+import { Star, MessageSquare, Loader2, ArrowLeft, X, BookOpen, Clock } from "lucide-react";
+import { DataTable } from "@/components/premium/DataTable";
 
 type ReviewReply = {
   id: string;
@@ -38,6 +39,28 @@ type EligibilityResponse = {
   turfId?: string;
 };
 
+function formatDate(dateString: string) {
+  return new Date(dateString).toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+function RatingStars({ value, size = "h-3 w-3" }: { value: number; size?: string }) {
+  return (
+    <div className="flex items-center gap-0.5">
+      {Array.from({ length: 5 }).map((_, i) => (
+        <Star
+          key={i}
+          className={`${size} ${i < Math.round(value) ? "fill-yellow-400 text-yellow-400" : "text-border"}`}
+          aria-hidden
+        />
+      ))}
+    </div>
+  );
+}
+
 export default function UserReviewsPage() {
   const { session } = useAuth();
   const queryClient = useQueryClient();
@@ -52,11 +75,14 @@ export default function UserReviewsPage() {
   const { data: reviews = [], isLoading: reviewsLoading } = useQuery<Review[]>({
     queryKey: ["user-reviews"],
     queryFn: async () => {
-      const result = await httpClient.get<{ data: Review[]; meta: paginationParams }>(`${API_ENDPOINTS.marketplace.reviews}?scope=user`);
+      const result = await httpClient.get<{ data: Review[]; meta: PaginationMeta }>(`${API_ENDPOINTS.marketplace.reviews}?scope=user`);
       return result.data?.data ?? [];
     },
     enabled: !!session && !writeBookingId,
   });
+
+  const totalReviews = reviews.length;
+  const avgRating = totalReviews > 0 ? reviews.reduce((sum, r) => sum + r.rating, 0) / totalReviews : 0;
 
   const { data: eligibility, isLoading: eligibilityLoading } = useQuery<EligibilityResponse>({
     queryKey: ["review-eligibility", writeBookingId],
@@ -102,32 +128,31 @@ export default function UserReviewsPage() {
   if (writeBookingId) {
     if (eligibilityLoading) {
       return (
-        <section className="dashboard-section">
-          <div>
-            <p className="dashboard-meta">Your activity</p>
-            <h1 className="dashboard-title">Write Review</h1>
-          </div>
-          <div className="mt-8 flex justify-center">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          </div>
+        <section className="dashboard-section space-y-6">
+          <Card className="surface-elevated">
+            <CardHeader>
+              <CardTitle className="text-xl font-bold">Write Review</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex items-center justify-center py-10">
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+              </div>
+            </CardContent>
+          </Card>
         </section>
       );
     }
 
     if (!eligibility?.eligible) {
       return (
-        <section className="dashboard-section">
-          <div>
-            <p className="dashboard-meta">Your activity</p>
-            <h1 className="dashboard-title">Write Review</h1>
-          </div>
-          <Card className="mt-8 dashboard-panel max-w-md">
+        <section className="dashboard-section space-y-6">
+          <Card className="surface-elevated">
             <CardHeader>
-              <CardTitle className="text-center">Cannot write review</CardTitle>
+              <CardTitle className="text-xl font-bold">Write Review</CardTitle>
             </CardHeader>
-            <CardContent className="text-center py-4">
-              <X className="mx-auto h-12 w-12 text-destructive/50" />
-              <p className="mt-2 text-sm text-muted-foreground">
+            <CardContent className="text-center py-8">
+              <X className="mx-auto h-10 w-10 text-destructive/50" />
+              <p className="mt-3 text-sm text-muted-foreground">
                 {eligibility?.reason || "This booking is not eligible for review."}
               </p>
               {eligibility?.existingReview && (
@@ -145,25 +170,19 @@ export default function UserReviewsPage() {
     }
 
     return (
-      <section className="dashboard-section">
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <p className="dashboard-meta">Your activity</p>
-            <h1 className="dashboard-title">Write Review</h1>
-          </div>
-          <Button variant="ghost" size="sm" onClick={handleCancel}>
-            <ArrowLeft className="h-4 w-4 mr-1" /> Back
-          </Button>
-        </div>
-        <Card className="dashboard-panel max-w-2xl">
-          <CardHeader>
-            <CardTitle>Share your experience</CardTitle>
+      <section className="dashboard-section space-y-6">
+        <Card className="surface-elevated">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
+            <CardTitle className="text-xl font-bold">Write Review</CardTitle>
+            <Button variant="outline" size="sm" onClick={handleCancel}>
+              <ArrowLeft className="h-4 w-4 mr-1" /> Back
+            </Button>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form onSubmit={handleSubmit} className="space-y-5">
               <div>
-                <Label className="block text-sm font-medium mb-2">Rating</Label>
-                <div className="flex items-center gap-2" role="radiogroup" aria-label="Select rating">
+                <Label className="block text-sm font-medium mb-2">Your rating</Label>
+                <div className="flex items-center gap-1.5" role="radiogroup" aria-label="Select rating">
                   {Array.from({ length: 5 }).map((_, i) => (
                     <button
                       key={i}
@@ -171,30 +190,31 @@ export default function UserReviewsPage() {
                       role="radio"
                       aria-checked={rating === i + 1}
                       onClick={() => setRating(i + 1)}
-                      className={`p-1 transition-colors ${
+                      className={`p-1.5 transition-all duration-200 ${
                         i < rating ? "text-yellow-400" : "text-border hover:text-yellow-300"
                       }`}
                       aria-label={`${i + 1} star${i + 1 > 1 ? "s" : ""}`}
                     >
-                      <Star className={`h-8 w-8 ${i < rating ? "fill-current" : ""}`} />
+                      <Star className={`h-7 w-7 ${i < rating ? "fill-current" : ""}`} />
                     </button>
                   ))}
                 </div>
               </div>
               <div>
                 <Label htmlFor="comment" className="block text-sm font-medium mb-2">
-                  Comment (optional)
+                  Tell us about your experience
                 </Label>
                 <Textarea
                   id="comment"
-                  placeholder="Tell others about your experience..."
+                  placeholder="What did you enjoy about this turf?..."
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
-                  className="min-h-[100px]"
+                  className="min-h-[140px]"
                   maxLength={1000}
                 />
+                <p className="mt-1.5 text-xs text-muted-foreground">{comment.length}/1000 characters</p>
               </div>
-              <div className="flex justify-end gap-3">
+              <div className="flex justify-end gap-3 pt-4">
                 <Button type="button" variant="outline" onClick={handleCancel}>
                   Cancel
                 </Button>
@@ -205,7 +225,7 @@ export default function UserReviewsPage() {
                       Submitting...
                     </>
                   ) : (
-                    "Submit Review"
+                    "Post Review"
                   )}
                 </Button>
               </div>
@@ -217,60 +237,128 @@ export default function UserReviewsPage() {
   }
 
   return (
-    <section className="dashboard-section">
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <p className="dashboard-meta">Your activity</p>
-          <h1 className="dashboard-title">Reviews</h1>
-          <p className="mt-3 text-muted-foreground">Share your experience after a booking.</p>
-        </div>
-      </div>
-      {reviewsLoading ? (
-        <p className="dashboard-empty mt-8">Loading reviews...</p>
-      ) : (
-        <div className="mt-8 space-y-4">
-          {reviews.map((review) => (
-            <Card key={review.id} className="dashboard-panel">
-              <CardHeader>
-                <CardTitle>{review.turf.name}</CardTitle>
-                <div className="flex items-center gap-2">
-                  <div className="flex items-center gap-0.5">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Star
-                        key={i}
-                        className={`h-3 w-3 ${i < review.rating ? "fill-yellow-400 text-yellow-400" : "text-border"}`}
-                      />
-                    ))}
+    <section className="dashboard-section space-y-6">
+      <Card className="surface-elevated">
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
+          <div className="flex items-center gap-3">
+            <div className="rounded-lg bg-primary/10 p-2">
+              <BookOpen className="h-5 w-5 text-primary" aria-hidden />
+            </div>
+            <CardTitle className="text-xl font-bold">Your Reviews</CardTitle>
+          </div>
+          <Button
+            onClick={() => router.push("/turfs")}
+            variant="outline"
+            size="sm"
+            className="flex items-center gap-2"
+          >
+            <BookOpen className="h-4 w-4" aria-hidden /> Browse Turfs
+          </Button>
+        </CardHeader>
+        <CardContent>
+          {reviewsLoading ? (
+            <div className="space-y-3 py-4">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="h-12 animate-pulse rounded-lg bg-muted"
+                />
+              ))}
+            </div>
+          ) : totalReviews === 0 ? (
+            <div className="py-10 text-center">
+              <div className="rounded-full bg-muted/30 p-4 mx-auto mb-4">
+                <Clock className="h-10 w-10 text-muted-foreground/30" aria-hidden />
+              </div>
+              <h3 className="text-lg font-semibold">No reviews yet</h3>
+              <p className="mt-2 text-sm text-muted-foreground">
+                You haven't shared any feedback yet. After your next booking, you can write a review to help
+                other players discover great turfs.
+              </p>
+              <Button
+                onClick={() => router.push("/turfs")}
+                variant="default"
+                className="mt-4"
+              >
+                <BookOpen className="h-4 w-4 mr-2" aria-hidden /> Explore Turfs
+              </Button>
+            </div>
+          ) : (
+            <>
+              <div className="mb-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div className="flex items-center gap-3 text-sm">
+                  <div className="flex items-center gap-1">
+                    <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" aria-hidden />
+                    <span className="font-medium text-foreground">{avgRating.toFixed(1)} / 5</span>
                   </div>
-                  <span className="text-xs text-muted-foreground">{review.rating}/5</span>
-                  {review.isHidden && (
-                    <span className="text-xs rounded-full bg-destructive/10 px-2 py-0.5 text-destructive">
-                      Hidden
-                    </span>
-                  )}
+                  <span className="text-muted-foreground">·</span>
+                  <span className="font-medium text-foreground">{totalReviews} review{totalReviews !== 1 ? "s" : ""}</span>
                 </div>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-muted-foreground">{review.comment || "No comment"}</p>
-                {review.replies && review.replies.length > 0 && (
-                  <div className="mt-4 space-y-3">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
-                      <MessageSquare className="h-3 w-3" /> Replies
-                    </p>
-                    {review.replies.map((reply) => (
-                      <div key={reply.id} className="rounded-lg border border-border bg-secondary/30 p-3">
-                        <p className="text-sm font-medium">{reply.user.name}</p>
-                        <p className="text-sm text-muted-foreground">{reply.comment}</p>
+                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                  {reviews.filter((r) => r.replies && r.replies.length > 0).length} owner response{reviews.filter((r) => r.replies && r.replies.length > 0).length !== 1 ? "s" : ""}
+                </div>
+              </div>
+              <DataTable
+                columns={[
+                  {
+                    key: "turf",
+                    header: "Turf",
+                    render: (row) => (
+                      <div className="flex items-center gap-3">
+                        <div className="flex-shrink-0 rounded-lg bg-muted p-2">
+                          <BookOpen className="h-4 w-4 text-muted-foreground/50" aria-hidden />
+                        </div>
+                        <div>
+                          <p className="font-medium text-foreground">{row.turf.name}</p>
+                          {row.replies && row.replies.length > 0 && (
+                            <p className="text-[10px] text-primary font-medium flex items-center gap-1">
+                              <MessageSquare className="h-3 w-3" aria-hidden />
+                              Owner responded
+                            </p>
+                          )}
+                        </div>
                       </div>
-                    ))}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          ))}
-          {reviews.length === 0 && <p className="dashboard-empty">No reviews yet.</p>}
-        </div>
-      )}
+                    ),
+                  },
+                  {
+                    key: "rating",
+                    header: "Rating",
+                    render: (row) => (
+                      <div className="flex items-center gap-1">
+                        <RatingStars value={row.rating} size="h-3 w-3" />
+                        <span className="font-medium text-foreground">{row.rating}/5</span>
+                      </div>
+                    ),
+                  },
+                  {
+                    key: "comment",
+                    header: "Review",
+                    render: (row) => (
+                      <p className="max-w-[260px] truncate text-sm text-foreground/90 leading-relaxed" title={row.comment || "No comment added"}>
+                        {row.comment || "No comment added"}
+                      </p>
+                    ),
+                  },
+                  {
+                    key: "date",
+                    header: "Date",
+                    cellClassName: "text-right",
+                    render: (row) => (
+                      <p className="text-xs font-medium text-muted-foreground whitespace-nowrap">
+                        {formatDate(row.createdAt)}
+                      </p>
+                    ),
+                  },
+                ]}
+                data={reviews}
+                minWidth={900}
+                emptyTitle="No reviews yet"
+                emptyDescription="Your review history will appear here."
+              />
+            </>
+          )}
+        </CardContent>
+      </Card>
     </section>
   );
 }

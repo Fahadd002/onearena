@@ -2,7 +2,19 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, CheckCircle2, Eye, EyeOff, Lock, Mail, ShieldCheck, UserRound } from "lucide-react";
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Loader2,
+  Lock,
+  Mail,
+  ShieldCheck,
+  Sparkles,
+  UserPlus,
+  UserRound,
+} from "lucide-react";
 import { useState } from "react";
 import { useForm } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
@@ -20,6 +32,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { ShinyOverlay } from "@/components/ui/ShinyText";
 
 import { registerAction } from "@/app/(authRouteGroup)/signup/_action";
 import { API_BASE_URL, API_ENDPOINTS } from "@/lib/api/config";
@@ -40,7 +53,7 @@ const roleContent: Record<
   }
 > = {
   user: {
-    badge: "Join OneArena",
+    badge: "Join TrufBook",
     headline: "Start booking the best turf in your city.",
     subheading:
       "Create your account and unlock faster bookings, trusted venues, and match-ready scheduling.",
@@ -53,7 +66,7 @@ const roleContent: Record<
     cardSubtitle: "Sign up and start booking your turf in minutes.",
   },
   owner: {
-    badge: "List your turf",
+    badge: "Register your turf",
     headline: "Turn your turf into a full-time business.",
     subheading:
       "Join as an owner to publish your venues, manage pricing, and receive bookings from players across the city.",
@@ -67,14 +80,15 @@ const roleContent: Record<
   },
 };
 
-export default function RegisterForm() {
+export default function RegisterForm({ ownerOnly = false }: { ownerOnly?: boolean }) {
   const router = useRouter();
   const { executeRecaptcha } = useGoogleReCaptcha();
   const [serverError, setServerError] = useState<string | null>(null);
+  const [submittedEmail, setSubmittedEmail] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  const [selectedRole, setSelectedRole] = useState<Role>("user");
+  const [selectedRole, setSelectedRole] = useState<Role>(ownerOnly ? "owner" : "user");
 
   const { mutateAsync, isPending } = useMutation({
     mutationFn: (payload: IRegisterPayload & { recaptchaToken: string }) => registerAction(payload),
@@ -86,17 +100,18 @@ export default function RegisterForm() {
       email: "",
       password: "",
       confirmPassword: "",
-      role: "user" as Role,
+      role: (ownerOnly ? "owner" : "user") as Role,
     },
     onSubmit: async ({ value }) => {
       setServerError(null);
+      setSubmittedEmail(value.email);
       try {
         if (!executeRecaptcha) {
           throw new Error("reCAPTCHA is not ready. Please try again.");
         }
 
         const recaptchaToken = await executeRecaptcha("register");
-        const result = await mutateAsync({ ...value, recaptchaToken });
+        const result = await mutateAsync({ ...value, role: ownerOnly ? "owner" : value.role, recaptchaToken });
 
         if (!result.success) {
           const msg = result.message || "Registration failed";
@@ -135,6 +150,7 @@ export default function RegisterForm() {
       <div className="absolute inset-0 bg-flood opacity-70" />
       <div className="auth-glow animate-float-slow absolute left-[-8%] top-[-5%] h-72 w-72 rounded-full bg-primary/20 blur-3xl" />
       <div className="auth-glow animate-float-slow absolute bottom-[-10%] right-[-5%] h-80 w-80 rounded-full bg-accent/15 blur-3xl [animation-delay:1800ms]" />
+      <div className="auth-glow animate-float-slow absolute left-1/2 top-1/3 h-64 w-64 -translate-x-1/2 rounded-full bg-primary/10 blur-3xl [animation-delay:900ms]" />
 
       <div className="relative mx-auto flex min-h-screen max-w-6xl items-center px-2 py-6 sm:px-4 lg:px-6">
         <div className="grid w-full gap-8 lg:grid-cols-[1.1fr_0.9fr]">
@@ -142,30 +158,34 @@ export default function RegisterForm() {
           <div className="animate-fade-up hidden lg:block" style={{ animationDelay: "100ms" }}>
             <Link
               href="/"
-              className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+              className="group inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
-              <ArrowLeft className="h-4 w-4" />
+              <span className="grid size-7 place-items-center rounded-full border border-border/70 bg-card/60 transition-transform group-hover:-translate-x-0.5">
+                <ArrowLeft className="h-4 w-4" />
+              </span>
               Back to home
             </Link>
 
             <div className="mt-8 max-w-md">
-              <span className="inline-flex rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.24em] text-primary">
+              <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.24em] text-primary">
+                <Sparkles className="h-3.5 w-3.5" />
                 {content.badge}
               </span>
-              <h1 className="mt-4 font-display text-3xl text-foreground sm:text-4xl">
-                {content.headline}
+              <h1 className="mt-4 font-display text-3xl leading-tight text-foreground sm:text-4xl">
+                <ShinyOverlay text={content.headline}>{content.headline}</ShinyOverlay>
               </h1>
               <p className="mt-4 text-base text-muted-foreground">
                 {content.subheading}
               </p>
 
               <div className="mt-6 space-y-3">
-                {content.bullets.map((item) => (
+                {content.bullets.map((item, index) => (
                   <div
                     key={item}
-                    className="flex items-center gap-3 rounded-xl border border-border/70 bg-card/60 p-3"
+                    className="group animate-fade-up flex items-center gap-3 rounded-xl border border-border/70 bg-card/60 p-3 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-glow"
+                    style={{ animationDelay: `${200 + index * 90}ms` }}
                   >
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/15 text-primary">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/15 text-primary transition-transform group-hover:scale-110">
                       <CheckCircle2 className="h-4 w-4" />
                     </span>
                     <span className="text-sm text-foreground">{item}</span>
@@ -177,18 +197,19 @@ export default function RegisterForm() {
 
           {/* Signup Card */}
           <div className="animate-fade-up mx-auto w-full max-w-md" style={{ animationDelay: "200ms" }}>
-            <Card className="relative border-border/70 bg-card/80 shadow-elevated backdrop-blur-xl">
+            <Card className="group relative overflow-hidden border-border/70 bg-card/80 shadow-elevated backdrop-blur-xl transition-all duration-300 hover:border-primary/40 hover:shadow-glow">
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary via-primary-glow to-accent" />
               <CardHeader className="space-y-1.5 pb-3 pt-6">
                 {/* Title on the left; Log in | Home on the right (mobile) */}
                 <div className="flex items-center justify-between gap-3">
                   <CardTitle className="text-2xl font-bold text-foreground">
-                    {content.cardTitle}
+                    <ShinyOverlay text={content.cardTitle}>{content.cardTitle}</ShinyOverlay>
                   </CardTitle>
 
                   <div className="flex items-center gap-3">
                     <Link
                       href="/login"
-                      className="text-sm font-medium text-primary hover:text-primary/80"
+                      className="text-sm font-medium text-primary transition-colors hover:text-primary/80"
                     >
                       Log in
                     </Link>
@@ -222,7 +243,7 @@ export default function RegisterForm() {
                   {/* Role Selection — compact */}
                   <form.Field name="role">
                     {(field) => (
-                      <div className="grid grid-cols-2 gap-2">
+                      <div className={`grid gap-2 ${ownerOnly ? "grid-cols-1" : "grid-cols-2"}`}>
                         {[
                           {
                             value: "owner" as Role,
@@ -234,7 +255,7 @@ export default function RegisterForm() {
                             label: "User",
                             icon: UserRound,
                           },
-                        ].map(({ value, label, icon: Icon }) => {
+                        ].filter(({ value }) => !ownerOnly || value === "owner").map(({ value, label, icon: Icon }) => {
                           const isSelected = selectedRole === value;
                           return (
                             <button
@@ -253,9 +274,9 @@ export default function RegisterForm() {
                             >
                               <div
                                 className={[
-                                  "flex h-7 w-7 shrink-0 items-center justify-center rounded-md",
+                                  "flex h-7 w-7 shrink-0 items-center justify-center rounded-md transition-transform",
                                   isSelected
-                                    ? "bg-primary text-primary-foreground"
+                                    ? "scale-105 bg-primary text-primary-foreground"
                                     : "bg-primary/10 text-primary",
                                 ].join(" ")}
                               >
@@ -285,7 +306,7 @@ export default function RegisterForm() {
                           id={field.name}
                           type="text"
                           placeholder="Enter your full name"
-                          className="h-10"
+                          className="h-10 transition-shadow focus-visible:ring-2 focus-visible:ring-primary/40"
                           value={field.state.value}
                           onChange={(e) => field.handleChange(e.target.value)}
                           onBlur={field.handleBlur}
@@ -314,7 +335,7 @@ export default function RegisterForm() {
                             id={field.name}
                             type="email"
                             placeholder="you@example.com"
-                            className="h-10 pl-10"
+                            className="h-10 pl-10 transition-shadow focus-visible:ring-2 focus-visible:ring-primary/40"
                             value={field.state.value}
                             onChange={(e) => field.handleChange(e.target.value)}
                             onBlur={field.handleBlur}
@@ -344,7 +365,7 @@ export default function RegisterForm() {
                             id={field.name}
                             type={showPassword ? "text" : "password"}
                             placeholder="Create a password"
-                            className="h-10 pl-10 pr-12"
+                            className="h-10 pl-10 pr-12 transition-shadow focus-visible:ring-2 focus-visible:ring-primary/40"
                             value={field.state.value}
                             onChange={(e) => field.handleChange(e.target.value)}
                             onBlur={field.handleBlur}
@@ -353,7 +374,7 @@ export default function RegisterForm() {
                           <button
                             type="button"
                             onClick={togglePasswordVisibility}
-                            className="absolute right-1 top-1/2 z-10 flex size-8 -translate-y-1/2 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
+                            className="absolute right-1 top-1/2 z-10 flex size-8 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-primary/10 hover:text-foreground"
                             aria-label={showPassword ? "Hide password" : "Show password"}
                           >
                             {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -382,7 +403,7 @@ export default function RegisterForm() {
                             id={field.name}
                             type={showConfirmPassword ? "text" : "password"}
                             placeholder="Repeat your password"
-                            className="h-10 pl-10 pr-12"
+                            className="h-10 pl-10 pr-12 transition-shadow focus-visible:ring-2 focus-visible:ring-primary/40"
                             value={field.state.value}
                             onChange={(e) => field.handleChange(e.target.value)}
                             onBlur={field.handleBlur}
@@ -391,7 +412,7 @@ export default function RegisterForm() {
                           <button
                             type="button"
                             onClick={toggleConfirmPasswordVisibility}
-                            className="absolute right-1 top-1/2 z-10 flex size-8 -translate-y-1/2 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
+                            className="absolute right-1 top-1/2 z-10 flex size-8 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-primary/10 hover:text-foreground"
                             aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
                           >
                             {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -408,7 +429,14 @@ export default function RegisterForm() {
 
                   {serverError && (
                     <Alert variant="destructive">
-                      <AlertDescription className="text-sm">{serverError}</AlertDescription>
+                      <AlertDescription className="text-sm">
+                        {serverError}{" "}
+                        {submittedEmail && (
+                          <Link href={`/verify-email?email=${encodeURIComponent(submittedEmail)}`} className="underline">
+                            Verify your email
+                          </Link>
+                        )}
+                      </AlertDescription>
                     </Alert>
                   )}
 
@@ -417,56 +445,65 @@ export default function RegisterForm() {
                       <Button
                         type="submit"
                         variant="hero"
-                        size="lg"
-                        className="w-full"
+                        size="sm"
+                        className="group/btn h-9 w-full"
                         disabled={!canSubmit || isSubmitting || isPending}
                       >
+                        {isSubmitting || isPending ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <UserPlus className="h-4 w-4 transition-transform group-hover/btn:translate-x-0.5" />
+                        )}
                         {isSubmitting || isPending ? "Creating account..." : "Create account"}
                       </Button>
                     )}
                   </form.Subscribe>
                 </form>
 
-                {/* Divider */}
-                <div className="relative">
-                  <div className="absolute inset-0 flex items-center">
-                    <span className="w-full border-t border-border" />
-                  </div>
-                  <div className="relative flex justify-center text-xs uppercase tracking-[0.18em] text-muted-foreground">
-                    <span className="bg-card px-2">Or sign up with</span>
-                  </div>
-                </div>
+                {!ownerOnly && (
+                  <>
+                    {/* Divider */}
+                    <div className="relative">
+                      <div className="absolute inset-0 flex items-center">
+                        <span className="w-full border-t border-border" />
+                      </div>
+                      <div className="relative flex justify-center text-xs uppercase tracking-[0.18em] text-muted-foreground">
+                        <span className="bg-card px-2">Or sign up with</span>
+                      </div>
+                    </div>
 
-                {/* Google Sign-Up */}
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="lg"
-                  className="w-full"
-                  onClick={() => {
-                    window.location.href = `${API_BASE_URL}${API_ENDPOINTS.auth.googleLogin}`;
-                  }}
-                >
-                  <svg className="mr-2 h-5 w-5" viewBox="0 0 24 24">
-                    <path
-                      fill="currentColor"
-                      d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                    />
-                    <path
-                      fill="currentColor"
-                      d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                    />
-                    <path
-                      fill="currentColor"
-                      d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
-                    />
-                    <path
-                      fill="currentColor"
-                      d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
-                    />
-                  </svg>
-                  Continue with Google
-                </Button>
+                    {/* Google Sign-Up */}
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-9 w-full"
+                      onClick={() => {
+                        window.location.href = `${API_BASE_URL}${API_ENDPOINTS.auth.googleLogin}`;
+                      }}
+                    >
+                      <svg className="mr-1 h-4 w-4" viewBox="0 0 24 24">
+                        <path
+                          fill="currentColor"
+                          d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                        />
+                        <path
+                          fill="currentColor"
+                          d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                        />
+                        <path
+                          fill="currentColor"
+                          d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+                        />
+                        <path
+                          fill="currentColor"
+                          d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+                        />
+                      </svg>
+                      Continue with Google
+                    </Button>
+                  </>
+                )}
 
                 <p className="text-center text-sm text-muted-foreground">
                   Already have an account?{" "}

@@ -31,7 +31,14 @@ import {
   updateSubscriptionPlanAction,
   deleteSubscriptionPlanAction,
 } from "./_actions";
-import { planSchema, SubscriptionPlanPayload, UpdatePlanPayload, FeaturePayload, featureTypeEnum } from "./schema";
+import {
+  planSchema,
+  SubscriptionPlanFormValues,
+  SubscriptionPlanPayload,
+  UpdatePlanPayload,
+  FeaturePayload,
+  featureTypeEnum,
+} from "./schema";
 import {
   Dialog,
   DialogContent,
@@ -54,6 +61,7 @@ type SubscriptionPrice = {
   id?: string;
   period: BillingPeriod;
   price: number | string;
+  allowGatewayCharge: boolean;
 };
 
 type SubscriptionPlan = {
@@ -96,15 +104,19 @@ export default function SubscriptionSetupPage() {
       { name: "Analytics Dashboard", type: "GENERAL" },
     ],
     prices: [
-      { period: "MONTHLY", price: 0 },
-      { period: "QUARTERLY", price: 0 },
-      { period: "HALF_YEARLY", price: 0 },
-      { period: "YEARLY", price: 0 },
+      { period: "MONTHLY", price: 0, allowGatewayCharge: true },
+      { period: "QUARTERLY", price: 0, allowGatewayCharge: true },
+      { period: "HALF_YEARLY", price: 0, allowGatewayCharge: true },
+      { period: "YEARLY", price: 0, allowGatewayCharge: true },
     ],
   };
 
-  const { register, handleSubmit, reset, control, setValue, formState: { errors }, watch } = useForm<SubscriptionPlanPayload>({
-    resolver: zodResolver(planSchema) as any,
+  const { register, handleSubmit, reset, control, setValue, formState: { errors }, watch } = useForm<
+    SubscriptionPlanFormValues,
+    unknown,
+    SubscriptionPlanPayload
+  >({
+    resolver: zodResolver(planSchema),
     defaultValues: defaultFormValues,
   });
 
@@ -237,6 +249,7 @@ export default function SubscriptionSetupPage() {
       return {
         period,
         price: existingPrice ? Number(existingPrice.price) : 0,
+        allowGatewayCharge: existingPrice?.allowGatewayCharge ?? true,
       };
     });
 
@@ -355,6 +368,19 @@ export default function SubscriptionSetupPage() {
                 {...register(`prices.${index}.price`)}
                 placeholder="0.00"
               />
+              <label className="mt-2 flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                Allow payment charge
+                <Switch
+                  checked={watch(`prices.${index}.allowGatewayCharge`) ?? true}
+                  onCheckedChange={(checked) =>
+                    setValue(`prices.${index}.allowGatewayCharge`, checked, {
+                      shouldDirty: true,
+                      shouldValidate: true,
+                    })
+                  }
+                  aria-label={`Allow payment charge for ${period.replace("_", " ").toLowerCase()} plan`}
+                />
+              </label>
               {errors.prices?.[index]?.price && (
                 <p className="text-[10px] text-destructive mt-0.5">{errors.prices[index]?.price?.message}</p>
               )}

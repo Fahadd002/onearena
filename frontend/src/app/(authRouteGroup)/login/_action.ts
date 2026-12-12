@@ -3,6 +3,7 @@
 import { getDefaultDashboardRoute, isValidRedirectForRole, UserRole } from "@/lib/authUtils";
 import { httpClient } from "@/lib/axios/httpClient";
 import { API_ENDPOINTS } from "@/lib/api/config";
+import { extractErrorMessage } from "@/lib/api/errorHandler";
 import { setTokenInCookies } from "@/lib/token.ulits";
 import { ApiErrorResponse } from "@/types/api.type";
 import { IEmailSetupRequiredResponse, ILoginResponse } from "@/types/auth.type";
@@ -46,7 +47,7 @@ export const loginAction = async (
         const targetPath = !emailVerified
             ? `/verify-email?email=${encodeURIComponent(email)}`
             : needPasswordChange
-                ? `/reset-password?email=${email}`
+                ? `/reset-password?email=${encodeURIComponent(email)}&sendOtp=1`
                 : redirectPath && isValidRedirectForRole(redirectPath, role as UserRole)
                     ? redirectPath
                     : getDefaultDashboardRoute(role as UserRole);
@@ -56,18 +57,9 @@ export const loginAction = async (
             redirectPath: targetPath,
         };
     } catch (error: unknown) {
-        const apiError = error as {
-            response?: { data?: { message?: string } };
-            message?: string;
-        };
-        const message =
-            apiError.response?.data?.message ||
-            apiError.message ||
-            "Unknown error";
-
         return {
             success: false,
-            message: `Login failed: ${message}`,
+            message: `Login failed: ${extractErrorMessage(error, "Unknown error")}`,
         };
     }
 };

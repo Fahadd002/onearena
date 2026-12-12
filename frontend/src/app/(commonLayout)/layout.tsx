@@ -1,5 +1,8 @@
 import { SiteFooter } from "@/layout/site-footer";
 import { SiteHeader } from "@/layout/site-header";
+import { ScrollProgress } from "@/components/common/ScrollProgress";
+import { TestimonialsProvider } from "@/context/testimonials-context";
+import { AuthProvider } from '@/context/AuthContext';
 
 
 export default function CommonLayout({
@@ -8,10 +11,15 @@ export default function CommonLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <div className="min-h-screen">
-      <SiteHeader />
-      <main className="bg-background">{children}</main>
-      <SiteFooter />
-    </div>
+    <AuthProvider>
+      <TestimonialsProvider>
+        <div className="min-h-screen">
+          <ScrollProgress />
+          <SiteHeader />
+          <main className="bg-background">{children}</main>
+          <SiteFooter />
+        </div>
+      </TestimonialsProvider>
+    </AuthProvider>
   );
 }

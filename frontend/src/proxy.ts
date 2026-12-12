@@ -1,16 +1,43 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getDefaultDashboardRoute, getRouteOwner, isAuthRoute, UserRole } from "./lib/authUtils";
 import { jwtUtils } from "./lib/jwtUtils";
-import { getNewTokensWithRefreshToken, getUserInfo } from "./services/auth.services";
+import { getNewTokensWithRefreshToken } from "./services/auth.services";
 import { isTokenExpiringSoon } from "./lib/token.ulits";
+
+/**
+ * Routing claims read from the access token. The proxy must never make a
+ * network call on the hot path — every signal it needs to route is already
+ * encoded in the (signed) access token. This keeps the proxy fast, removes
+ * the /auth/me stampede that triggered backend rate limits (HTTP 429 → 503),
+ * and makes the proxy resilient to backend outages.
+ */
+type AccessTokenClaims = {
+    userId?: string;
+    role?: UserRole;
+    email?: string | null;
+    emailVerified?: boolean;
+    needPasswordChange?: boolean;
+    profileVerified?: boolean;
+};
+
+const decodeClaims = (accessToken?: string): AccessTokenClaims | null => {
+    if (!accessToken) return null;
+    const decoded = jwtUtils.decodedToken(accessToken);
+    if (!decoded) return null;
+
+    return {
+        userId: decoded.userId,
+        role: decoded.role as UserRole | undefined,
+        email: decoded.email ?? null,
+        emailVerified: Boolean(decoded.emailVerified),
+        needPasswordChange: Boolean(decoded.needPasswordChange),
+        profileVerified: Boolean(decoded.profileVerified),
+    };
+};
 
 async function refreshTokenMiddleware(refreshToken: string): Promise<boolean> {
     try {
-        const refresh = await getNewTokensWithRefreshToken(refreshToken);
-        if (!refresh) {
-            return false;
-        }
-        return true;
+        return await getNewTokensWithRefreshToken(refreshToken);
     } catch (error) {
         console.error("Error refreshing token in middleware:", error);
         return false;
@@ -18,89 +45,61 @@ async function refreshTokenMiddleware(refreshToken: string): Promise<boolean> {
 }
 
 export async function proxy(request: NextRequest) {
+    const { pathname } = request.nextUrl; // eg /dashboard, /admin/dashboard,
+
     try {
-        const { pathname } = request.nextUrl; // eg /dashboard, /admin/dashboard,
         const accessToken = request.cookies.get("accessToken")?.value;
         const refreshToken = request.cookies.get("refreshToken")?.value;
 
-        const decodedAccessToken = accessToken ? jwtUtils.decodedToken(accessToken) : null;
-        const isValidAccessToken = Boolean(
-            accessToken && decodedAccessToken?.exp && decodedAccessToken.exp > Math.floor(Date.now() / 1000)
-        );
-
-        let userRole: UserRole | null = null;
-
-        if (decodedAccessToken) {
-            userRole = decodedAccessToken.role as UserRole;
-        }
+        const claims = decodeClaims(accessToken);
+        const isLoggedIn = Boolean(accessToken && claims);
 
         const routerOwner = getRouteOwner(pathname);
-
         const isAuth = isAuthRoute(pathname);
+        const subscriptionPath = "/admin/dashboard/my-subscription";
+        const isSubscriptionPath = pathname.replace(/\/$/, "") === subscriptionPath;
 
-
-        //proactively refresh token if refresh token exists and access token is expired or about to expire
-        if (accessToken && isValidAccessToken && refreshToken && (await isTokenExpiringSoon(accessToken))) {
-            const requestHeaders = new Headers(request.headers);
-
-            const response = NextResponse.next({
-                request: {
-                    headers: requestHeaders
-                },
-            })
-
-            try {
-                const refreshed = await refreshTokenMiddleware(refreshToken);
-
-                if (refreshed) {
-                    requestHeaders.set("x-token-refreshed", "1");
-                }
-
-                return NextResponse.next(
-                    {
-                        request: {
-                            headers: requestHeaders
-                        },
-                        headers: response.headers
-                    }
-                )
-            } catch (error) {
-                console.error("Error refreshing token:", error);
-
-            }
-
-            return response;
-        }
-
-
-        // Rule - 1 : User is logged in (has access token) and trying to access auth route -> allow
-        if (isAuth && isValidAccessToken) {
-            const authenticatedUser = await getUserInfo();
-
-            if (authenticatedUser) {
-                return NextResponse.redirect(new URL(getDefaultDashboardRoute(authenticatedUser.role as UserRole), request.url));
+        // Rule 0 — refresh token proactively when access token is about to expire.
+        // A failed refresh must never block navigation; we simply continue with
+        // the (still valid for now) access token.
+        if (accessToken && refreshToken && claims && (await isTokenExpiringSoon(accessToken))) {
+            const refreshed = await refreshTokenMiddleware(refreshToken);
+            if (refreshed) {
+                const requestHeaders = new Headers(request.headers);
+                requestHeaders.set("x-token-refreshed", "1");
+                return NextResponse.next({ request: { headers: requestHeaders } });
             }
         }
 
-        // Rule - 2 : User is trying to access reset password page
+        // Rule 1 — logged-in user hitting an auth route → send to their dashboard.
+        // (reset-password / verify-email are handled by their own rules below.)
+        if (isAuth && isLoggedIn && claims) {
+            if (claims.needPasswordChange && pathname !== "/reset-password") {
+                const resetPasswordUrl = new URL("/reset-password", request.url);
+                resetPasswordUrl.searchParams.set("email", claims.email ?? "");
+                resetPasswordUrl.searchParams.set("sendOtp", "1");
+                return NextResponse.redirect(resetPasswordUrl);
+            }
+            return NextResponse.redirect(
+                new URL(getDefaultDashboardRoute(claims.role as UserRole), request.url),
+            );
+        }
+
+        // Rule 2 — reset-password page
         if (pathname === "/reset-password") {
-
             const email = request.nextUrl.searchParams.get("email");
 
-            // case - 1 user has needPasswordChange true
-            //no need for case 1 if need password change is handled from change-password page
-            if (accessToken && email) {
-                const userInfo = await getUserInfo();
-
-                if (userInfo?.needPasswordChange) {
+            // Logged-in user: only allowed here if they must change their password.
+            if (isLoggedIn && claims) {
+                if (claims.needPasswordChange) {
                     return NextResponse.next();
-                } else {
-                    return NextResponse.redirect(new URL(getDefaultDashboardRoute(userRole as UserRole), request.url));
                 }
+                return NextResponse.redirect(
+                    new URL(getDefaultDashboardRoute(claims.role as UserRole), request.url),
+                );
             }
 
-            // Case-2 user coming from forgot password
-
+            // Forgot-password flow lands here with an email query param.
             if (email) {
                 return NextResponse.next();
             }
@@ -110,81 +109,76 @@ export async function proxy(request: NextRequest) {
             return NextResponse.redirect(loginUrl);
         }
 
-        // Rule-3 User trying to access Public route -> allow
+        // Rule 3 — public route → allow.
         if (routerOwner === null) {
             return NextResponse.next();
         }
 
-        // Rule - 4 User is Not logged in but trying to access protected route -> redirect to login
-        if (!accessToken || !isValidAccessToken) {
+        // Rule 4 — protected route without a valid session → redirect to login.
+        if (!isLoggedIn || !claims) {
             const loginUrl = new URL("/login", request.url);
             loginUrl.searchParams.set("redirect", pathname);
             return NextResponse.redirect(loginUrl);
         }
 
-        //Rule - Enforcing user to stay in reset password or verify email page if their needPasswordChange or isEmailVerified flags are not satisfied respectively
-        if (accessToken) {
-            const userInfo = await getUserInfo();
-            if (userInfo) {
-                userRole = userInfo.role as UserRole;
+        const userRole = claims.role as UserRole;
 
-                // need email verification scenario
-                if (userInfo.emailVerified === false) {
-                    if (pathname !== "/verify-email") {
-                        const verifyEmailUrl = new URL("/verify-email", request.url);
-                        verifyEmailUrl.searchParams.set("email", userInfo.email ?? "");
-                        return NextResponse.redirect(verifyEmailUrl);
-                    }
-
-                    return NextResponse.next();
-                }
-
-                if (userInfo.emailVerified && pathname === "/verify-email") {
-                    return NextResponse.redirect(new URL(getDefaultDashboardRoute(userRole as UserRole), request.url));
-                }
-
-                // need password change scenario
-                if (userInfo.needPasswordChange) {
-                    if (pathname !== "/reset-password") {
-                        const resetPasswordUrl = new URL("/reset-password", request.url);
-                        resetPasswordUrl.searchParams.set("email", userInfo.email ?? "");
-                        return NextResponse.redirect(resetPasswordUrl);
-                    }
-
-                    return NextResponse.next();
-                }
-
-                if (!userInfo.needPasswordChange && pathname === "/reset-password") {
-                    return NextResponse.redirect(new URL(getDefaultDashboardRoute(userRole as UserRole), request.url));
-                }
-
-                if (userRole === "ADMIN" && !userInfo.profileVerified && !pathname.startsWith("/owner-profile")) {
-                    return NextResponse.redirect(new URL("/owner-profile", request.url));
-                }
-            } else {
-                const loginUrl = new URL("/login", request.url);
-                loginUrl.searchParams.set("redirect", pathname);
-                return NextResponse.redirect(loginUrl);
+        // Rule 5 — enforce email verification.
+        if (claims.emailVerified === false) {
+            if (pathname !== "/verify-email") {
+                const verifyEmailUrl = new URL("/verify-email", request.url);
+                verifyEmailUrl.searchParams.set("email", claims.email ?? "");
+                return NextResponse.redirect(verifyEmailUrl);
             }
+            return NextResponse.next();
+        }
+        if (claims.emailVerified && pathname === "/verify-email") {
+            return NextResponse.redirect(new URL(getDefaultDashboardRoute(userRole), request.url));
         }
 
-        // Rule - 5 User trying to access Common protected route -> allow
-        if (routerOwner === "COMMON") {
+        // Rule 6 — enforce password change.
+        if (claims.needPasswordChange) {
+            if (pathname !== "/reset-password") {
+                const resetPasswordUrl = new URL("/reset-password", request.url);
+                resetPasswordUrl.searchParams.set("email", claims.email ?? "");
+                resetPasswordUrl.searchParams.set("sendOtp", "1");
+                return NextResponse.redirect(resetPasswordUrl);
+            }
             return NextResponse.next();
         }
 
-        //Rule-6 User trying to visit role based protected but doesn't have required role -> redirect to their default dashboard
+        // Rule 7 — owner (ADMIN) onboarding: unverified owners must complete
+        // their profile before accessing protected routes.
+        if (
+            userRole === "ADMIN" &&
+            !claims.profileVerified &&
+            !pathname.startsWith("/owner-profile") &&
+            !isSubscriptionPath
+        ) {
+            return NextResponse.redirect(new URL("/owner-profile", request.url));
+        }
 
-        if (routerOwner === "SUPER_ADMIN" || routerOwner === "ADMIN" || routerOwner === "MANAGER" || routerOwner === "USER") {
+        // Rule 8 — role-based route ownership.
+        if (
+            routerOwner === "SUPER_ADMIN" ||
+            routerOwner === "ADMIN" ||
+            routerOwner === "MANAGER" ||
+            routerOwner === "USER"
+        ) {
             if (routerOwner !== userRole) {
-                return NextResponse.redirect(new URL(getDefaultDashboardRoute(userRole as UserRole), request.url));
+                return NextResponse.redirect(
+                    new URL(getDefaultDashboardRoute(userRole), request.url),
+                );
             }
         }
 
         return NextResponse.next();
-
     } catch (error) {
+        // The proxy must never surface a hard error page for transient issues.
+        // Log and let the request through; the backend guard is the real
+        // enforcement boundary, and the client pages handle their own errors.
         console.error("Error in proxy middleware:", error);
+        return NextResponse.next();
     }
 }
 

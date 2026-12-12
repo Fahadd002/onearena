@@ -3,6 +3,7 @@
 import { API_ENDPOINTS } from "@/lib/api/config";
 import { httpClient } from "@/lib/axios/httpClient";
 import { ApiResponse, ApiErrorResponse } from "@/types/api.type";
+import { CouponValidation, PublicOffer, SubscriptionOffer } from "./_types";
 
 export async function uploadDocumentsClient(
   formData: FormData
@@ -18,50 +19,6 @@ export async function uploadDocumentsClient(
       axiosError?.response?.data?.message || axiosError?.message || "Failed to upload documents";
     return { success: false, message };
   }
-}
-
-export async function activateSubscriptionClient(
-  planId: string,
-  billingPeriod: "MONTHLY" | "QUARTERLY" | "HALF_YEARLY" | "YEARLY"
-): Promise<ApiResponse<any> | ApiErrorResponse> {
-  try {
-    const response = await httpClient.post("/subscriptions/activate", { planId, billingPeriod});
-    return response;
-  } catch (error: any) {
-    const axiosError = error as any;
-    const message =
-      axiosError?.response?.data?.message || axiosError?.message || "Failed to activate subscription";
-    return { success: false, message };
-  }
-}
-
-export interface InitiatePaymentRequest {
-  planId: string;
-  billingPeriod: "MONTHLY" | "QUARTERLY" | "HALF_YEARLY" | "YEARLY";
-  paymentMethod: "BKASH" | "ROKET" | "NAGAD" | "CASH" | "OTHERS";
-  providerTransactionId?: string;
-  payerMobileNumber?: string;
-}
-
-export interface InitiatePaymentResponse {
-  invoice: {
-    id: string;
-    invoiceNumber: string;
-    totalAmount: number;
-    status: string;
-  };
-  payment: {
-    id: string;
-    paymentNumber: string;
-    amount: number;
-    status: string;
-    providerTransactionId: string | null;
-  };
-  subscription: {
-    id: string;
-    planId: string;
-    status: string;
-  };
 }
 
 export async function activateFreeTrialClient(): Promise<
@@ -80,43 +37,75 @@ export async function activateFreeTrialClient(): Promise<
 }
 
 
-export async function initiateSubscriptionPaymentClient(
-  data: InitiatePaymentRequest
-): Promise<ApiResponse<InitiatePaymentResponse> | ApiErrorResponse> {
-  try {
-    const response = await httpClient.post(API_ENDPOINTS.subscription.subscriptionInitiate, data);
-    return response;
-  } catch (error: any) {
-    const axiosError = error as any;
-    const message =
-      axiosError?.response?.data?.message || axiosError?.message || "Failed to initiate payment";
-    return { success: false, message };
-  }
-}
-
-export interface VerifyPaymentResponse {
-  payment: {
-    id: string;
-    paymentNumber: string;
-    amount: number;
-    status: string;
-    paidAt: string | null;
-  };
-  invoice: {
-    id: string;
-    invoiceNumber: string;
-    totalAmount: number;
-    paidAmount: number;
-    status: string;
-    isFullPaid: boolean;
-  };
-}
-
 export async function getCurrentSubscriptionClient(): Promise<ApiResponse<unknown> | ApiErrorResponse> {
   try {
     return await httpClient.get(API_ENDPOINTS.subscription.mySubscription);
   } catch (error: unknown) {
     return { success: false, message: error instanceof Error ? error.message : "Failed to fetch subscription" };
+  }
+}
+
+export async function fetchSubscriptionOfferClient(
+  code: string,
+): Promise<ApiResponse<SubscriptionOffer> | ApiErrorResponse> {
+  try {
+    const path = API_ENDPOINTS.offers.publicByCode.replace(
+      ":code",
+      encodeURIComponent(code),
+    );
+    const { default: axios } = await import("axios");
+    const baseURL = process.env.NEXT_PUBLIC_API_BASE_URL;
+    const response = await axios.get<ApiResponse<SubscriptionOffer>>(`${baseURL}${path}`, {
+      withCredentials: true,
+      validateStatus: (status) => status < 500,
+    });
+    return response.data;
+  } catch (error: any) {
+    const status = error?.response?.status;
+    if (status === 404) {
+      return { success: false, message: "Invalid offer code. Please check and try again." };
+    }
+    const message =
+      error?.response?.data?.message ||
+      error?.message ||
+      "Failed to fetch offer";
+    return { success: false, message };
+  }
+}
+
+export async function fetchSubscriptionCouponActiveClient(): Promise<
+  ApiResponse<boolean> | ApiErrorResponse
+> {
+  try {
+    return await httpClient.get<boolean>(
+      API_ENDPOINTS.offers.hasActiveCoupon,
+      { params: { offerOn: "SUBSCRIPTION" } },
+    );
+  } catch (error: any) {
+    const axiosError = error as any;
+    const message =
+      axiosError?.response?.data?.message ||
+      axiosError?.message ||
+      "Failed to check coupon availability";
+    return { success: false, message };
+  }
+}
+
+export async function validateCouponClient(payload: {
+  code: string;
+  planId: string;
+  period: string;
+}): Promise<ApiResponse<CouponValidation> | ApiErrorResponse> {
+  try {
+    return await httpClient.post<CouponValidation>(
+      API_ENDPOINTS.offers.validate,
+      payload,
+    );
+  } catch (error: any) {
+    const axiosError = error as any;
+    const message =
+      axiosError?.response?.data?.message || axiosError?.message || "Failed to apply coupon";
+    return { success: false, message };
   }
 }
 

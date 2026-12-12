@@ -102,22 +102,3 @@ export async function uploadDocuments(
     return { success: false, message };
   }
 }
-
-export async function activateSubscription(
-  planId: string,
-  billingPeriod: "MONTHLY" | "QUARTERLY" | "HALF_YEARLY" | "YEARLY",
-): Promise<ApiResponse<any> | ApiErrorResponse> {
-  try {
-    return await httpClient.post("/subscriptions/activate", {
-      planId,
-      billingPeriod,
-    });
-  } catch (error: any) {
-    const axiosError = error as any;
-    const message =
-      axiosError?.response?.data?.message ||
-      axiosError?.message ||
-      "Failed to activate subscription";
-    return { success: false, message };
-  }
-}

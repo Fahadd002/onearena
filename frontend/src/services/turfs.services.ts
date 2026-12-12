@@ -3,7 +3,7 @@
 import { httpClient } from "@/lib/axios/httpClient";
 import { API_ENDPOINTS } from "@/lib/api/config";
 import type { ApiErrorResponse, ApiResponse } from "@/types/api.type";
-import type { TurfListParams, TurfListPayload } from "@/components/turfs/api";
+import type { TurfListParams, TurfListPayload } from "@/lib/turfs/api";
 import type { Turf } from "@/types/turf.type";
 
 /** Builds the shared query so the SSR seed matches the client request shape. */
@@ -14,6 +14,11 @@ function toQuery(params: TurfListParams): Record<string, unknown> {
     date: params.date,
   };
   if (params.area?.trim()) query.area = params.area.trim();
+  if (params.location) {
+    for (const [key, value] of Object.entries(params.location)) {
+      if (value) query[key] = value;
+    }
+  }
   if (params.categoryId) query.categoryId = params.categoryId;
   if (params.minPrice !== undefined) query.minPrice = String(params.minPrice);
   if (params.maxPrice !== undefined) query.maxPrice = String(params.maxPrice);
@@ -21,6 +26,8 @@ function toQuery(params: TurfListParams): Record<string, unknown> {
     query.sortBy = params.sortBy;
     query.sortOrder = params.sortOrder ?? "desc";
   }
+  if (params.available) query.available = "true";
+  if (params.turfId) query.turfId = params.turfId;
   if (params.lat !== undefined && params.lng !== undefined) {
     query.lat = String(params.lat);
     query.lng = String(params.lng);

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { CalendarDays, Sun, Sparkles, CalendarRange } from "lucide-react";
-import { monthTabs, quickOptions } from "./dateRanges";
+import { monthTabs, quickOptions } from "@/lib/turfs/dateRanges";
 
 interface Props {
   today: Date;

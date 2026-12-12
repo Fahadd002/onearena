@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { BD_PHONE_RE } from "@/lib/validators";
 
 // --- Login ---
 export const loginZodSchema = z.object({
@@ -67,6 +68,7 @@ export type IResetPasswordPayload = z.infer<typeof resetPasswordZodSchema>;
 export const turfZodSchema = z.object({
   name: z.string().trim().min(2, "Turf name must be at least 2 characters"),
   categoryId: z.string().min(1, "Please choose a sport"),
+  playingFormat: z.string().trim().min(1, "Please choose a playing format"),
   description: z.string(),
   address: z.string().trim().min(5, "Address must be at least 5 characters"),
   timezone: z.string().min(1, "Please choose a timezone"),
@@ -80,4 +82,32 @@ export const turfZodSchema = z.object({
   defaultSlotDuration: z.string().refine((value) => Number(value) >= 30, "Slot duration must be at least 30 minutes"),
   latitude: z.string().trim().min(1, "Latitude is required").refine((value) => Number.isFinite(Number(value)) && Number(value) >= -90 && Number(value) <= 90, "Enter a valid latitude"),
   longitude: z.string().trim().min(1, "Longitude is required").refine((value) => Number.isFinite(Number(value)) && Number(value) >= -180 && Number(value) <= 180, "Enter a valid longitude"),
+  divisionId: z.string().min(1, "Please choose a division"),
+  districtId: z.string().min(1, "Please choose a district"),
+  thanaId: z.string().min(1, "Please choose a thana"),
+  areaId: z.string().min(1, "Please choose an area"),
+});
+
+export const turfPaymentZodSchema = z.object({
+  enabled: z.boolean(),
+  amount: z.string(),
+  defaultSlotPrice: z.string(),
+  paymentRows: z.array(z.object({ method: z.string(), number: z.string() })),
+}).superRefine((value, ctx) => {
+  if (!value.enabled) return;
+
+  const amount = Number(value.amount);
+  if (!Number.isFinite(amount) || amount <= 0) {
+    ctx.addIssue({ code: "custom", path: ["amount"], message: "Enter an advance payment amount greater than 0" });
+  } else if (amount > Number(value.defaultSlotPrice)) {
+    ctx.addIssue({ code: "custom", path: ["amount"], message: "Advance payment amount cannot be greater than default slot price" });
+  }
+  if (!value.paymentRows.length) {
+    ctx.addIssue({ code: "custom", path: ["paymentRows"], message: "Select at least one payment method" });
+  }
+  for (const [index, row] of value.paymentRows.entries()) {
+    if (!BD_PHONE_RE.test(row.number.trim())) {
+      ctx.addIssue({ code: "custom", path: ["paymentRows", index, "number"], message: `Enter a valid phone number for ${row.method}` });
+    }
+  }
 });

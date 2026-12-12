@@ -27,7 +27,7 @@ import {
   type UpdateSlotTimePayload as BaseUpdateSlotTimePayload,
 } from "./_actions";
 
-import type { ApiResponse, paginationParams } from "@/types/api.type";
+import type { ApiResponse, PaginationMeta } from "@/types/api.type";
 
 /* -------------------------------------------------------------------------- */
 /* Extended Types                                                             */
@@ -136,7 +136,7 @@ export default function TimingPage() {
       return {
         data: (result as ApiResponse<SlotTime[]>).data,
         meta:
-          (result as ApiResponse<SlotTime[]> & { meta?: paginationParams }).meta ?? {
+          (result as ApiResponse<SlotTime[]> & { meta?: PaginationMeta }).meta ?? {
             page: pagination.page,
             limit: pagination.pageSize,
             total: (result as ApiResponse<SlotTime[]>).data.length,

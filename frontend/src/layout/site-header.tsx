@@ -7,16 +7,24 @@ import {
   Home,
   Mail,
   Menu,
-  Trophy,
   User,
   UserPlus,
   X,
+  ShieldCheck,
+  Star,
+  Users,
+  MapPin,
+  HelpCircle,
+  FileText,
+  Tag,
 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
 
 import { Button } from "@/components/ui/button";
+import { StarButton } from "@/components/ui/star-button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Popover,
@@ -26,14 +34,23 @@ import {
 
 import { logout } from "@/services/auth.services";
 import { getDefaultDashboardRoute, UserRole } from "@/lib/authUtils";
-import { useAuth } from "@/lib/auth";
+import { useAuth } from '@/context/AuthContext';
 import { getFileUrl } from "@/lib/utils";
+import { useTestimonials } from "@/context/testimonials-context";
 import { ThemeToggleButton } from "@/components/common/ThemeToggleButton";
-import { NAVBAR_HEIGHT, TURF_SECTION_ID } from "@/lib/turfs";
+import { httpClient } from "@/lib/axios/httpClient";
+import { API_ENDPOINTS } from "@/lib/api/config";
+import { NAVBAR_HEIGHT, TURF_SECTION_ID } from "@/lib/turfs/constants";
 
-const navItems = [
-  { label: "Home", to: "/", icon: Home },
-  { label: "Contact", to: "/contact", icon: Mail },
+
+
+const sectionItems = [
+  { label: "Find Turf", id: "turfs", icon: MapPin },
+  { label: "Offer", id: "offers", icon: Tag },
+  { label: "Why us", id: "why-choose-us", icon: ShieldCheck },
+  { label: "Testimonial", id: "testimonials", icon: Star },
+  { label: "FAQ", id: "faq", icon: FileText },
+  { label: "Contact", id: "contact", icon: Mail },
 ];
 
 export function SiteHeader() {
@@ -45,6 +62,25 @@ export function SiteHeader() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
+  const [activeSection, setActiveSection] = useState<string | null>(null);
+  const { hasTestimonials } = useTestimonials();
+  const { data: offers = [] } = useQuery<unknown[]>({
+    queryKey: ["public-offers-count"],
+    queryFn: async () => {
+      const result = await httpClient.get<unknown[]>(
+        API_ENDPOINTS.offers.public,
+      );
+      return result.data ?? [];
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+  const hasOffers = offers.length > 0;
+
+  const visibleSections = sectionItems.filter(
+    (item) =>
+      (item.id !== "testimonials" || hasTestimonials) &&
+      (item.id !== "offers" || hasOffers),
+  );
 
   /* The navbar takes its background past the offset, and slides away entirely
      while the turf section fills the screen — the section's own sticky search
@@ -87,6 +123,35 @@ export function SiteHeader() {
   }, []);
 
   useEffect(() => {
+    let frame = 0;
+    const sectionIds = sectionItems.map((item) => item.id);
+
+    const onScroll = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        const y = window.scrollY + NAVBAR_HEIGHT + 10;
+        let active = null;
+        for (const id of sectionIds) {
+          const el = document.getElementById(id);
+          if (el && el.offsetTop <= y && el.offsetTop + el.offsetHeight > y) {
+            active = id;
+          }
+        }
+        setActiveSection(active);
+      });
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
+
+  useEffect(() => {
     setMobileOpen(false);
   }, [pathname]);
 
@@ -118,6 +183,15 @@ export function SiteHeader() {
     return initials || "?";
   };
 
+  const scrollToSection = (id: string) => {
+    const el = document.getElementById(id);
+    if (el) {
+      const offset = el.getBoundingClientRect().top + window.scrollY - NAVBAR_HEIGHT;
+      window.scrollTo({ top: offset, behavior: "smooth" });
+    }
+    setMobileOpen(false);
+  };
+
   const isActive = (path: string) => {
     if (path === "/") {
       return pathname === "/";
@@ -141,13 +215,7 @@ export function SiteHeader() {
       <div className="mx-auto flex h-16 w-full max-w-screen-2xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         {/* Logo */}
         <Link href="/" className="relative flex items-center gap-2">
-
-          <span className="grid size-8 place-items-center rounded-full bg-gradient-to-br from-primary to-primary-glow text-primary-foreground">
-            <Trophy className="size-4" />
-          </span>
-          <span className="font-display text-xl font-bold tracking-tight">
-            One<span className="text-primary">Arena</span>
-          </span>
+          <img src="/assets/brand.png" alt="TrufBook" className="h-9 w-auto" />
 
           <span className="absolute top-[2px] -right-5 block">
             <span className="relative flex items-center justify-center">
@@ -176,13 +244,15 @@ export function SiteHeader() {
 
         {/* Nav with pill background */}
         <nav className="hidden md:flex items-center gap-1 rounded-full border border-border/60 bg-background/80 backdrop-blur-xl">
-          {navItems.map((item) => {
+          {visibleSections.map((item) => {
             const Icon = item.icon;
-            const active = isActive(item.to);
+            const active = activeSection === item.id;
             return (
-              <Link
+              <StarButton
                 key={item.label}
-                href={item.to}
+                type="button"
+                star={false}
+                onClick={() => scrollToSection(item.id)}
                 className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition-all ${active
                   ? "bg-background text-primary"
                   : "text-foreground hover:bg-accent/10 hover:text-primary"
@@ -193,20 +263,24 @@ export function SiteHeader() {
                     }`}
                 />
                 {item.label}
-              </Link>
+              </StarButton>
             );
           })}
         </nav>
 
         {/* Actions - desktop */}
         <div className="hidden md:flex items-center gap-2">
-          <ThemeToggleButton className="rounded-full border border-border bg-background/80 text-foreground backdrop-blur-xl transition-all hover:bg-accent/10" />
+          <ThemeToggleButton
+            star={false}
+            className="rounded-full border border-border bg-background/80 text-foreground backdrop-blur-xl transition-all hover:bg-accent/10"
+          />
           {!loading && !session ? (
             <>
               <Link href="/login">
                 <Button
                   variant="ghost"
                   size="sm"
+                  star={false}
                   className="rounded-full border border-border bg-background/80 text-foreground backdrop-blur-xl transition-all hover:bg-accent/10"
                 >
                   <User className="size-4" />
@@ -217,6 +291,7 @@ export function SiteHeader() {
                 <Button
                   variant="ghost"
                   size="sm"
+                  star={false}
                   className="rounded-full border border-border bg-background/80 text-foreground backdrop-blur-xl transition-all hover:bg-accent/10"
                 >
                   <UserPlus className="size-4" />
@@ -231,14 +306,12 @@ export function SiteHeader() {
                 <PopoverTrigger asChild>
                   <Button
                     variant="ghost"
-                    className="gap-2 rounded-full border border-border bg-background/80 pl-0 pr-3 backdrop-blur-xl transition-all hover:bg-accent/10"
+                    star={false}
+                    className="h-9 gap-2 rounded-full border border-border bg-background/80 pl-0 pr-3 backdrop-blur-xl transition-all hover:bg-accent/10"
                   >
-                    <Avatar className="h-9.5 w-9.5">
+                    <Avatar className="h-8.5 w-8.5">
                       {avatarUrl && (
-                        <AvatarImage
-                          src={avatarUrl}
-                          alt={session.user.name}
-                        />
+                        <AvatarImage  src={avatarUrl} alt={session.user.name}    />
                       )}
                       <AvatarFallback
                         delayMs={avatarUrl ? 300 : 0}
@@ -300,15 +373,18 @@ export function SiteHeader() {
 
         {/* Mobile actions - only visible on mobile */}
         <div className="flex items-center gap-2 md:hidden">
-          <ThemeToggleButton className="rounded-full border border-border bg-background/80 text-foreground backdrop-blur-xl transition-all hover:bg-accent/10" />
-          <button
+          <ThemeToggleButton
+            star={false}
+            className="rounded-full border border-border bg-background/80 text-foreground backdrop-blur-xl transition-all hover:bg-accent/10"
+          />
+          <StarButton
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background/80 text-foreground backdrop-blur-xl transition-all hover:bg-accent/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-background/80 text-foreground backdrop-blur-xl transition-all hover:bg-accent/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
-          </button>
+          </StarButton>
         </div>
       </div>
 
@@ -324,14 +400,17 @@ export function SiteHeader() {
           >
             <div className="ml-auto w-full max-w-[16.5rem] max-h-[calc(100vh-5rem)] overflow-y-auto rounded-2xl border border-border bg-popover/95 p-2 backdrop-blur-xl">
               <nav className="flex flex-col">
-                {navItems.map((item) => {
+                {visibleSections.map((item) => {
                   const Icon = item.icon;
-                  const active = isActive(item.to);
+                  const active = activeSection === item.id;
                   return (
-                    <Link
+                    <button
                       key={item.label}
-                      href={item.to}
-                      onClick={() => setMobileOpen(false)}
+                      type="button"
+                      onClick={() => {
+                        scrollToSection(item.id);
+                        setMobileOpen(false);
+                      }}
                       className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${active
                         ? "bg-primary/10 text-primary"
                         : "text-foreground hover:bg-accent/10"
@@ -339,7 +418,7 @@ export function SiteHeader() {
                     >
                       <Icon className="size-4 shrink-0 opacity-70" />
                       {item.label}
-                    </Link>
+                    </button>
                   );
                 })}
               </nav>

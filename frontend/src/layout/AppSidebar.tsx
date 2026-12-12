@@ -4,19 +4,36 @@ import React, { useEffect, useRef, useState, useCallback, useMemo } from "react"
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  Building2,
   CalendarCheck,
+  CalendarPlus,
   ChevronDown,
   ClipboardCheck,
+  Clock,
+  CreditCard,
+  FileText,
+  Landmark,
   LayoutDashboard,
+  LayoutGrid,
+  Layers,
+  ListChecks,
   LogOut,
+  Map,
+  Package,
+  Palette,
   Settings,
-  Trophy,
+  ShieldCheck,
+  Star,
+  Tag,
   UserRound,
+  Users,
+  Wallet,
+  Wrench,
   X,
   type LucideIcon,
 } from "lucide-react";
 import { useSidebar } from "../context/SidebarContext";
-import { useAuth } from "@/lib/auth";
+import { useAuth } from '@/context/AuthContext';
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { logout } from "@/services/auth.services";
 import { getDefaultDashboardRoute, UserRole } from "@/lib/authUtils";
@@ -27,7 +44,7 @@ type NavItem = {
   icon: LucideIcon;
   path?: string;
   paths?: Partial<Record<UserRole, string>>;
-  subItems?: { name: string; path: string; pro?: boolean; new?: boolean }[];
+  subItems?: { name: string; path: string; pro?: boolean; new?: boolean; permission?: string; icon?: LucideIcon }[];
   roles?: UserRole[];
 };
 
@@ -46,17 +63,38 @@ const navItems: NavItem[] = [
   { icon: UserRound, name: "My Profile", path: "/my-profile" },
 
   { name: "Bookings", icon: CalendarCheck, path: "/user/dashboard/bookings", roles: ["USER"] },
-  { name: "Reviews", icon: ClipboardCheck, path: "/user/dashboard/reviews", roles: ["USER"] },
+  { name: "Reviews", icon: Star, path: "/user/dashboard/reviews", roles: ["USER"] },
 
+  {
+    name: "Configuration",
+    icon: Settings,
+    subItems: [
+      { name: "Time Setup", path: "/admin/dashboard/time-setup", icon: Clock },
+      { name: "Pricing & Slot", path: "/admin/dashboard/pricing-and-slots-setup", icon: CreditCard },
+      { name: "Content Studio", path: "/admin/dashboard/content-studio", icon: Palette },
+      { name: "My Subscription", path: "/admin/dashboard/my-subscription", icon: Layers },
+    ],
+    roles: ["ADMIN"],
+  },
   {
     name: "Management",
     icon: ClipboardCheck,
     subItems: [
-      { name: "My Turfs", path: "/admin/dashboard/turfs" },
-      { name: "Bookings", path: "/admin/dashboard/bookings" },
-      { name: "Reviews", path: "/admin/dashboard/reviews" },
-      // { name: "Packages", path: "/admin/dashboard/packages" },
-      { name: "Invoices", path: "/admin/dashboard/invoices" },
+      { name: "My Turf", path: "/admin/dashboard/turfs", icon: Map },
+      { name: "Booking List", path: "/admin/dashboard/bookings", icon: ListChecks },
+      { name: "Book Slot", path: "/admin/dashboard/book-slot", icon: CalendarPlus },
+      { name: "Review", path: "/admin/dashboard/reviews", icon: Star },
+      { name: "Manager", path: "/admin/dashboard/managers", icon: Users },
+    ],
+    roles: ["ADMIN"],
+  },
+  {
+    name: "Finance",
+    icon: Wallet,
+    subItems: [
+      { name: "Account Setup", path: "/admin/dashboard/setup-account", icon: Landmark },
+      { name: "Invoice", path: "/admin/dashboard/invoices", icon: FileText },
+      { name: "Ledger", path: "/admin/dashboard/user-ledger", icon: Wallet },
     ],
     roles: ["ADMIN"],
   },
@@ -64,43 +102,73 @@ const navItems: NavItem[] = [
     name: "Configuration",
     icon: Settings,
     subItems: [
-      { name: "Time Setup", path: "/admin/dashboard/time-setup" },
-      { name: "Pricing & Slots", path: "/admin/dashboard/pricing-and-slots-setup" },
-      { name: "Content Studio", path: "/admin/dashboard/content-studio" },
-      { name: "My Subscription", path: "/admin/dashboard/my-subscription" },
+      { name: "Subscription Plan", path: "/super-admin/dashboard/subscription-setup", icon: Package },
+      { name: "Offer And Coupon", path: "/super-admin/dashboard/offers", icon: Tag },
+      { name: "Category", path: "/super-admin/dashboard/categories", icon: LayoutGrid },
+      { name: "Facility", path: "/super-admin/dashboard/facilities", icon: Wrench },
     ],
-    roles: ["ADMIN"],
+    roles: ["SUPER_ADMIN"],
   },
-
   {
     name: "Management",
     icon: ClipboardCheck,
     subItems: [
-      { name: "Subscriptions", path: "/super-admin/dashboard/subscriptions-management" },
-      { name: "Applications", path: "/super-admin/dashboard/owner-applications" },
-      { name: "Turf Approvals", path: "/super-admin/dashboard/turfs" },
-      { name: "Users", path: "/super-admin/dashboard/users" },
+      { name: "Subscription", path: "/super-admin/dashboard/subscriptions-management", icon: Layers },
+      { name: "Subscription Log", path: "/super-admin/dashboard/subscription-logs", icon: FileText },
+      { name: "Application", path: "/super-admin/dashboard/owner-applications", icon: Building2 },
+      { name: "All Turf", path: "/super-admin/dashboard/turfs", icon: Map },
+      { name: "User", path: "/super-admin/dashboard/users", icon: Users },
     ],
     roles: ["SUPER_ADMIN"],
   },
   {
-    name: "Configuration",
-    icon: Settings,
+    name: "Finance",
+    icon: Wallet,
     subItems: [
-      { name: "Subscription Plans", path: "/super-admin/dashboard/subscription-setup" },
-      { name: "Categories", path: "/super-admin/dashboard/categories" },
-      { name: "Facilities", path: "/super-admin/dashboard/facilities" },
+      { name: "Account Setup", path: "/super-admin/dashboard/setup-account", icon: Landmark },
+      { name: "Ledger", path: "/super-admin/dashboard/admin-ledger", icon: Wallet },
     ],
     roles: ["SUPER_ADMIN"],
+  },
+  {
+    name: "Manager access",
+    icon: ShieldCheck,
+    subItems: [
+      { name: "Turf management", path: "/manager/dashboard/turfs", permission: "TURF_MANAGE", icon: Map },
+      { name: "Slot management", path: "/manager/dashboard/slots", permission: "SLOT_MANAGE", icon: Clock },
+      { name: "Booking", path: "/manager/dashboard/bookings", permission: "BOOKING_MANAGE", icon: CalendarCheck },
+      { name: "Book Slot", path: "/admin/dashboard/book-slot", permission: "BOOKING_MANAGE", icon: CalendarPlus },
+      { name: "Review", path: "/manager/dashboard/reviews", permission: "REVIEW_MANAGE", icon: Star },
+    ],
+    roles: ["MANAGER"],
   },
 ];
 
 const othersItems: NavItem[] = [];
+const NO_MANAGER_PERMISSIONS: string[] = [];
 
-const filterByRole = (items: NavItem[], role?: UserRole) => {
-  if (!role) return items;
-  return items.filter((item) => !item.roles || item.roles.includes(role));
+const filterByRole = (items: NavItem[], role?: UserRole, permissions: string[] = []) => {
+  if (!role) return [];
+  return items.filter((item) => {
+    if (item.roles && !item.roles.includes(role)) return false;
+    if (role === "MANAGER" && item.subItems) {
+      return item.subItems.some((subItem) => subItem.permission && permissions.includes(subItem.permission));
+    }
+    return true;
+  });
 };
+
+// Branched navbar geometry (mirrors the BranchedMenu tree-connector concept).
+const BRANCH = { rowHeight: 38, indent: 34, trunk: 12, radius: 8, lineWidth: 1.5, pad: 4 } as const;
+const branchRowY = (k: number) => BRANCH.pad + k * BRANCH.rowHeight + BRANCH.rowHeight / 2;
+const branchEndX = BRANCH.indent - 8;
+const branchBodyHeight = (count: number) => BRANCH.pad * 2 + count * BRANCH.rowHeight;
+const branchPath = (k: number) =>
+  `M ${BRANCH.trunk} ${branchRowY(k) - BRANCH.radius} A ${BRANCH.radius} ${BRANCH.radius} 0 0 0 ${BRANCH.trunk + BRANCH.radius} ${branchRowY(k)} H ${branchEndX}`;
+const reachPath = (k: number) =>
+  `M ${BRANCH.trunk} 0 V ${branchRowY(k) - BRANCH.radius} A ${BRANCH.radius} ${BRANCH.radius} 0 0 0 ${BRANCH.trunk + BRANCH.radius} ${branchRowY(k)} H ${branchEndX}`;
+const branchLength = (k: number) =>
+  branchRowY(k) - BRANCH.radius + (Math.PI * BRANCH.radius) / 2 + (branchEndX - BRANCH.trunk - BRANCH.radius);
 
 const AppSidebar: React.FC = () => {
   const { isExpanded, isMobileOpen, isHovered, setIsHovered, toggleMobileSidebar } = useSidebar();
@@ -111,7 +179,8 @@ const AppSidebar: React.FC = () => {
 
   const role = session?.user?.role as UserRole | undefined;
 
-  const mainNavItems = useMemo(() => filterByRole(navItems, role), [role]);
+  const permissions = session?.user?.managerPermissions ?? NO_MANAGER_PERMISSIONS;
+  const mainNavItems = useMemo(() => filterByRole(navItems, role, permissions), [role, permissions]);
   const otherNavItems = useMemo(() => filterByRole(othersItems, role), [role]);
 
   const [openSubmenu, setOpenSubmenu] = useState<{ type: "main" | "others"; index: number } | null>(null);
@@ -137,29 +206,47 @@ const AppSidebar: React.FC = () => {
     );
   };
 
+  const collapsed = !isExpanded && !isHovered && !isMobileOpen;
+
+  const rowClass = "group flex w-full items-center gap-1 rounded-lg pr-2 text-left text-base";
+  const pillClass = (active: boolean) =>
+    `flex items-center gap-2.5 rounded-md border-l-2 border-transparent px-2 py-1 transition-colors ${active
+      ? "border-primary font-semibold text-primary"
+      : "text-sidebar-foreground/70 group-hover:bg-sidebar-foreground/5 group-hover:text-sidebar-foreground"
+    }`;
+
   const renderMenuItems = (items: NavItem[], menuType: "main" | "others") => (
-    <ul className="flex flex-col gap-4">
+    <ul className="flex flex-col gap-1">
       {items.map((nav, index) => {
         const navPath = getNavPath(nav);
         const submenuKey = `${menuType}-${index}`;
         const submenuOpen = openSubmenu?.type === menuType && openSubmenu?.index === index;
+        const kids = nav.subItems
+          ? nav.subItems.filter(
+            (subItem) => role !== "MANAGER" || !subItem.permission || permissions.includes(subItem.permission)
+          )
+          : [];
+        const parentActive = nav.subItems ? kids.some((kid) => isActive(kid.path)) : false;
 
         return (
-          <li key={`${menuType}-${nav.name}-${index}`} className="menu-list-item">
+          <li key={`${menuType}-${nav.name}-${index}`} className="flex flex-col">
             {nav.subItems ? (
               <button
                 type="button"
                 onClick={() => handleSubmenuToggle(index, menuType)}
-                className={`menu-item group cursor-pointer ${submenuOpen ? "menu-item-active" : "menu-item-inactive"} ${!isExpanded && !isHovered ? "lg:justify-center" : "lg:justify-start"}`}
+                aria-expanded={submenuOpen}
+                className={`${rowClass} ${collapsed ? "lg:justify-center" : ""}`}
+                style={{ height: BRANCH.rowHeight }}
               >
-                <span className={`menu-item-icon ${submenuOpen ? "menu-item-icon-active" : "menu-item-icon-inactive"}`}>
-                  <nav.icon className="h-5 w-5" aria-hidden="true" />
+                <span className={pillClass(parentActive)}>
+                  <nav.icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+                  {!collapsed && <span className="truncate">{nav.name}</span>}
                 </span>
-
-                {(isExpanded || isHovered || isMobileOpen) && <span className="menu-item-text">{nav.name}</span>}
-
-                {(isExpanded || isHovered || isMobileOpen) && (
-                  <ChevronDown className={`ml-auto h-5 w-5 transition-transform duration-200 ${submenuOpen ? "rotate-180 text-primary" : ""}`} />
+                {!collapsed && (
+                  <ChevronDown
+                    className={`ml-auto h-4 w-4 shrink-0 transition-transform duration-200 ${submenuOpen ? "rotate-180 text-primary" : "text-sidebar-foreground/60"
+                      }`}
+                  />
                 )}
               </button>
             ) : (
@@ -167,18 +254,18 @@ const AppSidebar: React.FC = () => {
                 <Link
                   href={navPath}
                   onClick={() => isMobileOpen && toggleMobileSidebar()}
-                  className={`menu-item group ${isActive(navPath) ? "menu-item-active" : "menu-item-inactive"}`}
+                  className={`${rowClass} ${collapsed ? "lg:justify-center" : ""}`}
+                  style={{ height: BRANCH.rowHeight }}
                 >
-                  <span className={`menu-item-icon ${isActive(navPath) ? "menu-item-icon-active" : "menu-item-icon-inactive"}`}>
-                    <nav.icon className="h-5 w-5" aria-hidden="true" />
+                  <span className={pillClass(isActive(navPath))}>
+                    <nav.icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+                    {!collapsed && <span className="truncate">{nav.name}</span>}
                   </span>
-
-                  {(isExpanded || isHovered || isMobileOpen) && <span className="menu-item-text">{nav.name}</span>}
                 </Link>
               )
             )}
 
-            {nav.subItems && (isExpanded || isHovered || isMobileOpen) && (
+            {nav.subItems && !collapsed && (
               <div
                 ref={(el) => {
                   subMenuRefs.current[submenuKey] = el;
@@ -186,33 +273,85 @@ const AppSidebar: React.FC = () => {
                 className="overflow-hidden transition-all duration-300"
                 style={{ height: submenuOpen ? `${subMenuHeight[submenuKey] || 0}px` : "0px" }}
               >
-                <ul className="menu-submenu ml-6 mt-2 space-y-1 border-l border-sidebar-border pl-3">
-                  {nav.subItems.map((subItem) => (
-                    <li key={subItem.path}>
-                      <Link
-                        href={subItem.path}
-                        onClick={() => isMobileOpen && toggleMobileSidebar()}
-                        className={`menu-dropdown-item ${isActive(subItem.path) ? "menu-dropdown-item-active" : "menu-dropdown-item-inactive"}`}
-                      >
-                        {subItem.name}
+                <div
+                  className="relative"
+                  style={{ height: branchBodyHeight(kids.length), paddingTop: BRANCH.pad }}
+                >
+                  <svg
+                    className="pointer-events-none absolute left-0 top-0 overflow-visible opacity-100"
+                    width={BRANCH.indent}
+                    height={branchBodyHeight(kids.length)}
+                    aria-hidden="true"
+                  >
+                    <path
+                      d={`M ${BRANCH.trunk} 0 V ${branchRowY(kids.length - 1) - BRANCH.radius}`}
+                      className="fill-none stroke-current text-sidebar-foreground/25"
+                      strokeWidth={BRANCH.lineWidth}
+                      strokeLinecap="round"
+                    />
+                    {kids.map((kid, k) => (
+                      <path
+                        key={`branch-${kid.path}`}
+                        d={branchPath(k)}
+                        className="fill-none stroke-current text-sidebar-foreground/25"
+                        strokeWidth={BRANCH.lineWidth}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    ))}
+                    {kids.map((kid, k) => (
+                      <path
+                        key={`reach-${kid.path}`}
+                        d={reachPath(k)}
+                        className="fill-none stroke-current text-primary transition-[stroke-dashoffset] duration-500 ease-out motion-reduce:transition-none"
+                        strokeWidth={BRANCH.lineWidth}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        style={{
+                          strokeDasharray: branchLength(k),
+                          strokeDashoffset: isActive(kid.path) ? 0 : branchLength(k),
+                        }}
+                      />
+                    ))}
+                  </svg>
 
-                        <span className="ml-auto flex items-center gap-1">
-                          {subItem.new && (
-                            <span className={`${isActive(subItem.path) ? "menu-dropdown-badge-active" : "menu-dropdown-badge-inactive"} menu-dropdown-badge`}>
-                              new
-                            </span>
-                          )}
+                  {kids.map((kid) => (
+                    <Link
+                      key={kid.path}
+                      href={kid.path}
+                      onClick={() => isMobileOpen && toggleMobileSidebar()}
+                      className="group flex w-full items-center gap-1 pr-2 text-left text-sm"
+                      style={{ height: BRANCH.rowHeight, paddingLeft: BRANCH.indent }}
+                    >
+                      <span className={pillClass(isActive(kid.path))}>
+                        {kid.icon ? (
+                          <kid.icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        ) : (
+                          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-60" />
+                        )}
+                        <span className="truncate">{kid.name}</span>
+                      </span>
 
-                          {subItem.pro && (
-                            <span className={`${isActive(subItem.path) ? "menu-dropdown-badge-active" : "menu-dropdown-badge-inactive"} menu-dropdown-badge`}>
-                              pro
-                            </span>
-                          )}
-                        </span>
-                      </Link>
-                    </li>
+                      <span className="ml-auto flex items-center gap-1">
+                        {kid.new && (
+                          <span
+                            className={`${isActive(kid.path) ? "menu-dropdown-badge-active" : "menu-dropdown-badge-inactive"} menu-dropdown-badge`}
+                          >
+                            new
+                          </span>
+                        )}
+
+                        {kid.pro && (
+                          <span
+                            className={`${isActive(kid.path) ? "menu-dropdown-badge-active" : "menu-dropdown-badge-inactive"} menu-dropdown-badge`}
+                          >
+                            pro
+                          </span>
+                        )}
+                      </span>
+                    </Link>
                   ))}
-                </ul>
+                </div>
               </div>
             )}
           </li>
@@ -300,19 +439,14 @@ const AppSidebar: React.FC = () => {
         onMouseLeave={() => setIsHovered(false)}
       >
         <div className={`flex h-16 items-center justify-between gap-2 ${!isExpanded && !isHovered ? "lg:justify-center" : "lg:justify-start"}`}>
-          <Link href="/" aria-label="OneArena home" className="relative flex items-center gap-3 text-sidebar-foreground">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary-glow text-primary-foreground shadow-sm">
-              <Trophy className="h-5 w-5" aria-hidden="true" />
-            </span>
-
-            {(isExpanded || isHovered || isMobileOpen) && (
-              <span className="font-display text-xl font-bold tracking-tight">
-                One<span className="text-primary">Arena</span>
-              </span>
-            )}
+          <Link href="/" aria-label="TrufBook home" className="relative flex items-center gap-3 text-sidebar-foreground">
+            <img
+              src="/assets/brand.png"
+              alt="TrufBook"
+              className="h-9 w-auto shrink-0"
+            />
             <span className="absolute top-[2px] -right-5 block">
               <span className="relative flex items-center justify-center">
-                {/* Single flowing ripple — expands AND fades together */}
                 <motion.span
                   className="absolute inset-0 block rotate-45 rounded-sm bg-amber-400 pointer-events-none"
                   initial={{ scale: 1, opacity: 0.55 }}
@@ -324,8 +458,6 @@ const AppSidebar: React.FC = () => {
                     ease: "easeOut",
                   }}
                 />
-
-                {/* Solid Beta badge */}
                 <span className="relative rotate-45 whitespace-nowrap px-1 py-0.5 bg-gradient-to-br from-amber-300 to-amber-500 shadow-lg shadow-amber-500/40 rounded-sm">
                   <span className="block text-[10px] font-bold uppercase tracking-wide text-white drop-shadow-sm leading-none">
                     Beta
@@ -354,14 +486,6 @@ const AppSidebar: React.FC = () => {
                 </h2>
 
                 {renderMenuItems(mainNavItems, "main")}
-              </div>
-
-              <div>
-                <h2 className={`mb-4 flex text-xs uppercase leading-[20px] text-sidebar-foreground/70 ${!isExpanded && !isHovered ? "lg:justify-center" : "justify-start"}`}>
-                  {isExpanded || isHovered || isMobileOpen ? "Others" : "..."}
-                </h2>
-
-                {renderMenuItems(otherNavItems, "others")}
               </div>
             </div>
           </nav>

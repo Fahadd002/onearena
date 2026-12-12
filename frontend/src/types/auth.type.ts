@@ -5,12 +5,16 @@ export interface IAuthUser {
     role: "SUPER_ADMIN"|"ADMIN" | "MANAGER" | "USER";
     image?: string | null;
     phoneNumber?: string | null;
+    address?: string | null;
+    dateOfBirth?: string | null;
+    gender?: "MALE" | "FEMALE" | "OTHER" | null;
     isDeleted: boolean;
     emailVerified: boolean;
     needPasswordChange: boolean;
     status?: string;
     profileVerified?: boolean;
     createdAt?: string;
+    managerPermissions?: string[];
 }
 
 export interface ILoginResponse {

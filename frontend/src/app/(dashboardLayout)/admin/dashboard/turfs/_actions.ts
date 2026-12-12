@@ -9,6 +9,7 @@ import { z } from "zod";
 const turfActionSchema = z.object({
   name: z.string().trim().min(2, "Turf name must be at least 2 characters"),
   categoryId: z.string().min(1, "Please choose a sport"),
+  playingFormat: z.string().trim().min(1, "Please choose a playing format"),
   description: z.string().optional(),
   address: z.string().trim().min(5, "Address must be at least 5 characters"),
   timezone: z.string().min(1, "Please choose a timezone"),
@@ -22,8 +23,9 @@ const turfActionSchema = z.object({
   paymentPhoneNumbers: z.array(z.object({ method: z.string(), number: z.string() })).optional(),
   latitude: z.number().finite().min(-90).max(90, "Enter a valid latitude"),
   longitude: z.number().finite().min(-180).max(180, "Enter a valid longitude"),
+  areaId: z.string().trim().min(1, "Please choose an area"),
 }).superRefine((value, context) => {
-  if (value.closingTime <= value.openingTime) {
+  if (value.closingTime === value.openingTime) {
     context.addIssue({
       code: "custom",
       message: "Closing time must be later than opening time",

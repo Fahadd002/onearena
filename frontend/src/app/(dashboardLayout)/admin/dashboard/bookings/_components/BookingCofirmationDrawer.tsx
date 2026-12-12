@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { format } from "date-fns";
 import { AnimatePresence, motion } from "framer-motion";
 import { Badge } from "@/components/premium/Badge";
@@ -24,11 +25,11 @@ import {
   Calendar,
   Check,
   AlertCircle,
-  Clock,
   Receipt,
   Smartphone,
   Hash,
   User as UserIcon,
+  Tag,
 } from "lucide-react";
 import {
   type StoredBooking,
@@ -133,6 +134,16 @@ function formatPaymentType(type: string | undefined | null) {
   return labels[type] ?? type;
 }
 
+function offerBenefitLabel(offer: NonNullable<StoredBooking["offer"]>): string {
+  if (offer.benefitType === "GIFT") return "Free gift";
+  if (offer.benefitType === "FREE_BOOKING") return "Free slot";
+  if (offer.discountType === "PERCENTAGE" && offer.discountValue) {
+    return `${Number(offer.discountValue)}% off`;
+  }
+  if (offer.discountValue) return `৳${Number(offer.discountValue)} off`;
+  return offer.name;
+}
+
 interface BookingConfirmationProps {
   open: boolean;
   onClose: () => void;
@@ -160,8 +171,6 @@ interface BookingConfirmationProps {
   isFullyPaid: boolean;
   hasInvoice: boolean;
   onConfirm: () => void;
-  onVerifyAdvance: () => void;
-  verifyAdvancePending: boolean;
 }
 
 const BookingCofirmationDrawer = (props: BookingConfirmationProps) => {
@@ -192,13 +201,33 @@ const BookingCofirmationDrawer = (props: BookingConfirmationProps) => {
     isFullyPaid,
     hasInvoice,
     onConfirm,
-    onVerifyAdvance,
-    verifyAdvancePending,
   } = props;
+
+  const [confirming, setConfirming] = useState(false);
+
+  const handleConfirm = () => {
+    setConfirming(true);
+  };
+
+  const handleConfirmCancel = () => {
+    setConfirming(false);
+  };
+
+  const handleConfirmProceed = () => {
+    setConfirming(false);
+    onConfirm();
+  };
 
   const invoice = selectedBooking?.invoice;
   const payments = invoice?.payments ?? [];
   const paymentStatusInfo = getPaymentStatusInfo(selectedBooking?.paymentStatus);
+
+  const collectedAmount = paymentOption === "full" ? paymentDue
+      : paymentOption === "partial" ? Number(paymentAmount || 0)
+      : 0;
+  const collectAmountLabel = paymentOption === "full"? "full balance"
+      : paymentOption === "partial" ? "partial payment"
+      : "no payment";
 
   return (
     <AnimatePresence>
@@ -315,6 +344,39 @@ const BookingCofirmationDrawer = (props: BookingConfirmationProps) => {
                         {selectedBooking.numberOfSlot ?? bookingSlots(selectedBooking).length}
                       </span>
                     </div>
+                    {(selectedBooking.offer || (selectedBooking.offerRewards?.length ?? 0) > 0) && (
+                      <div className="flex justify-between text-muted-foreground">
+                        <span className="flex items-center gap-1">
+                          <Tag className="size-3" />
+                          Offer
+                        </span>
+                        <div className="space-y-1 text-right">
+                          {selectedBooking.offer && (
+                            <div className="flex items-center justify-end gap-1.5">
+                              <Badge variant="outline" size="sm" className="font-mono">
+                                {selectedBooking.offer.code ?? selectedBooking.offer.name}
+                              </Badge>
+                              <span className="font-semibold text-foreground">
+                                {offerBenefitLabel(selectedBooking.offer)}
+                              </span>
+                            </div>
+                          )}
+                          {selectedBooking.offerRewards?.map((reward) => (
+                            <div key={reward.id} className="flex items-center justify-end gap-1.5">
+                              <Badge variant="outline" size="sm" className="font-mono">
+                                {reward.offer.code ?? reward.offer.name}
+                              </Badge>
+                              <span className="font-semibold text-foreground">
+                                {reward.benefitType === "GIFT"
+                                  ? `${reward.giftName ?? "Gift"}${reward.giftQuantity && reward.giftQuantity > 1 ? ` ×${reward.giftQuantity}` : ""}`
+                                  : `${reward.quantity} free slot${reward.quantity > 1 ? "s" : ""}`}
+                                {" · "}{reward.status}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                     <div className="flex justify-between text-muted-foreground">
                       <span className="flex items-center gap-1">
                         <UserIcon className="size-3" />
@@ -398,7 +460,7 @@ const BookingCofirmationDrawer = (props: BookingConfirmationProps) => {
                                 </div>
                                 <div className="flex shrink-0 items-center gap-2">
                                   <span className="text-xs font-bold text-foreground">
-                                    ৳{Number(slot.price ?? 0).toLocaleString()}
+                                    ৳ {Number(slot.price ?? 0).toLocaleString()}
                                   </span>
                                   <span
                                     className={cn(
@@ -468,134 +530,40 @@ const BookingCofirmationDrawer = (props: BookingConfirmationProps) => {
                             {invoice?.status}
                           </Badge>
                         </div>
-                        <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+                        <div className="mt-3 grid grid-cols-5 gap-2 text-center">
                           <div className="rounded-lg bg-background/50 p-2">
-                            <p className="text-[10px] text-muted-foreground">Total</p>
+                            <p className="text-xs font-semibold text-foreground">Amount</p>
                             <p className="text-xs font-bold">
-                              ৳{Number(invoice?.totalAmount ?? 0).toLocaleString()}
+                              ৳{Number(invoice?.subtotal ?? 0).toLocaleString()}
                             </p>
                           </div>
                           <div className="rounded-lg bg-background/50 p-2">
-                            <p className="text-[10px] text-muted-foreground">Paid</p>
+                            <p className="text-xs font-semibold text-foreground">Discount</p>
+                            <p className="text-xs font-bold">
+                              ৳ {Number(invoice?.discount ?? 0).toLocaleString()}
+                            </p>
+                          </div>
+                          <div className="rounded-lg bg-background/50 p-2">
+                            <p className="text-xs font-semibold text-foreground">Total</p>
+                            <p className="text-xs font-bold">
+                              ৳ {Number(invoice?.totalAmount ?? 0).toLocaleString()}
+                            </p>
+                          </div>
+                          <div className="rounded-lg bg-background/50 p-2">
+                            <p className="text-xs font-semibold text-foreground">Paid</p>
                             <p className="text-xs font-bold text-success">
-                              ৳{Number(invoice?.paidAmount ?? 0).toLocaleString()}
+                              ৳ {Number(invoice?.paidAmount ?? 0).toLocaleString()}
                             </p>
                           </div>
                           <div className="rounded-lg bg-background/50 p-2">
-                            <p className="text-[10px] text-muted-foreground">Due</p>
+                            <p className="text-xs font-semibold text-foreground">Due</p>
                             <p className="text-xs font-bold text-destructive">
-                              ৳{remainingAmount.toLocaleString()}
+                              ৳ {remainingAmount.toLocaleString()}
                             </p>
                           </div>
                         </div>
                       </div>
 
-                      {payments.length > 0 && (
-                        <div className="space-y-2">
-                          <p className="text-xs font-medium text-muted-foreground">
-                            Payment History ({payments.length})
-                          </p>
-                          <div className="space-y-2">
-                            {payments.map((payment: StoredPayment) => (
-                              <div
-                                key={payment.id}
-                                className="rounded-lg border border-border bg-muted/30 p-3"
-                              >
-                                <div className="flex items-center justify-between">
-                                  <div className="flex items-center gap-2">
-                                    <div className="grid size-6 place-items-center rounded-full bg-primary/10">
-                                      <CreditCard className="size-3 text-primary" />
-                                    </div>
-                                    <div>
-                                      <p className="text-sm font-medium">
-                                        ৳{Number(payment.amount).toLocaleString()}
-                                      </p>
-                                      <p className="text-[11px] text-muted-foreground">
-                                        {formatPaymentMethod(payment.method)}
-                                        {formatPaymentType(payment.type) &&
-                                          ` • ${formatPaymentType(payment.type)}`}
-                                        {payment.paidAt &&
-                                          ` • ${format(
-                                            new Date(payment.paidAt),
-                                            "dd MMM yyyy, hh:mm a"
-                                          )}`}
-                                      </p>
-                                    </div>
-                                  </div>
-                                  <Badge
-                                    variant={
-                                      payment.status === "SUCCEEDED" ||
-                                      payment.status === "PAID"
-                                        ? "success"
-                                        : payment.status === "PROCESSING"
-                                          ? "warning"
-                                          : "destructive"
-                                    }
-                                    size="sm"
-                                  >
-                                    {payment.status}
-                                  </Badge>
-                                </div>
-
-                                <div className="mt-2 space-y-1 border-t border-border pt-2">
-                                  {payment.paymentNumber && (
-                                    <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                                      <Hash className="size-3" />
-                                      <span className="font-medium text-foreground/80">Payment #</span>
-                                      <span>{payment.paymentNumber}</span>
-                                    </div>
-                                  )}
-                                  {payment.type && (
-                                    <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                                      <CreditCard className="size-3" />
-                                      <span className="font-medium text-foreground/80">Type</span>
-                                      <span>{formatPaymentType(payment.type)}</span>
-                                    </div>
-                                  )}
-                                  {payment.reference && (
-                                    <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                                      <Hash className="size-3" />
-                                      <span className="font-medium text-foreground/80">Ref</span>
-                                      <span>{payment.reference}</span>
-                                    </div>
-                                  )}
-                                  {payment.providerTransactionId && (
-                                    <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                                      <Hash className="size-3" />
-                                      <span className="font-medium text-foreground/80">Transaction</span>
-                                      <span>{payment.providerTransactionId}</span>
-                                    </div>
-                                  )}
-                                  {payment.payerMobileNumber && (
-                                    <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                                      <Smartphone className="size-3" />
-                                      <span className="font-medium text-foreground/80">Payer</span>
-                                      <span>{payment.payerMobileNumber}</span>
-                                    </div>
-                                  )}
-                                  {payment.note && (
-                                    <p className="text-[11px] italic text-muted-foreground">
-                                      Note: {payment.note}
-                                    </p>
-                                  )}
-                                  {payment.receivedBy && (
-                                    <p className="text-[11px] text-muted-foreground">
-                                      <span className="font-medium text-foreground/80">Received by</span>{" "}
-                                      {payment.receivedBy.name}
-                                    </p>
-                                  )}
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-
-                      {payments.length === 0 && (
-                        <p className="rounded-lg bg-muted p-3 text-center text-xs text-muted-foreground">
-                          No payments recorded yet.
-                        </p>
-                      )}
                     </div>
                   )}
 
@@ -652,7 +620,7 @@ const BookingCofirmationDrawer = (props: BookingConfirmationProps) => {
                                 <div className="flex items-center justify-between">
                                   <div>
                                     <div className="font-medium">
-                                      {isPrebooked ? "With Full Payment" : "Pay Full Balance"}
+                                      {isPrebooked ? "With Full Payment" : "Collect Full Balance"}
                                     </div>
                                     <div className="text-xs text-muted-foreground">
                                       {isPrebooked
@@ -686,29 +654,6 @@ const BookingCofirmationDrawer = (props: BookingConfirmationProps) => {
                             </div>
                           </div>
                         )}
-
-                        {selectedBooking?.paymentStatus === "PROCESSING" && !isPrebooked && !isCancelled && (
-                          <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 dark:border-blue-900/30 dark:bg-blue-950/30">
-                            <div className="flex items-center gap-2 text-blue-700 dark:text-blue-300">
-                              <Clock className="size-4" />
-                              <span className="text-sm font-medium">
-                                Advance payment reported by customer
-                              </span>
-                            </div>
-                            <div className="mt-2 text-xs text-blue-700/80 dark:text-blue-300/80">
-                              Verify the transaction and mark as received.
-                            </div>
-                            <Button
-                              size="sm"
-                              variant="default"
-                              className="mt-3 w-full"
-                              onClick={onVerifyAdvance}
-                              disabled={verifyAdvancePending}
-                            >
-                              {verifyAdvancePending ? "Verifying..." : "Verify & Mark as Received"}
-                            </Button>
-                          </div>
-                        )}
                       </RadioGroup>
                     )}
 
@@ -718,7 +663,7 @@ const BookingCofirmationDrawer = (props: BookingConfirmationProps) => {
                         <div className="space-y-3">
                           <div className="space-y-1.5">
                             <Label className="text-xs font-medium">
-                              Payment Amount (৳){" "}
+                              Payment Amount (৳) {" "}
                               {paymentOption === "full" && (
                                 <span className="text-muted-foreground">(Auto-filled)</span>
                               )}
@@ -731,7 +676,16 @@ const BookingCofirmationDrawer = (props: BookingConfirmationProps) => {
                               value={
                                 paymentOption === "full" ? String(paymentDue) : paymentAmount
                               }
-                              onChange={(e) => setPaymentAmount(e.target.value)}
+                              onChange={(e) => {
+                                const raw = e.target.value;
+                                if (raw === "") {
+                                  setPaymentAmount("");
+                                  return;
+                                }
+                                const num = Number(raw);
+                                if (Number.isNaN(num)) return;
+                                setPaymentAmount(num > paymentDue ? String(paymentDue) : raw);
+                              }}
                               disabled={paymentOption === "full"}
                               className="h-8 text-sm"
                               placeholder={
@@ -739,9 +693,9 @@ const BookingCofirmationDrawer = (props: BookingConfirmationProps) => {
                               }
                             />
                             <p className="text-xs text-muted-foreground">
-                              Max: ৳{paymentDue.toLocaleString()}
+                              Max: ৳ {paymentDue.toLocaleString()}
                               {!isPrebooked &&
-                                ` | Already paid: ৳${paidAmount.toLocaleString()}`}
+                                ` | Already paid: ৳ ${paidAmount.toLocaleString()}`}
                             </p>
                           </div>
 
@@ -769,13 +723,121 @@ const BookingCofirmationDrawer = (props: BookingConfirmationProps) => {
                         </div>
                       )}
                   </div>
+
+                  {payments.length > 0 && (
+                    <div className="space-y-2">
+                      <p className="text-xs font-medium text-muted-foreground">
+                        Payment History ({payments.length})
+                      </p>
+                      <div className="space-y-2">
+                        {payments.map((payment: StoredPayment) => (
+                          <div
+                            key={payment.id}
+                            className="rounded-lg border border-border bg-muted/30 p-3"
+                          >
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-2">
+                                <div className="grid size-6 place-items-center rounded-full bg-primary/10">
+                                  <CreditCard className="size-3 text-primary" />
+                                </div>
+                                <div>
+                                  <p className="text-sm font-medium">
+                                    ৳{Number(payment.amount).toLocaleString()}
+                                  </p>
+                                  <p className="text-[11px] text-muted-foreground">
+                                    {formatPaymentMethod(payment.method)}
+                                    {formatPaymentType(payment.type) &&
+                                      ` • ${formatPaymentType(payment.type)}`}
+                                    {payment.paidAt &&
+                                      ` • ${format(
+                                        new Date(payment.paidAt),
+                                        "dd MMM yyyy, hh:mm a"
+                                      )}`}
+                                  </p>
+                                </div>
+                              </div>
+                              <Badge
+                                variant={
+                                  payment.status === "SUCCEEDED" ||
+                                  payment.status === "PAID"
+                                    ? "success"
+                                    : payment.status === "PROCESSING"
+                                      ? "warning"
+                                      : "destructive"
+                                }
+                                size="sm"
+                              >
+                                {payment.status}
+                              </Badge>
+                            </div>
+
+                            <div className="mt-2 space-y-1 border-t border-border pt-2">
+                              {payment.paymentNumber && (
+                                <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                                  <Hash className="size-3" />
+                                  <span className="font-medium text-foreground/80">Payment #</span>
+                                  <span>{payment.paymentNumber}</span>
+                                </div>
+                              )}
+                              {payment.type && (
+                                <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                                  <CreditCard className="size-3" />
+                                  <span className="font-medium text-foreground/80">Type</span>
+                                  <span>{formatPaymentType(payment.type)}</span>
+                                </div>
+                              )}
+                              {payment.reference && (
+                                <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                                  <Hash className="size-3" />
+                                  <span className="font-medium text-foreground/80">Ref</span>
+                                  <span>{payment.reference}</span>
+                                </div>
+                              )}
+                              {payment.providerTransactionId && (
+                                <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                                  <Hash className="size-3" />
+                                  <span className="font-medium text-foreground/80">Transaction</span>
+                                  <span>{payment.providerTransactionId}</span>
+                                </div>
+                              )}
+                              {payment.payerMobileNumber && (
+                                <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                                  <Smartphone className="size-3" />
+                                  <span className="font-medium text-foreground/80">Payer</span>
+                                  <span>{payment.payerMobileNumber}</span>
+                                </div>
+                              )}
+                              {payment.note && (
+                                <p className="text-[11px] italic text-muted-foreground">
+                                  Note: {payment.note}
+                                </p>
+                              )}
+                              {payment.receivedBy && (
+                                <p className="text-[11px] text-muted-foreground">
+                                  <span className="font-medium text-foreground/80">Received by</span>{" "}
+                                  {payment.receivedBy.name}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {payments.length === 0 && (
+                    <p className="rounded-lg bg-muted p-3 text-center text-xs text-muted-foreground">
+                      No payments recorded yet.
+                    </p>
+                  )}
+
                 </>
               ) : null}
             </div>
 
             <div className="space-y-2 border-t border-border bg-card p-4">
               <Button
-                className="w-full rounded-lg bg-primary py-3 text-xs font-semibold text-primary-foreground shadow-xs hover:bg-primary-hover"
+                className="w-full rounded-lg bg-gradient-to-r from-primary to-primary-glow py-3 text-xs font-semibold text-primary-foreground shadow-xs hover:brightness-110"
                 disabled={
                   isMutating ||
                   isPartialInvalid ||
@@ -784,7 +846,7 @@ const BookingCofirmationDrawer = (props: BookingConfirmationProps) => {
                   (!isPrebooked && paymentOption === "none") ||
                   (!canCollectPayment && !isPrebooked)
                 }
-                onClick={onConfirm}
+                onClick={handleConfirm}
               >
                 {isMutating
                   ? "Processing..."
@@ -796,18 +858,86 @@ const BookingCofirmationDrawer = (props: BookingConfirmationProps) => {
                         : "Nothing to Collect"
                       : paymentOption === "none" && !isPrebooked
                         ? "Select a payment option"
-                        : paymentOption === "full"
+                      : paymentOption === "full"
+                        ? isPrebooked
+                          ? `Confirm & Collect Full (৳ ${totalAmount.toLocaleString()})`
+                          : `Collect Full Balance (৳ ${paymentDue.toLocaleString()})`
+                        : paymentOption === "partial"
                           ? isPrebooked
-                            ? `Confirm & Pay Full (৳${totalAmount.toLocaleString()})`
-                            : `Pay Full Balance (৳${paymentDue.toLocaleString()})`
-                          : paymentOption === "partial"
-                            ? isPrebooked
-                              ? `Confirm & Pay Partial (৳${paymentAmount || 0})`
-                              : `Pay ৳${paymentAmount || 0}`
-                            : "Confirm Booking"}
+                            ? `Confirm & Collect Partial (৳ ${paymentAmount || 0})`
+                            : `Collect ৳ ${paymentAmount || 0}`
+                          : "Confirm Booking"}
               </Button>
             </div>
           </motion.div>
+
+          {confirming && (
+            <>
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={handleConfirmCancel}
+                className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm"
+              />
+              <motion.div
+                initial={{ scale: 0.9, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.9, opacity: 0 }}
+                transition={{ type: "spring", damping: 25, stiffness: 300 }}
+                className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-full max-w-md rounded-2xl border border-border bg-card shadow-2xl p-6"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex flex-col items-center gap-4 text-center">
+                  <div className="flex size-12 items-center justify-center rounded-full bg-amber-100 text-amber-600">
+                    <AlertCircle className="size-6" />
+                  </div>
+                  <h4 className="text-base font-semibold text-foreground">
+                    Confirm Collection
+                  </h4>
+                  <p className="text-sm text-muted-foreground">
+                    Collect {collectAmountLabel} from this booking.
+                  </p>
+                  <div className="flex w-full flex-col gap-2 text-left pt-2">
+                    <div className="flex justify-between border-b border-border pb-1">
+                      <span className="text-xs text-muted-foreground">Invoice</span>
+                      <span className="text-xs font-medium text-foreground">
+                        #{invoice?.invoiceNumber ?? "—"}
+                      </span>
+                    </div>
+                    <div className="flex justify-between border-b border-border pb-1">
+                      <span className="text-xs text-muted-foreground">Collecting</span>
+                      <span className="text-xs font-medium text-primary">
+                        ৳ {collectedAmount.toLocaleString()}
+                      </span>
+                    </div>
+                    <div className="flex justify-between pt-1">
+                      <span className="text-xs text-muted-foreground">Remaining Due</span>
+                      <span className="text-xs font-semibold text-destructive">
+                        ৳ {Math.max(0, remainingAmount - collectedAmount).toLocaleString()}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex w-full justify-end gap-2 pt-2">
+                    <button
+                      type="button"
+                      onClick={handleConfirmCancel}
+                      className="flex-1 py-2 rounded-lg border border-border text-muted-foreground hover:bg-muted"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleConfirmProceed}
+                      className="flex-1 py-2 rounded-lg bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-600 text-xs font-semibold text-white shadow-sm transition-all hover:brightness-110 active:scale-[0.99]"
+                    >
+                      Confirm
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            </>
+          )}
         </>
       )}
     </AnimatePresence>

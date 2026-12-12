@@ -60,7 +60,7 @@ import { ApiResponse } from "@/types/api.type";
 import {
   DAY_NAMES,
   formatTimeWithPeriod,
-  formatDate,
+  formatDdMmmYyyy,
   timeToMinutes,
 } from "@/lib/time-utils";
 import { validatePrice, sanitizePrice } from "@/lib/validations";
@@ -990,7 +990,7 @@ export default function AdminPricingAndSlotsPage() {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-3">
-                    <DatePicker value={slotDate} onChange={setSlotDate} min={todayISO} placeholder="Select Date" className="h-9 text-xs" />
+                    <DatePicker value={slotDate} onChange={setSlotDate} min={todayISO} placeholder="Select Date" className="h-8 text-xs" />
 
                     {timeFilter ? (
                       <div className="flex items-center gap-2 rounded-md border bg-background px-2.5 py-1 text-xs">
@@ -1014,7 +1014,7 @@ export default function AdminPricingAndSlotsPage() {
                           <Button
                             size="sm"
                             variant="outline"
-                            className="h-9 text-xs gap-1.5"
+                            className="h-8 text-xs gap-1.5"
                           >
                             <Filter className="size-3.5" />
                             Filter Window
@@ -1094,11 +1094,7 @@ export default function AdminPricingAndSlotsPage() {
                     </TableHeader>
                     <TableBody>
                       {filteredSlots.map((slot) => {
-                        const dateStr = formatDate(slot.slotDate, {
-                          weekday: "short",
-                          month: "short",
-                          day: "numeric",
-                        });
+const dateStr = formatDdMmmYyyy(slot.slotDate);
                         const isDraft = draftPrices[slot.id] !== undefined;
 
                         return (

@@ -2,9 +2,8 @@
 
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { CalendarDays, Star } from "lucide-react";
+import { CalendarDays, Star, Download } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/premium/Badge";
@@ -19,8 +18,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { httpClient } from "@/lib/axios/httpClient";
-import { API_ENDPOINTS } from "@/lib/api/config";
+import { downloadInvoicePdf, cancelBooking, getUserBookings, type UserBookingsResponse, type BookingRow } from "./_action";
 import { useSearch } from "@/context/SearchContext";
 import { useSort } from "@/hooks/useSort";
 import { usePagination } from "@/hooks/usePagination";
@@ -37,17 +35,7 @@ type BookingSlot = BookingSlotLike & {
   turf: { id: string; name: string };
 };
 
-type Booking = {
-  id: string;
-  bookingNumber: string;
-  status: string | null;
-  numberOfSlot?: number;
-  slot: BookingSlot | null;
-  slots: BookingSlot[];
-  totalAmount: string | number;
-  paymentStatus?: string | null;
-  invoice?: { invoiceNumber: string; status: string } | null;
-};
+type Booking = BookingRow;
 
 /** Only these statuses can be cancelled; mirrors the backend `cancel` guard. */
 const CANCELLABLE_STATUSES = ["PREBOOKED"];
@@ -114,7 +102,6 @@ function isCancellable(booking: Booking): boolean {
 }
 
 export default function UserBookingsPage() {
-  const queryClient = useQueryClient();
   const { registerHandler, unregisterHandler, setPlaceholder } = useSearch();
   const { sortField, sortDirection, handleSort, getSortParams } = useSort(
     "createdAt",
@@ -123,42 +110,37 @@ export default function UserBookingsPage() {
   const pagination = usePagination(10);
   const [search, setSearch] = useState("");
   const [bookingToCancel, setBookingToCancel] = useState<Booking | null>(null);
+  const [cancelPending, setCancelPending] = useState(false);
   const searchParams = useSearchParams();
   const date = searchParams.get("date");
 
-  const { data, isLoading } = useQuery({
-    queryKey: [
-      "user-bookings",
+  const [bookingsData, setBookingsData] = useState<UserBookingsResponse | null>(
+    null
+  );
+  const [isLoading, setIsLoading] = useState(true);
+
+  const fetchBookings = useCallback(async () => {
+    setIsLoading(true);
+    const { sortBy, sortOrder } = getSortParams();
+    const result = await getUserBookings(
       pagination.page,
       pagination.pageSize,
-      sortField,
-      sortDirection,
-      search,
-    ],
-    queryFn: async () => {
-      const { sortBy, sortOrder } = getSortParams();
-      const params: Record<string, unknown> = {
-        page: String(pagination.page),
-        limit: String(pagination.pageSize),
-        sortBy,
-        sortOrder,
-        ...(search ? { search } : {}),
-      };
-      const result = await httpClient.get<{
-        data: Booking[];
-        meta: { page: number; limit: number; total: number; totalPages: number };
-      }>(API_ENDPOINTS.marketplace.bookings, { params });
-      return (
-        result.data ?? {
-          data: [],
-          meta: { page: 1, limit: 10, total: 0, totalPages: 0 },
-        }
-      );
-    },
-  });
+      sortBy,
+      sortOrder,
+      search
+    );
+    if (result.success) {
+      setBookingsData(result.data);
+    }
+    setIsLoading(false);
+  }, [pagination.page, pagination.pageSize, sortField, sortDirection, search]);
+
+  useEffect(() => {
+    fetchBookings();
+  }, [fetchBookings]);
 
   const { resetPage, setTotal } = pagination;
-  const total = data?.meta?.total;
+  const total = bookingsData?.meta?.total;
 
   useEffect(() => {
     setPlaceholder("Search bookings...");
@@ -174,33 +156,31 @@ export default function UserBookingsPage() {
     if (total !== undefined) setTotal(total);
   }, [total, setTotal]);
 
-  const bookings = useMemo<Booking[]>(() => data?.data ?? [], [data?.data]);
+  const bookings = useMemo<BookingRow[]>(() => bookingsData?.data as BookingRow[] ?? [], [
+    bookingsData?.data,
+  ]);
 
-  const cancelBooking = useMutation({
-    mutationFn: (bookingId: string) =>
-      httpClient.delete(`${API_ENDPOINTS.marketplace.bookings}/${bookingId}`),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["user-bookings"] });
+  const cancelBookingMutation = useCallback(async (bookingId: string) => {
+    setCancelPending(true);
+    const result = await cancelBooking(bookingId);
+    setCancelPending(false);
+    if (result.success) {
+      await fetchBookings();
       toast.success("Booking cancelled", {
         description: "All reserved slots have been released.",
       });
       setBookingToCancel(null);
       // Step back a page if this was the last row on the current page.
       if (bookings.length === 1 && pagination.page > 1) pagination.prevPage();
-    },
-    onError: (error: unknown) => {
-      const message =
-        (error as { response?: { data?: { message?: string } } })?.response?.data?.message ??
-        "Booking could not be cancelled";
-      toast.error(message);
-    },
-  });
+    } else {
+      toast.error(result.message || "Booking could not be cancelled");
+    }
+  }, [cancelBooking, fetchBookings, bookings, pagination]);
 
   const confirmCancel = useCallback(() => {
     if (!bookingToCancel) return;
-    if (cancelBooking.isPending) return;
-    cancelBooking.mutate(bookingToCancel.id);
-  }, [bookingToCancel, cancelBooking]);
+    cancelBookingMutation(bookingToCancel.id);
+  }, [bookingToCancel, cancelBookingMutation]);
 
   const cancelTargetSlots = useMemo(
     () => (bookingToCancel ? bookingSlots(bookingToCancel) : []),
@@ -235,7 +215,7 @@ export default function UserBookingsPage() {
                   render: (row) => (
                     <div>
                       <p className="font-medium text-foreground">
-                        #{row.bookingNumber || row.id.slice(-6)}
+                        {row.bookingNumber}
                       </p>
                       <p className="text-xs text-muted-foreground">
                         {formatBookingDateRange(bookingSlots(row))}
@@ -330,16 +310,40 @@ export default function UserBookingsPage() {
                         </Button>
                       );
                     }
+                    if (
+                      row.invoice?.id &&
+                      String(row.status) === "CONFIRMED"
+                    ) {
+                      const invoiceId = row.invoice.id;
+                      actions.push(
+                        <Button
+                          key="download-invoice"
+                          size="sm"
+                          variant="hero"
+                          className="whitespace-nowrap"
+                          onClick={async () => {
+                            const result = await downloadInvoicePdf(invoiceId);
+                            if (result.success && result.data) {
+                              window.open(result.data.url, "_blank");
+                            } else {
+                              toast.error(result.message || "Failed to load invoice preview");
+                            }
+                          }}
+                        >
+                          <Download className="h-4 w-4 mr-1" /> Invoice
+                        </Button>
+                      );
+                    }
                     if (isReviewable(row)) {
                       actions.push(
                         <Button
                           key="review"
                           size="sm"
-                          variant="default"
+                          variant="hero"
                           className="whitespace-nowrap"
                           onClick={() => window.open(`/user/dashboard/reviews?write=${row.id}`, "_self")}
                         >
-                          <Star className="h-4 w-4 mr-1" /> Write Review
+                          <Star className="h-4 w-4 mr-1" /> Review
                         </Button>
                       );
                     }
@@ -382,7 +386,7 @@ export default function UserBookingsPage() {
 
       <AlertDialog
         open={bookingToCancel !== null}
-        onOpenChange={(open) => !open && !cancelBooking.isPending && setBookingToCancel(null)}
+        onOpenChange={(open) => !open && !cancelPending && setBookingToCancel(null)}
       >
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -408,16 +412,16 @@ export default function UserBookingsPage() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={cancelBooking.isPending}>Keep booking</AlertDialogCancel>
+            <AlertDialogCancel disabled={cancelPending}>Keep booking</AlertDialogCancel>
             <AlertDialogAction
               onClick={(e) => {
                 e.preventDefault();
                 confirmCancel();
               }}
-              disabled={cancelBooking.isPending}
+              disabled={cancelPending}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {cancelBooking.isPending ? "Cancelling..." : "Yes, cancel booking"}
+              {cancelPending ? "Cancelling..." : "Yes, cancel booking"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

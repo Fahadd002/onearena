@@ -395,7 +395,7 @@ export function TurfShowcase() {
           {/* Title — forced readable colors in both themes */}
           <h2
             id="fields-heading"
-            className="max-w-2xl text-balance text-[1.5rem] font-black leading-[1.1] tracking-tight text-zinc-900
+            className="max-w-2xl text-balance whitespace-nowrap text-[1.5rem] font-black leading-[1.1] tracking-tight text-zinc-900
                        sm:text-4xl sm:leading-[1.08]
                        md:text-[2.65rem]
                        dark:text-white dark:drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]"

@@ -62,7 +62,7 @@ export default function StepIndicator({
       shortLabel: "Plan",
       icon: Zap,
       completed: isApproved,
-      locked: false,
+      locked: !documentsSubmitted,
       href: "/owner-profile/subscription",
     },
   ];

@@ -1,115 +1,169 @@
 "use client";
 
 import { motion } from "motion/react";
-import { ArrowRight, LineChart, Wallet, Zap, Shield, Users } from "lucide-react";
+import { ArrowRight, Building2, CalendarClock, CreditCard, CheckCircle2, Sparkles } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/context/AuthContext";
 
-import { Button } from "@/components/ui/button";
-import Link from "next/link";
+import { ShinyButton } from "@/components/ui/shiny-button";
+import { ShinyOverlay } from "@/components/ui/ShinyText";
 
 const highlights = [
   {
-    icon: LineChart,
-    label: "Own dashboard",
-    body: "Revenue, occupancy and settlements in real time.",
+    icon: Building2,
+    step: "01",
+    label: "Register your venue",
+    body: "Create your turf owner profile and submit venue details.",
   },
-  { icon: Zap, label: "Instant payouts", body: "Automatic settlements after every completed match." },
-  { icon: Shield, label: "Verified players", body: "Every booking comes from a verified user account." },
+  {
+    icon: CalendarClock,
+    step: "02",
+    label: "Set availability & pricing",
+    body: "Add slots, peak hours, and your booking rates.",
+  },
+  {
+    icon: CreditCard,
+    step: "03",
+    label: "Start receiving bookings",
+    body: "Go live and get bookings with secure payments.",
+  },
 ];
 
 export function OwnerCta() {
+  const router = useRouter();
+  const { session } = useAuth();
+
+  const handleGetStarted = () => {
+    if (session?.user && session.user.role === "ADMIN") {
+      router.push("/admin/dashboard");
+    } else {
+      router.push("/signup");
+    }
+  };
+
   return (
-    <section className="relative py-16 sm:py-24 overflow-hidden">
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-primary/3 to-transparent" />
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-100px" }}
-        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        className="mx-auto w-full max-w-7xl px-4 sm:px-6 relative z-10"
-      >
+    <section className="relative overflow-hidden py-12 sm:py-16">
+      {/* Ambient glow blobs */}
+      <div className="pointer-events-none absolute -left-40 top-0 size-[500px] rounded-full bg-primary/15 blur-[120px]" />
+      <div className="pointer-events-none absolute -right-40 bottom-0 size-[500px] rounded-full bg-accent/15 blur-[120px]" />
+
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-          className="relative overflow-hidden rounded-3xl border border-border shadow-elevated bg-gradient-to-br from-background via-background to-muted/20"
+          viewport={{ once: true, margin: "-100px" }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          className="relative overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-br from-primary/[0.04] via-background to-accent/[0.06] shadow-xl shadow-primary/10"
         >
-          <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-transparent to-accent/5" />
-          
-          <div className="relative grid gap-10 p-8 sm:p-12 lg:grid-cols-[1.2fr_1fr]">
+          {/* Grid pattern */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 opacity-[0.04]"
+            style={{
+              backgroundImage:
+                "linear-gradient(to right, currentColor 1px, transparent 1px), linear-gradient(to bottom, currentColor 1px, transparent 1px)",
+              backgroundSize: "48px 48px",
+              maskImage: "radial-gradient(ellipse at center, black 40%, transparent 80%)",
+              WebkitMaskImage: "radial-gradient(ellipse at center, black 40%, transparent 80%)",
+            }}
+          />
+
+          {/* Corner glow */}
+          <div className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-primary/15 blur-3xl" />
+          <div className="pointer-events-none absolute -left-24 -bottom-24 size-72 rounded-full bg-accent/15 blur-3xl" />
+
+        
+
+          <div className="relative grid gap-10 p-6 sm:p-10 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:gap-12">
+            {/* LEFT: copy + CTA */}
             <div className="relative z-10">
-              <p className="text-xs uppercase tracking-[0.2em] text-accent">Become a turf owner</p>
-              <h2 className="mt-3 text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-foreground">
-                Fill your empty hours, <span className="text-gradient-pitch">automatically</span>
-              </h2>
-              <p className="mt-4 max-w-lg text-lg text-muted-foreground">
-                List your venue, set your own peak and weekend pricing, block maintenance days and let OneArena handle discovery, advance payments and confirmations.
-              </p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Button variant="hero" size="xl" asChild>
-                  <Link href="/my-profile">
-                    <span className="flex items-center gap-2">List your turf <ArrowRight className="size-5" /></span>
-                  </Link>
-                </Button>
-                <Button variant="glass" size="xl" asChild>
-                  <Link href="/admin/dashboard">
-                    <span className="flex items-center gap-2">See owner dashboard</span>
-                  </Link>
-                </Button>
+              <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-medium uppercase tracking-[0.18em] text-primary">
+                <span className="relative flex size-2">
+                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-75" />
+                  <span className="relative inline-flex size-2 rounded-full bg-primary" />
+                </span>
+                Become a turf owner
               </div>
 
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: 0.4 }}
-                className="mt-10 flex items-center gap-6 text-sm text-muted-foreground"
-              >
-                <div className="flex items-center gap-2">
-                  <div className="size-8 rounded-full bg-primary/10 flex items-center justify-center">
-                    <Users className="size-4 text-primary" />
-                  </div>
-                  <span className="font-medium text-foreground">500+ venues</span>
+              <h2 className="mt-5 text-3xl font-bold uppercase tracking-tight text-foreground sm:text-4xl lg:text-5xl">
+                <ShinyOverlay text="Grow your turf business with TrufBook">
+                  Grow your turf business{" "}
+                  <span className="text-gradient-pitch">with TrufBook</span>
+                </ShinyOverlay>
+              </h2>
+
+              <p className="mt-4 max-w-lg text-base leading-relaxed text-muted-foreground">
+                Register as a turf owner, add your venue details, pricing, and availability —
+                and start taking bookings on TrufBook within minutes.
+              </p>
+
+              {/* CTA row */}
+              {!session?.user && (
+                <div className="mt-7 flex flex-wrap items-center gap-3">
+                  <ShinyButton
+                    label={
+                      <>
+                        <motion.span
+                          animate={{ x: [-6, 6] }}
+                          transition={{ duration: 1, repeat: Infinity, repeatType: "mirror", ease: "easeInOut" }}
+                          className="mr-1 inline-flex align-middle"
+                        >
+                          <ArrowRight className="size-4" />
+                        </motion.span>
+                        Register your turf
+                      </>
+                    }
+                    onClick={handleGetStarted}
+                    className="!h-9 !min-h-0 !px-5 !py-0 !text-sm !font-semibold !uppercase !tracking-wider [box-shadow:none]! [--gleam-inset:transparent]!"
+                    fillColor="var(--primary)"
+                    labelColor="var(--primary-foreground)"
+                    accentColor="var(--primary-glow)"
+                    accentSoftColor="var(--primary-glow)"
+                    cornerRadius={8}
+                  />
                 </div>
-                <div className="flex items-center gap-2">
-                  <div className="size-8 rounded-full bg-primary/10 flex items-center justify-center">
-                    <Shield className="size-4 text-primary" />
-                  </div>
-                  <span className="font-medium text-foreground">100% verified</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="size-8 rounded-full bg-primary/10 flex items-center justify-center">
-                    <Zap className="size-4 text-primary" />
-                  </div>
-                  <span className="font-medium text-foreground">Instant payouts</span>
-                </div>
-              </motion.div>
+              )}
             </div>
 
-            <div className="relative z-10 grid content-center gap-4">
-              {highlights.map((item, index) => (
-                <motion.div
-                  key={item.label}
-                  initial={{ opacity: 0, x: 30 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: 0.2 + index * 0.1, ease: [0.22, 1, 0.36, 1] }}
-                  className="group relative rounded-2xl border border-border bg-card/80 p-5 backdrop-blur-sm transition-all duration-500 hover:border-primary/40 hover:shadow-2xl hover:shadow-primary/10 hover:bg-card hover:bg-gradient-to-br hover:from-primary/5 hover:to-accent/5"
-                >
-                  <div className="absolute inset-0 bg-gradient-to-br opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-2xl" style={{ background: `linear-gradient(135deg, ${item.icon === Wallet ? 'var(--primary)' : item.icon === LineChart ? 'var(--accent)' : item.icon === Zap ? 'var(--destructive)' : 'var(--success)'}15, transparent)` }} />
-                  <div className="relative grid size-11 place-items-center rounded-xl text-primary transition-transform duration-500 group-hover:scale-110"
-                    style={{ background: `linear-gradient(135deg, ${item.icon === Wallet ? 'var(--primary)' : item.icon === LineChart ? 'var(--accent)' : item.icon === Zap ? 'var(--destructive)' : 'var(--success)'}15, transparent)` }}
+            {/* RIGHT: step cards */}
+            <div className="relative z-10">
+              <ul className="relative grid gap-3">
+                {/* Vertical connector line */}
+                <div className="pointer-events-none absolute left-[27px] top-6 bottom-6 w-px bg-gradient-to-b from-primary/40 via-border to-transparent" />
+
+                {highlights.map((item, index) => (
+                  <motion.li
+                    key={item.label}
+                    initial={{ opacity: 0, x: 40 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true, margin: "-60px" }}
+                    transition={{ duration: 0.5, delay: 0.15 + index * 0.12, ease: [0.22, 1, 0.36, 1] }}
+                    className="group relative flex items-start gap-3 rounded-xl border border-border/70 bg-card/80 p-4 backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/40 hover:bg-card hover:shadow-lg hover:shadow-primary/10"
                   >
-                    <item.icon className="size-5" />
-                  </div>
-                  <p className="relative mt-4 font-display text-lg sm:text-xl font-semibold text-foreground">{item.label}</p>
-                  <p className="relative mt-2 text-sm text-muted-foreground">{item.body}</p>
-                </motion.div>
-              ))}
+                    <div className="relative grid size-10 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-primary to-emerald-600 text-white shadow-lg shadow-primary/30 transition-transform duration-300 group-hover:scale-105">
+                      <item.icon className="size-4" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="font-display text-sm font-semibold text-foreground">
+                          {item.label}
+                        </p>
+                        <span className="font-mono text-[10px] tabular-nums text-muted-foreground/50">
+                          {item.step}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                        {item.body}
+                      </p>
+                    </div>
+                    <CheckCircle2 className="mt-1 size-4 shrink-0 text-primary/0 transition-colors duration-300 group-hover:text-primary" />
+                  </motion.li>
+                ))}
+              </ul>
             </div>
           </div>
         </motion.div>
-      </motion.div>
+      </div>
     </section>
   );
 }

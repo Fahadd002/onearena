@@ -1,119 +1,60 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import Link from "next/link";
-import {
-    MapPinned,
-    CalendarDays,
-    CircleDollarSign,
-    BarChart3,
-} from "lucide-react";
+import { MapPinned, CalendarDays, CircleDollarSign, TrendingUp, Users, Star } from "lucide-react";
 import { httpClient } from "@/lib/axios/httpClient";
 import { API_ENDPOINTS } from "@/lib/api/config";
-import { KpiCard } from "@/components/premium/KpiCard";
-import { Card, CardContent } from "@/components/ui/card";
+import KpiCard from "@/components/dashboard/tailadmin/MetricCard";
+import { DashboardAnalytics, type DashboardAnalyticsData } from "@/components/dashboard/DashboardAnalytics";
 
 type OwnerOverview = {
-    turfs: number;
-    bookings: number;
-    grossRevenue: string | number;
-    commission: string | number;
-    netRevenue: string | number;
+  turfs: number;
+  bookings: number;
+  grossRevenue: number;
+  netRevenue: number;
+  managers: number;
+  reviews: number;
 };
 
 export default function OwnerDashboardPage() {
-    const { data, isLoading, isError } = useQuery({
-        queryKey: ["owner-overview"],
-        queryFn: async () =>
-            (await httpClient.get<OwnerOverview>(
-                API_ENDPOINTS.marketplace.ownerDashboard
-            )).data,
-    });
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["owner-overview"],
+    queryFn: async () =>
+      (await httpClient.get<OwnerOverview>(API_ENDPOINTS.marketplace.ownerDashboard)).data,
+  });
+  const analytics = useQuery({
+    queryKey: ["owner-dashboard-analytics"],
+    queryFn: async () =>
+      (await httpClient.get<DashboardAnalyticsData>(API_ENDPOINTS.marketplace.adminDashboardAnalytics)).data,
+  });
 
-    const kpiMetrics = data
-        ? [
-              { label: "Managed turfs", value: data.turfs, icon: MapPinned },
-              { label: "Total bookings", value: data.bookings, icon: CalendarDays },
-              {
-                  label: "Gross revenue",
-                  value: `৳ ${Number(data.grossRevenue).toLocaleString()}`,
-                  icon: CircleDollarSign,
-              },
-              {
-                  label: "Net revenue",
-                  value: `৳ ${Number(data.netRevenue).toLocaleString()}`,
-                  icon: CircleDollarSign,
-              },
-          ]
-        : [];
+  const series = analytics.data;
+  const totalBookings12m = series ? series.bookings.reduce((sum, count) => sum + count, 0) : null;
+  const totalCollected12m = series ? series.revenue.reduce((sum, amount) => sum + amount, 0) : null;
+  const thisMonthBookings = series ? series.bookings[series.bookings.length - 1] ?? 0 : null;
 
-    const quickLinks = [
-        {
-            label: "Venue operations",
-            value: "Manage turfs",
-            icon: MapPinned,
-            href: "/admin/dashboard/turfs",
-            color: "text-primary",
-        },
-        {
-            label: "Bookings",
-            value: "Review reservations",
-            icon: CalendarDays,
-            href: "/admin/dashboard/bookings",
-            color: "text-accent",
-        },
-        {
-            label: "Earnings",
-            value: "View settlement",
-            icon: CircleDollarSign,
-            href: "/admin/dashboard/commissions",
-            color: "text-success",
-        },
-        {
-            label: "Analytics",
-            value: "Performance reports",
-            icon: BarChart3,
-            href: "/admin/dashboard",
-            color: "text-warning",
-        },
-    ];
+  return (
+    <div className="space-y-5 px-1 lg:px-4">
+      {isError ? <p className="text-sm text-destructive">Failed to load dashboard overview.</p> : null}
 
-    return (
-        <div className="space-y-8 px-1 lg:px-4">
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                {kpiMetrics.map((metric) => (
-                    <KpiCard
-                        key={metric.label}
-                        icon={metric.icon}
-                        label={metric.label}
-                        value={metric.value}
-                        loading={isLoading}
-                    />
-                ))}
-            </div>
-
-            <div>
-                <h2 className="text-title-2xl font-semibold mb-4">Quick actions</h2>
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                    {quickLinks.map((link) => (
-                        <Link key={link.href} href={link.href} className="block">
-                            <Card className="surface-elevated h-full transition-all duration-300 hover:border-primary/60 hover:shadow-elevated">
-                                <CardContent className="pt-5">
-                                    <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                                        <link.icon className="h-5 w-5" />
-                                    </div>
-                                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                                        {link.label}
-                                    </p>
-                                    <p className={`mt-1 text-lg font-semibold ${link.color}`}>
-                                        {link.value}
-                                    </p>
-                                </CardContent>
-                            </Card>
-                        </Link>
-                    ))}
-                </div>
-            </div>
-        </div>
-    );
+      <DashboardAnalytics
+        data={analytics.data}
+        isLoading={analytics.isLoading}
+        isError={analytics.isError}
+        showCollections
+        metrics={
+          <div className="grid gap-3 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
+            <KpiCard tone="blue" icon={MapPinned} label="Managed turfs" value={data?.turfs ?? "—"} loading={isLoading} />
+            <KpiCard tone="violet" icon={CalendarDays} label="Total bookings" value={data?.bookings ?? "—"} loading={isLoading} />
+            <KpiCard tone="slate" icon={Users} label="Managers" value={data?.managers ?? "—"} loading={isLoading} />
+            <KpiCard tone="green" icon={Star} label="Reviews" value={data?.reviews ?? "—"} loading={isLoading} />
+            <KpiCard tone="blue" icon={TrendingUp} label="This month" value={thisMonthBookings ?? "—"} loading={analytics.isLoading} subtext="Bookings" />
+            <KpiCard tone="violet" icon={CalendarDays} label="12-month bookings" value={totalBookings12m ?? "—"} loading={analytics.isLoading} subtext="Last 12 months" />
+            <KpiCard tone="green" icon={CircleDollarSign} label="12-month collected" value={totalCollected12m !== null ? `৳ ${totalCollected12m.toLocaleString()}` : "—"} loading={analytics.isLoading} subtext="Successful payments" />
+            <KpiCard tone="amber" icon={CircleDollarSign} label="Total invoiced" value={data ? `৳ ${Number(data.grossRevenue || 0).toLocaleString()}` : "—"} loading={isLoading} subtext="Paid/partly paid" />
+          </div>
+        }
+      />
+    </div>
+  );
 }

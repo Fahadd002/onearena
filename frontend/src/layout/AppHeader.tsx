@@ -1,18 +1,17 @@
 "use client";
 import { ThemeToggleButton } from "@/components/common/ThemeToggleButton";
-import NotificationDropdown from "@/components/header/NotificationDropdown";
 import { useSidebar } from "@/context/SidebarContext";
 import { useSearch } from "@/context/SearchContext";
+import { useSearchVisibility } from "@/context/SearchVisibilityContext";
 import {
-  Trophy,
   LayoutDashboard,
   LogOut,
   Search,
   X,
 } from "lucide-react";
 import Link from "next/link";
-import React, { useState, useEffect, useRef } from "react";
-import { useRouter } from "next/navigation";
+import React, { useState, useEffect, useRef, useCallback } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -23,11 +22,13 @@ import {
 import { Input } from "@/components/ui/input";
 import { logout } from "@/services/auth.services";
 import { getDefaultDashboardRoute, UserRole } from "@/lib/authUtils";
-import { useAuth } from "@/lib/auth";
+import { useAuth } from '@/context/AuthContext';
 import { getFileUrl } from "@/lib/utils";
+import { motion } from "framer-motion";
 
 const AppHeader: React.FC = () => {
   const router = useRouter();
+  const pathname = usePathname();
   const [userOpen, setUserOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
@@ -35,6 +36,7 @@ const AppHeader: React.FC = () => {
 
   const { isMobileOpen, toggleSidebar, toggleMobileSidebar } = useSidebar();
   const { query, setQuery, placeholder } = useSearch();
+  const { isSearchVisible } = useSearchVisibility();
   const inputRef = useRef<HTMLInputElement>(null);
   const mobileSearchRef = useRef<HTMLInputElement>(null);
   const { session, loading } = useAuth();
@@ -81,22 +83,22 @@ const AppHeader: React.FC = () => {
   const avatarUrl = getFileUrl(session?.user.image);
 
   // Open mobile search & focus input
-  const openMobileSearch = () => {
+  const openMobileSearch = useCallback(() => {
     setIsMobileSearchOpen(true);
     // focus after render
     setTimeout(() => mobileSearchRef.current?.focus(), 50);
-  };
+  }, []);
 
   // Close mobile search & clear query
-  const closeMobileSearch = () => {
+  const closeMobileSearch = useCallback(() => {
     setIsMobileSearchOpen(false);
     setQuery("");
-  };
+  }, [setQuery]);
 
   // Global Ctrl/Cmd + K shortcut
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key === "k") {
+      if (isSearchVisible && (event.metaKey || event.ctrlKey) && event.key === "k") {
         event.preventDefault();
         if (window.innerWidth >= 1024) {
           inputRef.current?.focus();
@@ -114,7 +116,11 @@ const AppHeader: React.FC = () => {
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isMobileSearchOpen]);
+  }, [isMobileSearchOpen, isSearchVisible, openMobileSearch, closeMobileSearch]);
+
+  useEffect(() => {
+    return () => setIsMobileSearchOpen(false);
+  }, [pathname]);
 
   // Give the sticky header a background once the page is scrolled
   useEffect(() => {
@@ -128,21 +134,20 @@ const AppHeader: React.FC = () => {
 
   return (
     <header
-      className={`sticky top-0 z-50 w-auto transition-colors duration-300 sm:mx-0 md:2 lg:block ${
-        isScrolled
+      className={`sticky top-0 z-50 w-auto overflow-x-clip transition-colors duration-300 sm:mx-0 md:2 lg:block ${isScrolled
           ? "border-b border-border bg-background/95 shadow-theme-md backdrop-blur-md"
           : "border-b border-transparent bg-transparent"
-      }`}
+        }`}
     >
       <div className="flex grow flex-col items-center justify-between lg:flex-row lg:px-6">
         {/* ───────────────────────────── MOBILE ROW (visible < lg) ───────────────────────────── */}
         <div className="flex w-full items-center justify-between gap-2 px-3 sm:gap-4 lg:hidden h-16">
-          {!isMobileSearchOpen ? (
+          {!isSearchVisible || !isMobileSearchOpen ? (
             <>
               {/* Left: menu toggle + brand */}
               <div className="flex items-center gap-2">
                 <button
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-theme-md transition-all hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-theme-md transition-all hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   onClick={handleToggle}
                   aria-label="Toggle Sidebar"
                 >
@@ -160,26 +165,48 @@ const AppHeader: React.FC = () => {
                   )}
                 </button>
 
-                <Link href="/" className="flex items-center gap-2 text-foreground">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary-glow text-primary-foreground shadow-lg">
-                    <Trophy className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <span className="hidden font-display text-lg font-bold tracking-tight 2xsm:inline">
-                    One<span className="text-primary">Arena</span>
+                {/* Logo */}
+                <Link href="/" className="relative flex items-center gap-2">
+                  <img src="/assets/brand.png" alt="TrufBook" className="h-9 w-auto" />
+
+                  <span className="absolute top-[2px] -right-5 block">
+                    <span className="relative flex items-center justify-center">
+                      {/* Single flowing ripple — expands AND fades together */}
+                      <motion.span
+                        className="absolute inset-0 block rotate-45 rounded-sm bg-amber-400 pointer-events-none"
+                        initial={{ scale: 1, opacity: 0.55 }}
+                        animate={{ scale: 2.2, opacity: 0 }}
+                        transition={{
+                          duration: 1.6,
+                          repeat: Infinity,
+                          repeatDelay: 0.4,
+                          ease: "easeOut",
+                        }}
+                      />
+
+                      {/* Solid Beta badge */}
+                      <span className="relative rotate-45 whitespace-nowrap px-1 py-0.5 bg-gradient-to-br from-amber-300 to-amber-500 shadow-lg shadow-amber-500/40 rounded-sm">
+                        <span className="block text-[10px] font-bold uppercase tracking-wide text-white drop-shadow-sm leading-none">
+                          Beta
+                        </span>
+                      </span>
+                    </span>
                   </span>
                 </Link>
               </div>
 
               {/* Right: Search, Theme toggle, Notification */}
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={openMobileSearch}
-                  aria-label="Open search"
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-theme-md transition-all hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <Search className="h-4 w-4" />
-                </button>
+                {isSearchVisible && (
+                  <button
+                    type="button"
+                    onClick={openMobileSearch}
+                    aria-label="Open search"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-theme-md transition-all hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <Search className="h-4 w-4" />
+                  </button>
+                )}
 
                 <ThemeToggleButton className="border-border bg-card text-foreground shadow-theme-md backdrop-blur-none hover:bg-primary/10" />
 
@@ -193,7 +220,7 @@ const AppHeader: React.FC = () => {
                 type="button"
                 onClick={closeMobileSearch}
                 aria-label="Close search"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-theme-md transition-all hover:bg-primary/10"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-theme-md transition-all hover:bg-primary/10"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -217,7 +244,7 @@ const AppHeader: React.FC = () => {
         <div className="hidden lg:flex w-full items-center justify-between gap-2 px-0 h-16">
           <div className="flex items-center gap-4">
             <button
-              className="z-99999 flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-theme-md transition-all hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="z-99999 flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-theme-md transition-all hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               onClick={handleToggle}
               aria-label="Toggle Sidebar"
             >
@@ -235,20 +262,19 @@ const AppHeader: React.FC = () => {
               )}
             </button>
 
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                ref={inputRef}
-                type="text"
-                placeholder={placeholder}
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                className="h-10 w-[320px] rounded-full border border-border bg-card pl-9 pr-14 text-sm text-foreground placeholder:text-muted-foreground shadow-theme-md transition-all focus:border-primary focus:ring-2 focus:ring-primary/20 xl:w-[430px]"
-              />
-              <button className="absolute right-2 top-1/2 inline-flex -translate-y-1/2 items-center gap-0.5 rounded-lg border border-border bg-secondary px-[7px] py-[4.5px] text-xs -tracking-[0.2px] text-muted-foreground shadow-xs">
-                <span>⌘</span>
-              </button>
-            </div>
+            {isSearchVisible && (
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  ref={inputRef}
+                  type="text"
+                  placeholder={placeholder}
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  className="h-10 w-[320px] rounded-full border border-border bg-card pl-9 pr-14 text-sm text-foreground placeholder:text-muted-foreground shadow-theme-md transition-all focus:border-primary focus:ring-2 focus:ring-primary/20 xl:w-[430px]"
+                />
+              </div>
+            )}
           </div>
 
           <div className="flex items-center gap-3">
@@ -260,9 +286,9 @@ const AppHeader: React.FC = () => {
                 <PopoverTrigger asChild>
                   <Button
                     variant="ghost"
-                    className="gap-2 rounded-full border border-border bg-card pl-0 pr-3 shadow-theme-md transition-all hover:bg-primary/10"
+                    className="h-9 gap-2 rounded-full border border-border bg-card pl-0 pr-3 shadow-theme-md transition-all hover:bg-primary/10"
                   >
-                    <Avatar className="h-9.5 w-9.5">
+                    <Avatar className="h-9 w-9">
                       {avatarUrl && (
                         <AvatarImage
                           src={avatarUrl}

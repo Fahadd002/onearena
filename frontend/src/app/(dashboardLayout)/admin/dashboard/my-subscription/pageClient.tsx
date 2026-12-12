@@ -6,68 +6,75 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   AlertCircle,
   Loader2,
-  X,
   Check,
   ArrowRight,
+  ArrowLeft,
   BarChart3,
   UserPlus,
   Sparkles,
-  Copy,
-  Phone,
-  Hash,
   Clock3,
+  FileText,
+  CreditCard,
+  ChevronRight,
+  ShieldCheck,
+  Receipt,
+  BadgePercent,
+  CalendarDays,
+  Info,
+  Pencil,
+  Lock,
+  Tag,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { Badge } from "@/components/premium/Badge";
-import { DataTable } from "@/components/premium/DataTable";
+import { TablePagination } from "@/components/common/TablePagination";
+import { usePagination } from "@/hooks/usePagination";
+import { API_ENDPOINTS, getBrowserApiBaseUrl } from "@/lib/api/config";
 import { ApiResponse } from "@/types/api.type";
+import { getSubscriptionCheckoutErrorMessage } from "@/lib/api/errorHandler";
+import { httpClient } from "@/lib/axios/httpClient";
 import { toast } from "sonner";
 import { formatDate as formatDisplayDate } from "@/lib/time-utils";
-import { validateBangladeshiMobile } from "@/lib/validators";
+import SubscriptionCheckoutSheet from "@/components/subscription/SubscriptionCheckoutSheet";
 import {
   getCurrentSubscriptionClient,
   getSubscriptionPlansClient,
+  fetchSubscriptionOfferClient,
+  fetchSubscriptionCouponActiveClient,
 } from "../../../(commonProtectedLayout)/owner-profile/_client-api";
-import { getSubscriptionHistoryClient, updateSubscriptionClient } from "./_client-api";
+import { getSubscriptionHistoryClient } from "./_client-api";
 import {
   SubscriptionPlan,
   OwnerSubscription,
+  CouponValidation,
+  SubscriptionOffer,
 } from "../../../(commonProtectedLayout)/owner-profile/_types";
 
-type PaymentMethod = "BKASH" | "NAGAD" | "ROKET" | "CASH";
 type BillingPeriod = "MONTHLY" | "QUARTERLY" | "HALF_YEARLY" | "YEARLY";
-
-const PAYMENT_NUMBERS: Record<Exclude<PaymentMethod, "CASH">, string> = {
-  BKASH: "01700000000",
-  NAGAD: "01700000000",
-  ROKET: "01700000000",
-};
 
 interface SubscriptionLog {
   id: string;
   action: string;
   status: string;
+  period: BillingPeriod;
   startDate: string;
   endDate: string;
   createdAt: string;
+  purchasedPlan?: { name: string } | null;
   invoice?: {
     id: string;
     invoiceNumber: string;
-    totalAmount: number;
-    paidAmount: number;
+    totalAmount: string;
+    paidAmount: string;
     status: string;
+    isFullPaid: boolean;
   } | null;
 }
-
-const paymentOptions = [
-  { id: "BKASH", name: "bKash", icon: "/marchent-icon/bKash.svg" },
-  { id: "NAGAD", name: "Nagad", icon: "/marchent-icon/nagad.svg" },
-  { id: "ROKET", name: "Rocket", icon: "/marchent-icon/rocket.svg" },
-  { id: "CASH", name: "Pay Later", icon: "/marchent-icon/pay-later.svg" },
-] as const;
 
 const planThemes = [
   {
@@ -110,11 +117,11 @@ function formatDateShort(value?: string | null) {
   return formattedDate === "—" ? "-" : formattedDate;
 }
 
-function formatAmount(value?: number | null) {
+function formatAmount(value: string | number) {
   return new Intl.NumberFormat("en-BD", {
     style: "currency",
     currency: "BDT",
-  }).format(value ?? 0);
+  }).format(Number(value));
 }
 
 function daysRemaining(endDate?: string | null) {
@@ -143,39 +150,33 @@ const periodLabels = {
   YEARLY: "Yearly",
 };
 
+const periodSubLabels: Record<BillingPeriod, string> = {
+  MONTHLY: "Billed every month",
+  QUARTERLY: "3 months upfront",
+  HALF_YEARLY: "6 months upfront",
+  YEARLY: "Best value · 12 months",
+};
+
 export default function AdminMySubscriptionPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const historyPagination = usePagination(10);
+  const { setTotal: setHistoryTotal } = historyPagination;
 
   const [drawerPlan, setDrawerPlan] = useState<SubscriptionPlan | null>(null);
-  const [selectedPeriod, setSelectedPeriod] =
-    useState<BillingPeriod>("MONTHLY");
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("BKASH");
-  const [providerTransactionId, setProviderTransactionId] = useState("");
-  const [payerMobileNumber, setPayerMobileNumber] = useState("");
-  const [showPaymentStep, setShowPaymentStep] = useState(false);
-  const [mobileError, setMobileError] = useState<string | null>(null);
 
-  const handlePayerMobileChange = (value: string) => {
-    setPayerMobileNumber(value);
-    const isMobileNumberRequired = paymentMethod !== "CASH";
-    if (isMobileNumberRequired) {
-      setMobileError(validateBangladeshiMobile(value));
-    } else {
-      setMobileError(null);
-    }
-  };
-
-  const { data: subscriptionData, isLoading: subscriptionLoading } = useQuery({
+  const { data: subscriptionData, isLoading: subscriptionLoading, isError: subscriptionError, refetch: refetchSubscription } = useQuery({
     queryKey: ["admin-current-subscription"],
     queryFn: async () => {
       const res = await getCurrentSubscriptionClient();
       if (!res.success) throw new Error(res.message);
       return (res as ApiResponse<OwnerSubscription | null>).data ?? null;
     },
+    refetchInterval: (query) =>
+      query.state.data?.hasPendingSubscriptionPayment ? 30000 : false,
   });
 
-  const { data: plansData, isLoading: plansLoading } = useQuery({
+  const { data: plansData, isLoading: plansLoading, isError: plansError, refetch: refetchPlans } = useQuery({
     queryKey: ["subscription-plans"],
     queryFn: async () => {
       const res = await getSubscriptionPlansClient();
@@ -185,7 +186,7 @@ export default function AdminMySubscriptionPage() {
     staleTime: 60000,
   });
 
-  const { data: historyData, isLoading: historyLoading } = useQuery({
+  const { data: historyData, isLoading: historyLoading, isError: historyError, refetch: refetchHistory } = useQuery({
     queryKey: ["admin-subscription-history"],
     queryFn: async () => {
       const res = await getSubscriptionHistoryClient();
@@ -195,25 +196,36 @@ export default function AdminMySubscriptionPage() {
   });
 
   useEffect(() => {
-    if (!subscriptionLoading && !subscriptionData) {
+    const url = new URL(window.location.href);
+    const result = url.searchParams.get("payment");
+    if (!result) return;
+    url.searchParams.delete("payment");
+    window.history.replaceState(window.history.state, "", url.toString());
+    if (result === "success") toast.success("Payment verified. Your subscription is active or scheduled.");
+    else if (result === "pending") toast.info("Payment is being verified. Check your subscription again shortly.");
+    else if (result === "fail") toast.error("Payment failed. Wait for confirmation before trying again.");
+    else if (result === "cancel") toast.info("Payment cancelled. Wait for confirmation before trying again.");
+    void queryClient.invalidateQueries({ queryKey: ["admin-current-subscription"] });
+    void queryClient.invalidateQueries({ queryKey: ["admin-subscription-history"] });
+  }, [queryClient]);
+
+  useEffect(() => {
+    if (!subscriptionLoading && !subscriptionError && !subscriptionData) {
       router.push("/admin/dashboard");
     }
-  }, [subscriptionData, subscriptionLoading, router]);
+  }, [subscriptionData, subscriptionLoading, subscriptionError, router]);
 
   const isLoading = subscriptionLoading || plansLoading || historyLoading;
 
   const currentTier = subscriptionData?.plan?.tierLevel ?? 0;
-  const currentEndTime = subscriptionData?.endDate
-    ? new Date(subscriptionData.endDate).getTime()
-    : 0;
-
-  // Only one advance subscription allowed: a queued plan starting after current end
-  const hasAdvanceSubscription = useMemo(() => {
-    if (!subscriptionData || !historyData) return false;
-    return historyData.some(
-      (log) => new Date(log.startDate).getTime() > currentEndTime
+  const advanceSubscription = useMemo(() => {
+    if (!subscriptionData || !historyData) return undefined;
+    return historyData.find(
+      (log) => log.status === "ACTIVE" && log.invoice?.isFullPaid &&
+        new Date(log.startDate).getTime() > new Date(subscriptionData.startDate).getTime() &&
+        new Date(log.endDate).getTime() <= new Date(subscriptionData.endDate).getTime()
     );
-  }, [subscriptionData, historyData, currentEndTime]);
+  }, [subscriptionData, historyData]);
 
   // Upgrade only: higher tier than current
   const upgradePlans = useMemo(
@@ -224,127 +236,42 @@ export default function AdminMySubscriptionPage() {
     [plansData, currentTier]
   );
 
-  const isCashPayment = paymentMethod === "CASH";
-  const isTransactionIdRequired = !isCashPayment;
-  const isMobileNumberRequired = paymentMethod !== "CASH";
+  const history = historyData ?? [];
+  useEffect(() => {
+    setHistoryTotal(history.length);
+  }, [history.length, setHistoryTotal]);
+  const historyPage = history.slice(
+    (historyPagination.page - 1) * historyPagination.pageSize,
+    historyPagination.page * historyPagination.pageSize,
+  );
 
-  const getWalletName = (method: PaymentMethod) => {
-    switch (method) {
-      case "BKASH":
-        return "bKash";
-      case "NAGAD":
-        return "Nagad";
-      case "ROKET":
-        return "Rocket";
-      default:
-        return "Pay Later";
-    }
-  };
-
-  const handleCopyPaymentNumber = async (method: Exclude<PaymentMethod, "CASH">) => {
-    try {
-      await navigator.clipboard.writeText(PAYMENT_NUMBERS[method]);
-      toast.success(`${getWalletName(method)} number copied to clipboard.`);
-    } catch {
-      toast.error("Could not copy the payment number. Please copy it manually.");
-    }
-  };
-
-  const paymentMutation = useMutation({
-    mutationFn: async (billingPeriod: BillingPeriod) => {
-      if (!drawerPlan) throw new Error("Please select a plan");
-      if (!subscriptionData) throw new Error("No subscription found");
-      if (isTransactionIdRequired && !providerTransactionId.trim()) {
-        throw new Error("Provider transaction ID is required");
-      }
-      if (isMobileNumberRequired && !payerMobileNumber.trim()) {
-        throw new Error("Your payment mobile number is required");
-      }
-      const mobileErr = isMobileNumberRequired   ? validateBangladeshiMobile(payerMobileNumber) : null;
-      if (mobileErr) {
-        setMobileError(mobileErr);
-        throw new Error(mobileErr);
-      }
-
-      const updated = await updateSubscriptionClient(subscriptionData.id, {
-        period: billingPeriod,
-        planId: drawerPlan.id,
-        paymentMethod,
-        ...(!isCashPayment &&
-          providerTransactionId.trim() && {
-          providerTransactionId: providerTransactionId.trim(),
-        }),
-        ...(isMobileNumberRequired &&
-          payerMobileNumber.trim() && {
-          payerMobileNumber: payerMobileNumber.trim(),
-        }),
-      });
-
-      return updated;
-    },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({
-        queryKey: ["admin-current-subscription"],
-      });
-      void queryClient.invalidateQueries({
-        queryKey: ["admin-subscription-history"],
-      });
-      toast.success("Subscription updated successfully.");
-      setProviderTransactionId("");
-      setPayerMobileNumber("");
-      setMobileError(null);
-      setDrawerPlan(null);
-    },
-    onError: (error: Error) => toast.error(error.message || "Payment failed"),
-  });
-
-  const history = useMemo(() => {
-    const dateKey = (d: string) => {
-      const date = new Date(d);
-      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(
-        2,
-        "0"
-      )}-${String(date.getDate()).padStart(2, "0")}`;
-    };
-    const seen = new Map<string, SubscriptionLog>();
-    for (const log of historyData ?? []) {
-      const key = `${dateKey(log.startDate)}|${dateKey(log.endDate)}`;
-      const existing = seen.get(key);
-      if (!existing || (log.invoice && !existing.invoice)) {
-        seen.set(key, log);
-      }
-    }
-    return Array.from(seen.values()).sort(
-      (left, right) =>
-        new Date(right.createdAt).getTime() -
-        new Date(left.createdAt).getTime()
-    );
-  }, [historyData]);
-
-  const disabled = hasAdvanceSubscription;
+  const disabled = Boolean(advanceSubscription) || historyError;
+  const currentPlanEndDate = advanceSubscription
+    ? new Date(new Date(advanceSubscription.startDate).getTime() - 86400000).toISOString()
+    : subscriptionData?.endDate;
 
   const openDrawer = (plan: SubscriptionPlan) => {
     if (disabled) return;
     setDrawerPlan(plan);
-    setSelectedPeriod(plan.prices[0]?.period || "MONTHLY");
-    setShowPaymentStep(false);
-    setProviderTransactionId("");
-    setPayerMobileNumber("");
-    setPaymentMethod("BKASH");
   };
 
   const closeDrawer = () => {
     setDrawerPlan(null);
-    setProviderTransactionId("");
-    setPayerMobileNumber("");
-    setMobileError(null);
-    setShowPaymentStep(false);
   };
 
   if (isLoading) {
     return (
       <section className="dashboard-section flex min-h-[420px] items-center justify-center">
         <Loader2 className="size-8 animate-spin text-primary" />
+      </section>
+    );
+  }
+
+  if (subscriptionError) {
+    return (
+      <section className="dashboard-section space-y-3" role="alert">
+        <p className="text-destructive">Could not load your subscription.</p>
+        <Button variant="outline" onClick={() => void refetchSubscription()}>Retry</Button>
       </section>
     );
   }
@@ -365,16 +292,62 @@ export default function AdminMySubscriptionPage() {
         </div>
       </div>
 
+      {subscriptionData.status === "EXPIRED" && (
+        <Alert className="border-amber-500/30 bg-amber-500/10 rounded-xl border">
+          <AlertCircle className="h-5 w-5 text-amber-600" />
+          <AlertTitle>Subscription expired</AlertTitle>
+          <AlertDescription>
+            Renew your plan or choose an upgrade. Access will resume after payment confirmation.
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {plansError && (
+        <Alert variant="destructive">
+          <AlertCircle className="h-5 w-5" />
+          <AlertTitle>Could not load subscription plans</AlertTitle>
+          <AlertDescription>
+            <Button variant="outline" size="sm" onClick={() => void refetchPlans()}>Retry</Button>
+          </AlertDescription>
+        </Alert>
+      )}
+
       {/* Advance subscription lock */}
-      {disabled && (
+      {advanceSubscription && (
         <Alert className="border-amber-500/30 bg-amber-500/10 rounded-xl border">
           <AlertCircle className="h-5 w-5 text-amber-600" />
           <AlertTitle className="text-amber-900 dark:text-amber-200 font-bold text-sm">
             Advance Subscription Scheduled
           </AlertTitle>
           <AlertDescription className="text-amber-800 dark:text-amber-300 text-xs mt-0.5">
-            You already have an advance subscription queued after your current
-            plan. No further changes can be made until it activates.
+            <p>
+              You already have an advance subscription queued after your current
+              plan. No further changes can be made until it activates.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
+              <div>
+                <span className="block font-medium">Scheduled plan</span>
+                <span className="font-semibold">{advanceSubscription.purchasedPlan?.name ?? "Plan unavailable"}</span>
+              </div>
+              <div>
+                <span className="block font-medium">Billing cycle</span>
+                <span className="font-semibold">{periodLabels[advanceSubscription.period]}</span>
+              </div>
+              <div>
+                <span className="block font-medium">Start date</span>
+                <span className="font-semibold">{formatDateShort(advanceSubscription.startDate)}</span>
+              </div>
+              <div>
+                <span className="block font-medium">End date</span>
+                <span className="font-semibold">{formatDateShort(advanceSubscription.endDate)}</span>
+              </div>
+              {advanceSubscription.invoice && (
+                <div>
+                  <span className="block font-medium">Plan price</span>
+                  <span className="font-semibold">{formatAmount(advanceSubscription.invoice.totalAmount)}</span>
+                </div>
+              )}
+            </div>
           </AlertDescription>
         </Alert>
       )}
@@ -402,19 +375,20 @@ export default function AdminMySubscriptionPage() {
               </div>
               <div className="text-center sm:text-left">
                 <p className="text-slate-900 dark:text-slate-100 font-semibold text-xs sm:text-sm">
-                  End date - {formatDate(subscriptionData.endDate)}
+                  Plan end date - {formatDate(currentPlanEndDate ?? subscriptionData.endDate)}
                 </p>
               </div>
               <div className="text-center sm:text-left">
                 <p className="text-violet-600 dark:text-violet-400 font-semibold text-xs sm:text-sm">
-                  {daysRemaining(subscriptionData.endDate)} days remaining
+                  {daysRemaining(currentPlanEndDate)} days remaining
                 </p>
               </div>
               <Button
-                onClick={() => openDrawer(subscriptionData.plan)}
-                disabled={
-                  disabled || subscriptionData.status === "EXPIRED"
-                }
+                onClick={() => {
+                  const plan = plansData?.find((item) => item.id === subscriptionData.plan.id);
+                  if (plan) openDrawer(plan);
+                }}
+                disabled={disabled || !plansData?.some((plan) => plan.id === subscriptionData.plan.id)}
                 variant="hero"
                 size="sm"
                 className="h-8 text-xs shadow-md shadow-primary/20 transition-transform hover:-translate-y-0.5 whitespace-nowrap"
@@ -444,10 +418,19 @@ export default function AdminMySubscriptionPage() {
                   <Skeleton key={i} className="h-[20rem] w-full rounded-2xl" />
                 ))}
               </div>
-            ) : upgradePlans.length === 0 ? (
-              <p className="text-center text-[11px] text-muted-foreground py-6">
-                No upgrade plans available. You are on the highest tier.
-              </p>
+            ) : plansError ? null : upgradePlans.length === 0 ? (
+              <div className="flex flex-col items-center justify-center gap-2 py-10 text-center">
+                <div className="rounded-full bg-emerald-500/10 p-3">
+                  <Sparkles className="size-6 text-emerald-600 dark:text-emerald-400" />
+                </div>
+                <p className="text-sm font-semibold text-foreground">
+                  You're on the highest tier
+                </p>
+                <p className="text-xs text-muted-foreground max-w-xs">
+                  No upgrade plans are available right now. You already have access to
+                  everything in your current plan.
+                </p>
+              </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
                 {upgradePlans.map((plan, index) => {
@@ -539,7 +522,12 @@ export default function AdminMySubscriptionPage() {
               <Clock3 className="size-4 text-primary" />
               Subscription History
             </CardTitle>
-            {history.length === 0 ? (
+            {historyError ? (
+              <div className="space-y-2 py-6 text-center" role="alert">
+                <p className="text-sm text-destructive">Could not load subscription history.</p>
+                <Button variant="outline" size="sm" onClick={() => void refetchHistory()}>Retry</Button>
+              </div>
+            ) : history.length === 0 ? (
               <p className="py-6 text-center text-[11px] text-muted-foreground">
                 No activity yet.
               </p>
@@ -550,6 +538,9 @@ export default function AdminMySubscriptionPage() {
                     <tr className="border-b border-border/70">
                       <th className="px-1 py-1 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                         Action
+                      </th>
+                      <th className="px-1 py-1 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                        Plan
                       </th>
                       <th className="px-1 py-1 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                         Period
@@ -563,16 +554,22 @@ export default function AdminMySubscriptionPage() {
                       <th className="px-1 py-1 text-right text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                         Status
                       </th>
+                      <th className="px-1 py-1 text-right text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                        Invoice
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
-                    {history.map((log, i) => (
+                    {historyPage.map((log) => (
                       <tr
                         key={log.id}
                         className="border-b border-border/40 last:border-0 transition-colors hover:bg-secondary/20"
                       >
                         <td className="px-1 py-1 text-sm text-foreground">
                           <p className="font-medium">{log.action}</p>
+                        </td>
+                        <td className="px-1 py-1 text-sm text-foreground">
+                          {log.purchasedPlan?.name ?? "—"}
                         </td>
                         <td className="px-1 py-1 text-sm text-foreground">
                           <p className="text-muted-foreground">
@@ -583,7 +580,7 @@ export default function AdminMySubscriptionPage() {
                         <td className="px-1 py-1 text-sm text-foreground">
                           {log.invoice ? (
                             <p className="font-medium">
-                              ৳ {formatAmount(log.invoice.totalAmount)}
+                              {formatAmount(log.invoice.totalAmount)}
                             </p>
                           ) : (
                             <span className="text-muted-foreground">—</span>
@@ -600,267 +597,90 @@ export default function AdminMySubscriptionPage() {
                               statusVariant[log.status] ?? "secondary"
                             }
                           >
-                            {log.status}
+                            {log.id === advanceSubscription?.id ? "SCHEDULED" : log.status}
                           </Badge>
+                        </td>
+                        <td className="px-1 py-1 text-right">
+                          {log.invoice ? (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="h-7 px-2.5 text-xs"
+                              aria-label={`Preview invoice ${log.invoice.invoiceNumber}`}
+                              onClick={() => {
+                                if (!log.invoice) return;
+                                const endpoint = API_ENDPOINTS.subscription.subscriptionInvoiceDownload.replace(":id", encodeURIComponent(log.invoice.id));
+                                window.open(`${getBrowserApiBaseUrl()}${endpoint}`, "_blank", "noopener,noreferrer");
+                              }}
+                            >
+                              <FileText className="mr-1 size-3.5" /> PDF
+                            </Button>
+                          ) : <span className="text-muted-foreground">—</span>}
                         </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
+                <TablePagination
+                  page={historyPagination.page}
+                  totalPages={historyPagination.totalPages}
+                  total={historyPagination.total}
+                  pageSize={historyPagination.pageSize}
+                  onPageChange={historyPagination.setPage}
+                  onPageSizeChange={historyPagination.setPageSize}
+                />
               </div>
             )}
           </div>
         </CardContent>
       </Card>
 
-      {/* Payment Side Drawer */}
-      {drawerPlan && (
-        <div className="fixed inset-0 z-50 flex items-center justify-end bg-slate-950/60 backdrop-blur-sm transition-opacity duration-300 animate-in fade-in">
-          <div className="fixed inset-0" onClick={closeDrawer} />
-
-          <div className="relative w-full max-w-lg h-full overflow-hidden border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl z-10 flex flex-col animate-in slide-in-from-right duration-400 ease-out">
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 px-6 py-4 bg-slate-50/90 dark:bg-slate-800/90 backdrop-blur-xs shrink-0">
-              <div className="flex items-center gap-2">
-                <div>
-                  <h3 className="font-bold text-slate-900 dark:text-white text-sm sm:text-base">
-                    {drawerPlan.name}
-                  </h3>
-                </div>
-              </div>
-              <button
-                onClick={closeDrawer}
-                className="rounded-full p-2 text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors active:scale-90"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="p-5 overflow-y-auto flex-1 space-y-5">
-              {showPaymentStep && (
-                <div className="rounded-2xl border border-slate-200 bg-slate-50/50 p-4 dark:border-slate-800 dark:bg-slate-800/40 space-y-4">
-                  <div className="flex items-center justify-between gap-3 border-b border-slate-200 pb-2 dark:border-slate-800">
-                    <div>
-                      <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                        Amount
-                      </span>
-                      <p className="text-sm sm:text-base font-black text-slate-900 dark:text-slate-100 mt-0.5">
-                        {periodLabels[selectedPeriod]} — ৳
-                        {drawerPlan.prices
-                          .find((p) => p.period === selectedPeriod)
-                          ?.price.toLocaleString() ?? "0"}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setShowPaymentStep(false)}
-                      className="text-xs font-bold text-purple-600 hover:text-purple-700 dark:text-purple-400 hover:underline transition-colors"
-                    >
-                      Change cycle
-                    </button>
-                  </div>
-
-                  <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
-                    Payment Gateway
-                  </p>
-                  <div className="grid grid-cols-4 gap-1.5">
-                    {paymentOptions.map((opt) => {
-                      const isSelected = paymentMethod === opt.id;
-                      return (
-                        <label
-                          key={opt.id}
-                          className="flex cursor-pointer items-center justify-center group"
-                        >
-                          <input
-                            type="radio"
-                            name="payment-method"
-                            value={opt.id}
-                            checked={isSelected}
-                            onChange={() => {
-                              setPaymentMethod(opt.id);
-                              if (opt.id === "CASH") {
-                                setProviderTransactionId("");
-                                setPayerMobileNumber("");
-                                setMobileError(null);
-                              }
-                            }}
-                            className="sr-only"
-                          />
-                          <img
-                            src={opt.icon}
-                            alt={opt.name}
-                            className={`h-10 w-20 shrink-0 rounded-md group-hover:scale-105 ${isSelected
-                              ? "drop-shadow-[0_0_6px_rgba(128,0,255,0.6)]"
-                              : ""
-                              }`}
-                          />
-                        </label>
-                      );
-                    })}
-                  </div>
-
-                  {!isCashPayment && (
-                    <div className="flex items-center justify-between gap-3 rounded-xl border border-purple-200 bg-purple-50/60 p-3.5 dark:border-purple-900/60 dark:bg-purple-950/30">
-                      <div>
-                        <p className="text-xs font-bold uppercase tracking-wider text-purple-900 dark:text-purple-300">
-                          Send payment to ({getWalletName(paymentMethod)})
-                        </p>
-                        <p className="mt-1 font-mono text-sm font-black tracking-widest text-slate-900 dark:text-white">
-                          {PAYMENT_NUMBERS[paymentMethod]}
-                        </p>
-                      </div>
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => handleCopyPaymentNumber(paymentMethod)}
-                        className="h-8 shrink-0 px-2.5 text-xs font-bold text-purple-600 hover:bg-purple-100 dark:text-purple-400"
-                      >
-                        <Copy className="mr-1 h-3.5 w-3.5" />
-                        Copy
-                      </Button>
-                    </div>
-                  )}
-
-                  {!isCashPayment && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                      <div>
-                        <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                          Mobile Number
-                        </label>
-                        <div className="relative">
-                          <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                          <input
-                            value={payerMobileNumber}
-                            onChange={(e) =>
-                              handlePayerMobileChange(e.target.value)
-                            }
-                            placeholder="01XXXXXXXXX"
-                            inputMode="tel"
-                            className="h-10 w-full rounded-xl border border-slate-300 pl-9 pr-3 text-xs outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white"
-                          />
-                        </div>
-                        {mobileError && (
-                          <p className="mt-1 text-xs text-destructive">
-                            {mobileError}
-                          </p>
-                        )}
-                      </div>
-                      <div>
-                        <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                          Transaction ID
-                        </label>
-                        <div className="relative">
-                          <Hash className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                          <input
-                            value={providerTransactionId}
-                            onChange={(e) =>
-                              setProviderTransactionId(e.target.value)
-                            }
-                            placeholder="e.g. TRX109283"
-                            className="h-10 w-full rounded-xl border border-slate-300 pl-9 pr-3 text-xs outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  <Button
-                    className="w-full bg-purple-600 text-xs font-bold text-white hover:bg-purple-700 h-10 rounded-xl active:scale-98 mt-2 shadow-md shadow-purple-600/20"
-                    disabled={  paymentMutation.isPending ||  (isTransactionIdRequired &&  !providerTransactionId.trim()) || (isMobileNumberRequired && !payerMobileNumber.trim()) ||  !!mobileError   }
-                    onClick={() => paymentMutation.mutate(selectedPeriod)}
-                  >
-                    {paymentMutation.isPending ? (
-                      <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
-                    ) : (
-                      `Confirm ${getWalletName(paymentMethod)} Payment`
-                    )}
-                  </Button>
-                </div>
-              )}
-
-              {!showPaymentStep && (
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                      Billing Cycle
-                    </p>
-                    <span className="text-[11px] text-purple-600 font-semibold dark:text-purple-400">
-                      Select a period
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {drawerPlan.prices.map((priceData) => {
-                      const isSelected = selectedPeriod === priceData.period;
-                      return (
-                        <div
-                          key={priceData.period}
-                          onClick={() => {
-                            setSelectedPeriod(priceData.period);
-                            setShowPaymentStep(true);
-                          }}
-                          className={`group relative flex flex-col justify-between p-3 rounded-xl border-2 cursor-pointer transition-all ${isSelected
-                            ? "border-purple-600 bg-purple-50/50 dark:bg-purple-950/30 ring-2 ring-purple-600/20"
-                            : "border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700"
-                            }`}
-                        >
-                          <div className="flex items-start justify-between gap-2 mb-2">
-                            <div className="flex items-center gap-2">
-                              <div
-                                className={`flex h-4 w-4 items-center justify-center rounded-full border transition-all ${isSelected
-                                  ? "border-purple-600 bg-purple-600 text-white"
-                                  : "border-slate-300 dark:border-slate-600"
-                                  }`}
-                              >
-                                {isSelected && (
-                                  <Check className="h-2.5 w-2.5 stroke-[3]" />
-                                )}
-                              </div>
-                              <div>
-                                <h4 className="text-sm font-black text-slate-900 dark:text-white">
-                                  {periodLabels[priceData.period]}
-                                </h4>
-                                <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
-                                  {priceData.period === "MONTHLY" &&
-                                    "Monthly plan"}
-                                  {priceData.period === "QUARTERLY" &&
-                                    "3 months"}
-                                  {priceData.period === "HALF_YEARLY" &&
-                                    "6 months"}
-                                  {priceData.period === "YEARLY" &&
-                                    "Annual plan"}
-                                </p>
-                              </div>
-                            </div>
-                          </div>
-                          <div className="flex items-center justify-between pt-1 border-t">
-                            <span className="text-lg font-black text-slate-900 dark:text-white">
-                              ৳{priceData.price.toLocaleString()}
-                            </span>
-                            <Button
-                              size="sm"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setSelectedPeriod(priceData.period);
-                                setShowPaymentStep(true);
-                              }}
-                              className={`h-7 text-xs font-bold px-2.5 rounded ${isSelected
-                                ? "bg-purple-600 text-white"
-                                : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
-                                }`}
-                            >
-                              Select
-                            </Button>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+      {/* ─────────── REDESIGNED PAYMENT DRAWER ─────────── */}
+      <SubscriptionCheckoutSheet
+        plan={drawerPlan}
+        open={Boolean(drawerPlan)}
+        onClose={closeDrawer}
+        returnTo="dashboard"
+        invalidateKey="admin-current-subscription"
+      />
     </section>
+  );
+}
+
+/* ───────── Helper component for step indicator ───────── */
+function StepDot({
+  active,
+  done,
+  n,
+  label,
+}: {
+  active: boolean;
+  done: boolean;
+  n: number;
+  label: string;
+}) {
+  return (
+    <div className="flex items-center gap-1.5">
+      <span
+        className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-black transition-colors ${
+          done
+            ? "bg-violet-600 text-white"
+            : active
+              ? "bg-violet-600 text-white ring-4 ring-violet-600/15"
+              : "bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
+        }`}
+      >
+        {done ? <Check className="h-3 w-3 stroke-[3]" /> : n}
+      </span>
+      <span
+        className={`text-[11px] font-bold ${
+          active || done
+            ? "text-slate-900 dark:text-white"
+            : "text-slate-400 dark:text-slate-500"
+        }`}
+      >
+        {label}
+      </span>
+    </div>
   );
 }

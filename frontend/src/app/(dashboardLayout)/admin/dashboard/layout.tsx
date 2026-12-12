@@ -2,10 +2,11 @@
 
 import { SidebarProvider, useSidebar } from "@/context/SidebarContext";
 import { SearchProvider } from "@/context/SearchContext";
+import { SearchVisibilityProvider } from "@/context/SearchVisibilityContext";
 import AppHeader from "@/layout/AppHeader";
 import AppSidebar from "@/layout/AppSidebar";
 import Backdrop from "@/layout/Backdrop";
-import { AdminSubscriptionTicker } from "./_components/AdminSubscriptionTicker";
+import { SubscriptionExpiryBanner } from "./_components/SubscriptionExpiryBanner";
 import React from "react";
 
 function AdminDashboardContent({ children }: { children: React.ReactNode }) {
@@ -22,12 +23,12 @@ function AdminDashboardContent({ children }: { children: React.ReactNode }) {
       <AppSidebar />
       <Backdrop />
       <div className={`flex-1 transition-all duration-300 ease-in-out ${mainContentMargin}`}>
+        <SubscriptionExpiryBanner />
         <AppHeader />
         <div className="mx-auto max-w-(--breakpoint-2xl) px-2">
           {children}
         </div>
       </div>
-      <AdminSubscriptionTicker />
     </div>
   );
 }
@@ -40,7 +41,9 @@ export default function AdminLayout({
   return (
     <SidebarProvider>
       <SearchProvider>
-        <AdminDashboardContent>{children}</AdminDashboardContent>
+        <SearchVisibilityProvider>
+          <AdminDashboardContent>{children}</AdminDashboardContent>
+        </SearchVisibilityProvider>
       </SearchProvider>
     </SidebarProvider>
   );

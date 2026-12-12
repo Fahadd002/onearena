@@ -80,6 +80,7 @@ export function AnchoredPopover({
       if (anchorRef.current?.contains(t)) return;
       // Check this panel directly (the ref is only set after it is portaled).
       if (panelRef.current?.contains(t)) return;
+      if (t instanceof Element && t.closest("[data-popover-panel]")) return;
       // Then any other open panel, so nested popovers do not close this one.
       for (const el of openPanels) {
         if (el.contains(t)) return;

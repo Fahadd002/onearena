@@ -82,10 +82,6 @@ export interface StoredBookingSlot {
   turf: { id: string; name: string };
 }
 
-/**
- * Matches the backend BookingListItemDto.
- * `user` relation is intentionally removed — Booking carries `userId` + `mobile`.
- */
 export type StoredBooking = {
   id: string;
   bookingNumber: string;
@@ -104,16 +100,61 @@ export type StoredBooking = {
   bookingExpiresAt?: string | null;
   createdAt: string;
   updatedAt: string;
-
-  // Both shapes for backward compat with helpers + sort keys
   slot: StoredBookingSlot | null;
   slots: StoredBookingSlot[];
-
   invoice?: StoredInvoice | null;
+  offer?: {
+    id: string;
+    name: string;
+    code: string | null;
+    benefitType: string;
+    discountType: string | null;
+    discountValue: string | null;
+    description?: string | null;
+    declaredBy?: "SUPER_ADMIN" | "OWNER";
+    declaredByUser?: { id: string; name: string; email: string } | null;
+    eligibilityType?: string | null;
+    minimumBookings?: number | null;
+    campaignStarts?: string | null;
+    campaignEnds?: string | null;
+    couponApplicableDateFrom?: string | null;
+    couponApplicableDateTo?: string | null;
+    usageLimit?: number | null;
+    usageLimitPerUser?: number;
+    usedCount?: number;
+    status?: "ACTIVE" | "INACTIVE";
+  } | null;
+  offerRewards?: Array<{
+    id: string;
+    offerId: string;
+    benefitType: "GIFT" | "FREE_BOOKING";
+    quantity: number;
+    status: "EARNED" | "CLAIMED" | "FULFILLED" | "CANCELLED";
+    giftName: string | null;
+    giftQuantity: number | null;
+    monthKey: string;
+    offer: {
+      id: string;
+      name: string;
+      code: string | null;
+      description?: string | null;
+      benefitType?: string;
+      declaredBy?: "SUPER_ADMIN" | "OWNER";
+      declaredByUser?: { id: string; name: string; email: string } | null;
+      eligibilityType?: string | null;
+      minimumBookings?: number | null;
+      campaignStarts?: string | null;
+      campaignEnds?: string | null;
+      couponApplicableDateFrom?: string | null;
+      couponApplicableDateTo?: string | null;
+      usageLimit?: number | null;
+      usageLimitPerUser?: number;
+      usedCount?: number;
+      status?: "ACTIVE" | "INACTIVE";
+    };
+  }>;
 };
-// ----------------------------------------------------------------
-// Payments
-// ----------------------------------------------------------------
+
 export async function addManualPaymentAction(
   bookingId: string,
   payload: ManualPaymentPayload
@@ -133,9 +174,6 @@ export async function addManualPaymentAction(
   }
 }
 
-// ----------------------------------------------------------------
-// Confirm booking (with / without payment)
-// ----------------------------------------------------------------
 export async function confirmBookingAction(
   bookingId: string
 ): Promise<ApiResponse<unknown> | ApiErrorResponse> {
@@ -176,83 +214,5 @@ export async function verifyAdvancePaymentAction(
     return response;
   } catch (error: any) {
     return { success: false, message: errorMessage(error, "Failed to verify advance payment") };
-  }
-}
-
-// ----------------------------------------------------------------
-// Admin: create a user + create a booking on behalf of a user
-// ----------------------------------------------------------------
-const createUserByAdminSchema = z.object({
-  name: z.string().min(1, "Name is required"),
-  phoneNumber: z.string().min(1, "Phone number is required"),
-});
-
-const adminBookingAdvanceSchema = z.object({
-  method: z.string().min(1, "Payment method is required"),
-  amount: z.number().min(0.01, "Amount must be greater than 0"),
-  senderMobile: z.string().optional(),
-  transactionId: z.string().optional(),
-  reference: z.string().optional(),
-  note: z.string().optional(),
-});
-
-const adminBookingSchema = z.object({
-  userId: z.string().min(1, "User is required"),
-  slotIds: z.array(z.string().min(1)).min(1, "At least one slot is required"),
-  discountAmount: z.number().min(0).optional(),
-  mobile: z.string().optional(),
-  advancePayment: adminBookingAdvanceSchema.optional(),
-});
-
-export type CreateUserByAdminPayload = z.infer<typeof createUserByAdminSchema>;
-export type AdminBookingAdvancePayload = z.infer<typeof adminBookingAdvanceSchema>;
-export type AdminBookingPayload = z.infer<typeof adminBookingSchema>;
-
-export interface CreatedUser {
-  id: string;
-  name: string;
-  email: string | null;
-  phoneNumber: string | null;
-  tempPassword?: string | null;
-}
-
-export interface CreatedBooking {
-  id: string;
-  bookingNumber: string;
-}
-
-export async function createUserByAdminAction(
-  payload: CreateUserByAdminPayload
-): Promise<ApiResponse<CreatedUser> | ApiErrorResponse> {
-  const parsed = createUserByAdminSchema.safeParse(payload);
-  if (!parsed.success) {
-    return { success: false, message: parsed.error.issues[0]?.message || "Invalid user data" };
-  }
-  try {
-    const response = await httpClient.post<CreatedUser>(
-      API_ENDPOINTS.marketplace.usersByPhone,
-      parsed.data
-    );
-    return response;
-  } catch (error: any) {
-    return { success: false, message: errorMessage(error, "Failed to create user") };
-  }
-}
-
-export async function createBookingByAdminAction(
-  payload: AdminBookingPayload
-): Promise<ApiResponse<CreatedBooking> | ApiErrorResponse> {
-  const parsed = adminBookingSchema.safeParse(payload);
-  if (!parsed.success) {
-    return { success: false, message: parsed.error.issues[0]?.message || "Invalid booking data" };
-  }
-  try {
-    const response = await httpClient.post<CreatedBooking>(
-      API_ENDPOINTS.marketplace.adminBookings,
-      parsed.data
-    );
-    return response;
-  } catch (error: any) {
-    return { success: false, message: errorMessage(error, "Failed to create booking") };
   }
 }

@@ -3,12 +3,13 @@ import { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Sign Up",
-  description: "Create your OneArena account",
+  description: "Create your TrufBook account",
 };
 
-const SignupPage = () => {
+const SignupPage = async ({ searchParams }: { searchParams: Promise<{ role?: string }> }) => {
+  const ownerOnly = (await searchParams).role === "owner";
   return (
-    <RegisterForm/>
+    <RegisterForm key={ownerOnly ? "owner" : "default"} ownerOnly={ownerOnly}/>
   )
 }
 

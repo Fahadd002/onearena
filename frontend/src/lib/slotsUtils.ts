@@ -133,8 +133,8 @@ export const timeOfDay = (
   min: number
 ): { icon: string; label: string; tone: TimeTone } => {
   const m = ((min % 1440) + 1440) % 1440;
-  if (m >= 300 && m < 660)  return { icon: "☀️", label: "Morning",   tone: "morning" };
-  if (m >= 660 && m < 840)  return { icon: "🌤",  label: "Noon",      tone: "noon" };
+  if (m >= 300 && m < 660)  return { icon: "🌄", label: "Morning",   tone: "morning" };
+  if (m >= 660 && m < 840)  return { icon: "☀️", label: "Noon",      tone: "noon" };
   if (m >= 840 && m < 1020) return { icon: "⛅",  label: "Afternoon", tone: "afternoon" };
   if (m >= 1020 && m < 1320) return { icon: "🌆", label: "Evening",   tone: "evening" };
   return { icon: "🌙", label: "Night", tone: "night" };

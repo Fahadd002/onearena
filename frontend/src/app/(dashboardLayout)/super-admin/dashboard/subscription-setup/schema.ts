@@ -31,6 +31,7 @@ const basePlanSchema = z.object({
     z.object({
       period: billingPeriodEnum,
       price: z.coerce.number().min(0, "Price must be non-negative"),
+      allowGatewayCharge: z.boolean().default(true),
     })
   ).min(1, "At least one price tier is required"),
 });
@@ -40,5 +41,6 @@ export const planSchema = basePlanSchema;
 export const updatePlanSchema = basePlanSchema.partial();
 
 export type SubscriptionPlanPayload = z.infer<typeof planSchema>;
+export type SubscriptionPlanFormValues = z.input<typeof planSchema>;
 export type UpdatePlanPayload = z.infer<typeof updatePlanSchema>;
 export type FeaturePayload = z.infer<typeof featureSchema>;

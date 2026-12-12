@@ -482,7 +482,7 @@ export default function SuperAdminOwnerApplicationsPage() {
           }
         }}
       >
-        <AlertDialogContent>
+        <AlertDialogContent className="max-w-[640px]">
           <AlertDialogHeader>
             <AlertDialogTitle className="text-base font-semibold">
               {selection?.decision === "approve"

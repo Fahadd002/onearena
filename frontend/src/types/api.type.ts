@@ -12,8 +12,6 @@ export interface PaginationMeta {
   totalPages: number;
 }
 
-/** @deprecated Use PaginationMeta instead */
-export type paginationParams = PaginationMeta;
 
 export interface ApiErrorResponse<TData = unknown> {
   success: boolean;

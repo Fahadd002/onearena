@@ -8,16 +8,12 @@ import {
   ArrowUpDown,
   Layers,
   X,
-  Check,
-  Banknote,
   Info,
   FileText,
   Sparkles,
-  TriangleAlert,
 } from "lucide-react";
 import { formatDate as formatDisplayDate } from "@/lib/time-utils";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Badge } from "@/components/premium/Badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -42,17 +38,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import { motion } from "framer-motion";
 import { httpClient } from "@/lib/axios/httpClient";
 import { API_ENDPOINTS } from "@/lib/api/config";
@@ -63,10 +48,9 @@ import { TablePagination } from "@/components/common/TablePagination";
 import { TableEmptyState } from "@/components/common/TableStates";
 import {
   AdminSubscription,
+  AdminOfferApplication,
   SubscriptionStatus,
   updateSubscriptionAction,
-  takeCashPaymentForSubscription,
-  confirmOnlinePaymentForSubscription,
 } from "./_actions";
 import { toast } from "sonner";
 
@@ -200,6 +184,26 @@ function getInvoiceBadge(invoice: AdminSubscription["invoice"]) {
   );
 }
 
+function humanize(value: string) {
+  return value.toLowerCase().split("_").map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(" ");
+}
+
+function offerDetailLabel(offer: AdminOfferApplication) {
+  switch (offer.benefitType) {
+    case "DISCOUNT":
+      return `${offer.discountType ? humanize(offer.discountType) : ""} ${offer.discountValue ?? ""}`.trim() +
+        (Number(offer.discountAmount) > 0 ? ` · -৳${Number(offer.discountAmount).toLocaleString()}` : "");
+    case "FREE_SUBSCRIPTION":
+      return `${offer.freeSubscriptionMonths ?? 0} free month(s)`;
+    case "GIFT":
+      return `${offer.giftName ?? "Gift"}${offer.giftQuantity ? ` × ${offer.giftQuantity}` : ""}`;
+    case "FREE_BOOKING":
+      return `${offer.freeSlotQuantity ?? 0} free slot(s)`;
+    default:
+      return humanize(offer.benefitType);
+  }
+}
+
 export default function OwnerSubscriptionsPage() {
   const queryClient = useQueryClient();
   const { registerHandler, unregisterHandler, setPlaceholder } = useSearch();
@@ -214,17 +218,6 @@ export default function OwnerSubscriptionsPage() {
   const [editing, setEditing] = useState<
     Record<string, { status: SubscriptionStatus; endDate: string }>
   >({});
-  const [paying, setPaying] = useState<
-    Record<
-      string,
-      {
-        amount: string;
-        reference: string;
-        note: string;
-      }
-    >
-  >({});
-  const [confirmingId, setConfirmingId] = useState<string | null>(null);
 
   useEffect(() => {
     setPlaceholder("Search owner name or email...");
@@ -309,58 +302,6 @@ export default function OwnerSubscriptionsPage() {
       ),
   });
 
-  const cashMutation = useMutation({
-    mutationFn: async (payload: {
-      subscriptionId: string;
-      amount?: number;
-      reference?: string;
-      note?: string;
-    }) => {
-      const result = await takeCashPaymentForSubscription(
-        payload.subscriptionId,
-        {
-          amount: payload.amount,
-          reference: payload.reference,
-          note: payload.note,
-        }
-      );
-      if (!result.success) throw new Error(result.message);
-      return result;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["admin-owner-subscriptions"],
-      });
-      setPaying({});
-      toast.success("Cash payment recorded and subscription activated");
-    },
-    onError: (err: unknown) =>
-      toast.error(
-        err instanceof Error ? err.message : "Failed to record cash payment"
-      ),
-  });
-
-  const onlinePaymentMutation = useMutation({
-    mutationFn: async (subscriptionId: string) => {
-      const result =
-        await confirmOnlinePaymentForSubscription(subscriptionId);
-      if (!result.success) throw new Error(result.message);
-      return result;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["admin-owner-subscriptions"],
-      });
-      toast.success("Online payment confirmed and subscription activated");
-    },
-    onError: (err: unknown) =>
-      toast.error(
-        err instanceof Error
-          ? err.message
-          : "Failed to confirm online payment"
-      ),
-  });
-
   // ─────────────────────────────────────────────────────────────
   // HELPERS
   // ─────────────────────────────────────────────────────────────
@@ -390,20 +331,6 @@ export default function OwnerSubscriptionsPage() {
       ...prev,
       [sub.id]: { status: sub.status, endDate: sub.endDate.slice(0, 10) },
     }));
-
-  const startPay = (sub: AdminSubscription) => {
-    const invoice = sub.invoice;
-
-    setPaying((prev) => ({
-      ...prev,
-      [sub.id]: {
-        amount:
-          invoice && sub.outstanding > 0 ? String(sub.outstanding) : "",
-        reference: "",
-        note: invoice ? `Settle ${invoice.invoiceNumber}` : "",
-      },
-    }));
-  };
 
   return (
     <section className="dashboard-section">
@@ -536,25 +463,16 @@ export default function OwnerSubscriptionsPage() {
                   <TableBody>
                     {subscriptions.map((sub) => {
                       const draft = editing[sub.id];
-                      const pay = paying[sub.id];
                       const latestLog = sub.latestLog;
                       const invoice = sub.invoice;
                       const latestPayment = invoice?.payments?.[0];
-                      const canConfirmOnlinePayment =
-                        !!invoice &&
-                        !!latestPayment &&
-                        invoice.status === "DRAFT" &&
-                        latestPayment.status === "PROCESSING" &&
-                        latestPayment.method !== "CASH" &&
-                        !!latestPayment.providerTransactionId &&
-                        !!latestPayment.payerMobileNumber;
 
                       return (
                         <Fragment key={sub.id}>
                           <TableRow
                             className={`border-b border-border transition-colors hover:bg-muted/20 ${draft
                               ? "bg-primary/[0.04]"
-                              : sub.canAcceptPayment || canConfirmOnlinePayment
+                              : sub.canAcceptPayment
                                 ? "bg-rose-500/[0.02]"
                                 : ""
                               }`}
@@ -630,7 +548,7 @@ export default function OwnerSubscriptionsPage() {
                                 <div className="flex items-center gap-1.5">
                                   {getInvoiceBadge(invoice)}
                                   <span className="text-xs font-medium tabular-nums">
-                                    ৳{Number(invoice.totalAmount).toLocaleString()}
+                                    ৳{Number(sub.totalPaid).toLocaleString()}
                                   </span>
 
                                   {/* Info Popover */}
@@ -668,15 +586,43 @@ export default function OwnerSubscriptionsPage() {
 
                                       <div className="space-y-1.5 text-xs">
                                         <div className="flex justify-between text-muted-foreground">
-                                          <span>Total Amount:</span>
+                                          <span>Plan amount:</span>
+                                          <span className="font-semibold font-mono text-foreground">
+                                            ৳{Number(invoice.subtotal).toLocaleString()}
+                                          </span>
+                                        </div>
+                                        {Number(invoice.discount) > 0 && (
+                                          <div className="flex justify-between text-emerald-600">
+                                            <span>Coupon discount:</span>
+                                            <span className="font-semibold font-mono">
+                                              -৳{Number(invoice.discount).toLocaleString()}
+                                            </span>
+                                          </div>
+                                        )}
+                                        <div className="flex justify-between text-muted-foreground">
+                                          <span>Net total:</span>
                                           <span className="font-semibold font-mono text-foreground">
                                             ৳{Number(invoice.totalAmount).toLocaleString()}
                                           </span>
                                         </div>
+                                        {Number(invoice.gatewayCharge) > 0 && (
+                                          <div className="flex justify-between text-amber-600">
+                                            <span>Gateway fee:</span>
+                                            <span className="font-semibold font-mono">
+                                              ৳{Number(invoice.gatewayCharge).toLocaleString()}
+                                            </span>
+                                          </div>
+                                        )}
+                                        <div className="flex justify-between border-t border-dashed border-border pt-1.5 text-foreground">
+                                          <span className="font-semibold">Total payable:</span>
+                                          <span className="font-bold font-mono">
+                                            ৳{Number(invoice.totalPaid).toLocaleString()}
+                                          </span>
+                                        </div>
                                         <div className="flex justify-between text-muted-foreground">
-                                          <span>Paid Amount:</span>
+                                          <span>Paid amount:</span>
                                           <span className="font-semibold font-mono text-emerald-600">
-                                            ৳{Number(invoice.paidAmount).toLocaleString()}
+                                            ৳{Number(sub.totalPaid).toLocaleString()}
                                           </span>
                                         </div>
                                         {sub.outstanding > 0 && (
@@ -688,6 +634,26 @@ export default function OwnerSubscriptionsPage() {
                                           </div>
                                         )}
                                       </div>
+
+                                      {invoice.offerApplications && invoice.offerApplications.length > 0 && (
+                                        <div className="pt-2 border-t border-border/60 space-y-1.5">
+                                          <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                                            Offer
+                                          </div>
+                                          {invoice.offerApplications.map((offer) => (
+                                            <div key={offer.id} className="text-xs">
+                                              <div className="flex justify-between gap-2">
+                                                <span className="font-medium text-foreground">
+                                                  {offer.offerName}
+                                                  {offer.offerCode ? <span className="ml-1 text-muted-foreground">({offer.offerCode})</span> : null}
+                                                </span>
+                                                <span className="text-muted-foreground">{humanize(offer.status)}</span>
+                                              </div>
+                                              <div className="text-muted-foreground">{offerDetailLabel(offer)}</div>
+                                            </div>
+                                          ))}
+                                        </div>
+                                      )}
 
                                       {latestPayment && (
                                         <div className="pt-2 border-t border-border/60 space-y-1 text-[11px] text-muted-foreground">
@@ -852,264 +818,19 @@ export default function OwnerSubscriptionsPage() {
                                     </Button>
                                   </>
                                 ) : (
-                                  !canConfirmOnlinePayment && (
-                                    <Button
-                                      size="sm"
-                                      variant="outline"
-                                      className="h-8 text-xs font-medium border-border rounded-lg hover:bg-muted"
-                                      onClick={() => startEdit(sub)}
-                                    ><Pencil className="h-3.5 w-3.5 mr-1" />
-                                      Edit
-                                    </Button>
-                                  )
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    className="h-8 text-xs font-medium border-border rounded-lg hover:bg-muted"
+                                    onClick={() => startEdit(sub)}
+                                  ><Pencil className="h-3.5 w-3.5 mr-1" />
+                                    Edit
+                                  </Button>
                                 )}
-
-                                {canConfirmOnlinePayment && (
-                                  <AlertDialog
-                                    open={confirmingId === sub.id}
-                                    onOpenChange={(open) =>
-                                      setConfirmingId(open ? sub.id : null)
-                                    }
-                                  >
-                                    <AlertDialogTrigger asChild>
-                                      <Button
-                                        size="sm"
-                                        className="h-8 text-xs rounded-lg bg-primary text-primary-foreground shadow-xs hover:bg-primary/90"
-                                        disabled={onlinePaymentMutation.isPending}
-                                      >
-                                        <Check className="mr-1.5 h-3.5 w-3.5" />
-                                        Confirm
-                                      </Button>
-                                    </AlertDialogTrigger>
-                                    <AlertDialogContent>
-                                      <AlertDialogHeader>
-                                        <AlertDialogTitle className="flex items-center gap-2">
-                                          <TriangleAlert className="h-5 w-5 text-amber-500" />
-                                          Confirm Online Payment
-                                        </AlertDialogTitle>
-                                        <AlertDialogDescription>
-                                          Confirm the online payment for{" "}
-                                          <span className="font-semibold text-foreground">
-                                            {sub.user.companyName}
-                                          </span>
-                                          ? The subscription will be activated with
-                                          a start date of today and the invoice will be
-                                          marked as paid.
-                                        </AlertDialogDescription>
-                                      </AlertDialogHeader>
-                                      <AlertDialogFooter>
-                                        <AlertDialogCancel
-                                          className="h-8 text-xs rounded-lg"
-                                        >
-                                          Cancel
-                                        </AlertDialogCancel>
-                                        <AlertDialogAction
-                                          className="h-8 text-xs rounded-lg bg-primary text-primary-foreground hover:bg-primary/90"
-                                          onClick={() =>
-                                            onlinePaymentMutation.mutate(sub.id)
-                                          }
-                                        >
-                                          Confirm
-                                        </AlertDialogAction>
-                                      </AlertDialogFooter>
-                                    </AlertDialogContent>
-                                  </AlertDialog>
-                                )}
-
-                                {!pay &&
-                                  sub.canAcceptPayment &&
-                                  !canConfirmOnlinePayment && (
-                                    <Button
-                                      size="sm"
-                                      className="h-8 text-xs rounded-lg bg-primary text-primary-foreground shadow-xs hover:bg-primary/90"
-                                      onClick={() => startPay(sub)}
-                                    >
-                                      <Banknote className="mr-1.5 h-3.5 w-3.5" />
-                                      Take Cash Payment
-                                    </Button>
-                                  )}
                               </div>
                             </TableCell>
                           </TableRow>
 
-                          {/* Cash Payment Drawer */}
-                          {
-                            pay && (
-                              <TableRow className="bg-muted/30 border-b border-border">
-                                <TableCell colSpan={9} className="p-4">
-                                  <div className="rounded-xl border border-border bg-card p-4 shadow-sm space-y-4">
-                                    <div className="flex items-center justify-between border-b border-border pb-3">
-                                      <div className="flex items-center gap-2">
-                                        <div className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-600">
-                                          <Banknote className="h-4 w-4" />
-                                        </div>
-                                        <h4 className="text-xs font-bold uppercase tracking-wide text-foreground">
-                                          Take Cash Payment from {sub.user.name}
-                                        </h4>
-                                      </div>
-                                      <Button
-                                        size="sm"
-                                        variant="ghost"
-                                        className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground rounded-lg"
-                                        onClick={() =>
-                                          setPaying((prev) => {
-                                            const next = { ...prev };
-                                            delete next[sub.id];
-                                            return next;
-                                          })
-                                        }
-                                      >
-                                        <X className="h-4 w-4" />
-                                      </Button>
-                                    </div>
-
-                                    {/* Invoice summary */}
-                                    {invoice && (
-                                      <div className="rounded-lg border border-border bg-muted/40 p-3 flex flex-wrap items-center justify-between gap-3 text-xs">
-                                        <div>
-                                          <span className="text-muted-foreground">
-                                            Invoice Number:{" "}
-                                          </span>
-                                          <span className="font-mono font-semibold text-foreground">
-                                            {invoice.invoiceNumber}
-                                          </span>
-                                        </div>
-                                        <div className="flex items-center gap-4">
-                                          <div>
-                                            <span className="text-muted-foreground">
-                                              Total:{" "}
-                                            </span>
-                                            <span className="font-semibold text-foreground font-mono">
-                                              ৳
-                                              {Number(
-                                                invoice.totalAmount                                              ).toLocaleString()}
-                                            </span>
-                                          </div>
-                                          <div>
-                                            <span className="text-muted-foreground">
-                                              Paid:{" "}
-                                            </span>
-                                            <span className="font-semibold text-emerald-600 font-mono">
-                                              ৳ {Number(invoice.paidAmount).toLocaleString()}
-                                            </span>
-                                          </div>
-                                          <div>
-                                            <span className="text-muted-foreground">
-                                              Outstanding:{" "}
-                                            </span>
-                                            <span className="font-semibold text-rose-600 dark:text-rose-400 font-mono">
-                                              ৳ {sub.outstanding.toLocaleString()}
-                                            </span>
-                                          </div>
-                                        </div>
-                                      </div>
-                                    )}
-
-                                    {/* Form grid */}
-                                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                                      {/* Amount */}
-                                      <div>
-                                        <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                                          Amount (৳)
-                                        </label>
-                                        <Input
-                                          className="h-9 text-xs rounded-lg"
-                                          type="number"
-                                          placeholder="Auto (outstanding)"
-                                          value={pay.amount}
-                                          onChange={(e) =>
-                                            setPaying((prev) => ({
-                                              ...prev,
-                                              [sub.id]: {
-                                                ...pay,
-                                                amount: e.target.value,
-                                              },
-                                            }))
-                                          }
-                                        />
-                                      </div>
-
-                                      {/* Reference */}
-                                      <div>
-                                        <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                                          Reference
-                                        </label>
-                                        <Input
-                                          className="h-9 text-xs rounded-lg"
-                                          placeholder="Cash Ref / Receipt #"
-                                          value={pay.reference}
-                                          onChange={(e) =>
-                                            setPaying((prev) => ({
-                                              ...prev,
-                                              [sub.id]: {
-                                                ...pay,
-                                                reference: e.target.value,
-                                              },
-                                            }))
-                                          }
-                                        />
-                                      </div>
-
-                                      {/* Note */}
-                                      <div>
-                                        <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                                          Note
-                                        </label>
-                                        <Input
-                                          className="h-9 text-xs rounded-lg"
-                                          placeholder="Remarks..."
-                                          value={pay.note}
-                                          onChange={(e) =>
-                                            setPaying((prev) => ({
-                                              ...prev,
-                                              [sub.id]: {
-                                                ...pay,
-                                                note: e.target.value,
-                                              },
-                                            }))
-                                          }
-                                        />
-                                      </div>
-                                    </div>
-
-                                    {/* Footer */}
-                                    <div className="flex justify-end gap-2 pt-2 border-t border-border">
-                                      <Button
-                                        size="sm"
-                                        variant="outline"
-                                        className="h-8 text-xs rounded-lg"
-                                        onClick={() =>
-                                          setPaying((prev) => {
-                                            const next = { ...prev };
-                                            delete next[sub.id];
-                                            return next;
-                                          })
-                                        }
-                                      >
-                                        Cancel
-                                      </Button>
-                                      <Button
-                                        size="sm"
-                                        className="h-8 text-xs bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg shadow-xs"
-                                        disabled={cashMutation.isPending}
-                                        onClick={() =>
-                                          cashMutation.mutate({
-                                            subscriptionId: sub.id,
-                                            amount: pay.amount ? Number(pay.amount) : undefined,
-                                            reference: pay.reference || undefined,
-                                            note: pay.note || undefined,
-                                          })
-                                        }
-                                      >
-                                        <Check className="mr-1.5 h-3.5 w-3.5" />
-                                        Record Cash Payment
-                                      </Button>
-                                    </div>
-                                  </div>
-                                </TableCell>
-                              </TableRow>
-                            )
-                          }
                         </Fragment>
                       );
                     })}

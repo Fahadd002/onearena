@@ -3,7 +3,7 @@ import PageClient from "./pageClient";
 
 export const metadata: Metadata = {
   title: "Managers",
-  description: "Manage team managers",
+  description: "Manage turf managers",
 };
 
 export default function Page() {

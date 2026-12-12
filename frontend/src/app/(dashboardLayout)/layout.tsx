@@ -1,5 +1,5 @@
 import React from "react";
-import { AuthProvider } from "@/lib/auth";
+import { AuthProvider } from '@/context/AuthContext';
 
 const RootDashboardLayout = async ({children} : {children: React.ReactNode}) => {
   return (

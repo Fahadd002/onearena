@@ -4,6 +4,8 @@
 import { ApiResponse, ApiErrorResponse } from "@/types/api.type";
 import { setTokenInCookies } from "@/lib/token.ulits";
 import { deleteCookie } from "@/lib/cookie.utils";
+import { jwtUtils } from "@/lib/jwtUtils";
+import { httpClient } from "@/lib/axios/httpClient";
 import { cookies } from "next/headers";
 import { IAuthUser, ILoginResponse, IRefreshTokenResponse, IRegisterResponse, IVerifyEmailResponse } from "@/types/auth.type";
 import { ILoginPayload, IRegisterPayload } from "@/zod/auth.validation";
@@ -69,8 +71,62 @@ export async function register(payload: IRegisterPayload): Promise<ApiResponse<I
     }
 }
 
-// Get current user info
+// Get current user info.
+// Fetches the full profile from /auth/me (phone, image, manager permissions,
+// createdAt, etc.). The proxy middleware does NOT call this on the hot path —
+// it reads routing claims straight from the access token — so this endpoint is
+// only hit by server pages / client providers that actually render profile
+// data, and does not contribute to API rate-limit pressure.
+//
+// Never throws:
+//   - 401/403  -> null (session invalid)
+//   - 429/5xx or network error -> token-claims fallback (graceful degradation,
+//     keeps the header/sidebar populated instead of logging the user out)
 export async function getUserInfo(): Promise<IAuthUser | null> {
+    const cookieStore = await cookies();
+    const accessToken = cookieStore.get("accessToken")?.value;
+
+    if (!accessToken) {
+        return null;
+    }
+
+    const tokenPayload = jwtUtils.decodedToken(accessToken);
+    const tokenUser: IAuthUser | null = tokenPayload
+        ? {
+            id: tokenPayload.userId ?? tokenPayload.id ?? "",
+            name: tokenPayload.name ?? "",
+            email: tokenPayload.email ?? null,
+            role: tokenPayload.role ?? "USER",
+            image: null,
+            phoneNumber: null,
+            isDeleted: Boolean(tokenPayload.isDeleted),
+            emailVerified: Boolean(tokenPayload.emailVerified),
+            needPasswordChange: Boolean(tokenPayload.needPasswordChange),
+            status: tokenPayload.status ?? undefined,
+            profileVerified: Boolean(tokenPayload.profileVerified),
+            createdAt: undefined,
+            managerPermissions: [],
+        }
+        : null;
+
+    try {
+        const result = await httpClient.get<IAuthUser>(API_ENDPOINTS.auth.me);
+        return result.data ?? tokenUser;
+    } catch (error) {
+        const status = (error as { response?: { status?: number } })?.response?.status;
+
+        // Invalid session -> treat as logged out.
+        if (status === 401 || status === 403) {
+            return null;
+        }
+
+        // Transient backend issue (rate limit / outage) -> degrade to token claims.
+        console.error("Error fetching user info:", error);
+        return tokenUser;
+    }
+}
+
+export async function getOwnerSubscriptionStatus(): Promise<string | null> {
     try {
         const cookieStore = await cookies();
         const authCookieHeader = cookieStore
@@ -83,29 +139,28 @@ export async function getUserInfo(): Promise<IAuthUser | null> {
             .map((cookie) => `${cookie.name}=${cookie.value}`)
             .join("; ");
 
-        const accessToken = cookieStore.get("accessToken")?.value;
-        if (!authCookieHeader || !accessToken) {
+        if (!cookieStore.get("accessToken")?.value || !authCookieHeader) {
             return null;
         }
 
-        const res = await fetch(`${SERVER_API_BASE_URL}${API_ENDPOINTS.auth.me}`, {
+        const res = await fetch(`${SERVER_API_BASE_URL}${API_ENDPOINTS.subscription.mySubscription}`, {
             method: "GET",
             headers: {
                 "Content-Type": "application/json",
                 Cookie: authCookieHeader,
-            }
+            },
+            cache: "no-store",
         });
-        
+
         if (!res.ok) {
-            console.error("Failed to fetch user info:", res.status, res.statusText);
+            console.error("Failed to fetch owner subscription:", res.status, res.statusText);
             return null;
         }
 
-        const { data } = await res.json();
-
-        return data;
+        const { data }: ApiResponse<{ status: string } | null> = await res.json();
+        return data?.status ?? null;
     } catch (error) {
-        console.error("Error fetching user info:", error);
+        console.error("Error fetching owner subscription:", error);
         return null;
     }
 }

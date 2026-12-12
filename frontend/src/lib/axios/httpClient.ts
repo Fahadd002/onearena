@@ -1,14 +1,13 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { ApiResponse } from '@/types/api.type';
-import axios, { AxiosError, AxiosInstance } from 'axios';
-import { API_BASE_URL, API_ENDPOINTS, SERVER_API_BASE_URL } from '../api/config';
+import axios, { AxiosError, AxiosInstance, InternalAxiosRequestConfig } from 'axios';
+import { getBrowserApiBaseUrl, API_ENDPOINTS, SERVER_API_BASE_URL } from '../api/config';
 
 const isBrowser = typeof window !== "undefined";
 
 let isRefreshing = false;
 let failedQueue: Array<{
-    resolve: (value?: any) => void;
-    reject: (reason?: any) => void;
+    resolve: () => void;
+    reject: (reason: unknown) => void;
 }> = [];
 
 const AUTH_ROUTES = [
@@ -30,12 +29,12 @@ const redirectToLogin = (): void => {
     window.location.href = '/login';
 };
 
-const processQueue = (error: any, token: string | null = null) => {
+const processQueue = (error: unknown) => {
     failedQueue.forEach(prom => {
         if (error) {
             prom.reject(error);
         } else {
-            prom.resolve(token);
+            prom.resolve();
         }
     });
     
@@ -43,25 +42,11 @@ const processQueue = (error: any, token: string | null = null) => {
     failedQueue = [];
 };
 
-async function refreshTokenViaApi(): Promise<boolean> {
-    try {
-        const response = await fetch(`${API_BASE_URL}${API_ENDPOINTS.auth.refreshToken}`, {
-            method: 'POST',
-            credentials: 'include',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-        });
-
-        if (!response.ok) {
-            return false;
-        }
-
-        return true;
-    } catch (error: any) {
-        console.error("Error refreshing token via API:", error);
-        return false;
-    }
+async function refreshTokenViaApi(): Promise<void> {
+    await axios.post(`${getBrowserApiBaseUrl()}${API_ENDPOINTS.auth.refreshToken}`, undefined, {
+        withCredentials: true,
+        timeout: 30000,
+    });
 }
 
 async function getServerCookieHeader(): Promise<string> {
@@ -73,7 +58,7 @@ async function getServerCookieHeader(): Promise<string> {
 const createAxiosInstance = async (): Promise<AxiosInstance> => {
     if (isBrowser) {
         const instance = axios.create({
-            baseURL: API_BASE_URL,
+            baseURL: getBrowserApiBaseUrl(),
             timeout: 30000,
             withCredentials: true,
         });
@@ -82,9 +67,9 @@ const createAxiosInstance = async (): Promise<AxiosInstance> => {
         instance.interceptors.response.use(
             (response) => response,
             async (error: AxiosError) => {
-                const originalRequest = error.config as any;
+                const originalRequest = error.config as (InternalAxiosRequestConfig & { _retry?: boolean }) | undefined;
 
-                if (error.response?.status === 401 && !originalRequest._retry) {
+                if (error.response?.status === 401 && originalRequest && !originalRequest._retry) {
 
                     // On an auth route there is no session to refresh; retrying would
                     // just spin. Reject and let the caller surface the auth error.
@@ -92,32 +77,27 @@ const createAxiosInstance = async (): Promise<AxiosInstance> => {
                         return Promise.reject(error);
                     }
 
+                    originalRequest._retry = true;
                     if (isRefreshing) {
-                        return new Promise((resolve, reject) => {
+                        return new Promise<void>((resolve, reject) => {
                             failedQueue.push({ resolve, reject });
                         }).then(() => {
                             return instance(originalRequest);
                         });
                     }
 
-                    originalRequest._retry = true;
                     isRefreshing = true;
 
                     try {
-                        const success = await refreshTokenViaApi();
-                        if (success) {
-                            processQueue(null);
-                            return instance(originalRequest);
-                        } else {
-                            processQueue(new Error("Token refresh failed"), null);
-                            // Redirect to login
-                            redirectToLogin();
-                            return Promise.reject(error);
-                        }
+                        await refreshTokenViaApi();
+                        processQueue(null);
+                        return instance(originalRequest);
                     } catch (err) {
-                        processQueue(err, null);
-                        redirectToLogin();
-                        return Promise.reject(error);
+                        processQueue(err);
+                        if (axios.isAxiosError(err) && err.response?.status === 401) {
+                            redirectToLogin();
+                        }
+                        return Promise.reject(err);
                     }
                 }
 
@@ -162,6 +142,13 @@ const resolveRequestHeaders = (data: unknown, headers?: Record<string, string>) 
     return resolvedHeaders;
 };
 
+const logRequestFailure = (method: string, endpoint: string, error: unknown) => {
+    const status = axios.isAxiosError(error) ? error.response?.status : undefined;
+    console.error(
+        `${method} request to ${endpoint} failed${status ? ` with status ${status}` : ""}`,
+    );
+};
+
 const httpGet = async <TData> (endpoint: string, options?: ApiRequestOptions): Promise<ApiResponse<TData>> => {
     try {        
         const instance = await createAxiosInstance();
@@ -171,7 +158,7 @@ const httpGet = async <TData> (endpoint: string, options?: ApiRequestOptions): P
         });
         return response.data;
     } catch (error) {       
-        console.error(`GET request to ${endpoint} failed:`, error);
+        logRequestFailure("GET", endpoint, error);
         throw error;
     }
 }
@@ -185,7 +172,7 @@ const httpPost = async <TData> (endpoint: string, data: unknown, options?: ApiRe
         });
         return response.data;
     } catch (error) {
-        console.error(`POST request to ${endpoint} failed:`, error);
+        logRequestFailure("POST", endpoint, error);
         throw error;
     }
 }
@@ -199,7 +186,7 @@ const httpPut = async <TData> (endpoint: string, data: unknown, options?: ApiReq
         });
         return response.data;
     } catch (error) {
-        console.error(`PUT request to ${endpoint} failed:`, error);
+        logRequestFailure("PUT", endpoint, error);
         throw error;
     }
 }
@@ -214,7 +201,7 @@ const httpPatch = async <TData> (endpoint: string, data: unknown, options?: ApiR
         return response.data;
     }
     catch (error) {
-        console.error(`PATCH request to ${endpoint} failed:`, error);
+        logRequestFailure("PATCH", endpoint, error);
         throw error;
     }
 }
@@ -228,7 +215,7 @@ const httpDelete = async <TData> (endpoint: string, options?: ApiRequestOptions)
         });
         return response.data;
     } catch (error) {
-        console.error(`DELETE request to ${endpoint} failed:`, error);
+        logRequestFailure("DELETE", endpoint, error);
         throw error;
     }
 }

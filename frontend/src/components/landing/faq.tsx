@@ -8,6 +8,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { ShinyOverlay } from "@/components/ui/ShinyText";
 
 const faqs = [
   {
@@ -44,7 +45,7 @@ const faqs = [
 
 export function Faq() {
   return (
-    <section className="relative py-16 sm:py-24 overflow-hidden">
+    <section className="relative py-10 sm:py-14 overflow-hidden">
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-primary/3 to-transparent" />
       <motion.div
         initial={{ opacity: 0, y: 30 }}
@@ -53,10 +54,12 @@ export function Faq() {
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         className="mx-auto w-full max-w-4xl px-4 sm:px-6 relative z-10"
       >
-        <div className="mx-auto text-center mb-16">
-          <p className="text-xs uppercase tracking-[0.2em] text-primary mb-2">Frequently asked questions</p>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-foreground">
-            Questions, <span className="text-gradient-pitch">answered</span>
+        <div className="mx-auto text-center mb-8 sm:mb-10 max-w-4xl">
+          <p className="text-xs uppercase tracking-[0.2em] text-primary mb-2">FAQ</p>
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight whitespace-nowrap text-foreground uppercase">
+            <ShinyOverlay text="QUESTIONS, ANSWERED">
+              QUESTIONS, <span className="text-gradient-pitch">ANSWERED</span>
+            </ShinyOverlay>
           </h2>
           <p className="mt-4 text-lg text-muted-foreground">
             Everything you need to know about booking, payments and more
@@ -100,10 +103,10 @@ export function Faq() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-60px" }}
             transition={{ duration: 0.5, delay: 0.3 + faqs.length * 0.08 }}
-            className="mt-12 text-center"
+            className="mt-8 text-center sm:mt-10"
           >
-            <p className="text-muted-foreground mb-4">Still have questions?</p>
-            <a href="/contact" className="inline-flex items-center gap-2 text-primary font-semibold hover:underline transition-colors">
+            <p className="text-muted-foreground mb-3">Still have questions?</p>
+            <a href="#contact" className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline transition-colors">
               Contact our support team
               <motion.span
                 whileHover={{ x: 4, transition: { duration: 0.2 } }}

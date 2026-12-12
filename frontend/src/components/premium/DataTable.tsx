@@ -11,6 +11,7 @@ export type ColumnDef<T> = {
     sortable?: boolean;
     render?: (row: T) => React.ReactNode;
     className?: string;
+    cellClassName?: string;
 };
 
 const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
@@ -75,13 +76,17 @@ return (
                                     key={column.key}
                                     className={cn(
                                         "px-1 py-1 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground",
-                                        column.className
+                                        column.className,
+                                        column.cellClassName
                                     )}
                                 >
                                     {column.sortable && onSort ? (
                                         <button
                                             onClick={() => onSort(column.key)}
-                                            className="flex items-center gap-1 font-medium text-muted-foreground hover:text-foreground"
+                                            className={cn(
+                                                "flex w-full items-center gap-1 font-medium text-muted-foreground hover:text-foreground",
+                                                column.cellClassName?.includes("text-right") ? "justify-end" : ""
+                                            )}
                                         >
                                             {column.header}
                                             {sortKey === column.key && (
@@ -104,7 +109,10 @@ return (
                                 {columns.map((column) => (
                                     <td
                                         key={column.key}
-                                        className="px-1 py-1 text-sm text-foreground"
+                                        className={cn(
+                                            "px-1 py-1 text-sm text-foreground",
+                                            column.cellClassName
+                                        )}
                                     >
                                         {column.render
                                             ? column.render(row)

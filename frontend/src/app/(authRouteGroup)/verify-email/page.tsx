@@ -3,7 +3,7 @@ import VerifyEmailForm from "../../../components/modules/Auth/VerifyEmailForm";
 
 export const metadata: Metadata = {
   title: "Verify Email",
-  description: "Verify your email address to continue with OneArena",
+  description: "Verify your email address to continue with TrufBook",
 };
 
 interface VerifyEmailParams {

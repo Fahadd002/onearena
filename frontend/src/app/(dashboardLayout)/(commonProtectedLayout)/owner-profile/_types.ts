@@ -7,6 +7,9 @@ export type {
   OwnerSubscription,
   Feature,
   ProfileFormData,
+  CouponValidation,
+  PublicOffer,
+  SubscriptionOffer,
 };
 
 type OwnerProfile = {
@@ -122,8 +125,12 @@ interface SubscriptionPlan {
   freeTrialDuration?: number;
   features: Feature[];
   prices: Array<{
+    id: string;
     period: "MONTHLY" | "QUARTERLY" | "HALF_YEARLY" | "YEARLY";
     price: number;
+    allowGatewayCharge?: boolean;
+    paymentChargePercentage?: number;
+    paymentChargeAmount?: number | string;
   }>;
   active: boolean;
 }
@@ -140,4 +147,60 @@ interface OwnerSubscription {
   isFreeUsed: boolean;
   isFreeActive: boolean;
   plan: SubscriptionPlan;
+  hasPendingSubscriptionPayment?: boolean;
+}
+
+interface CouponValidation {
+  coupon: {
+    id: string;
+    code: string;
+    name: string;
+    description: string;
+    benefitType: "DISCOUNT" | "FREE_SUBSCRIPTION";
+    discountType: "PERCENTAGE" | "FIXED" | null;
+    discountValue: string | null;
+    freeSubscriptionMonths: number | null;
+    freeOnlyAvailable: boolean;
+  };
+  subtotal: string;
+  discountAmount: string;
+  netAmount: string;
+}
+
+interface SubscriptionOffer {
+  id: string;
+  code: string;
+  name: string;
+  usedCount: number;
+  active: boolean;
+  details: Array<{
+    id: string;
+    discountType: string;
+    discountValue: string;
+    subscriptionPriceId: string | null;
+  }>;
+}
+
+interface PublicOffer {
+  id: string;
+  code: string;
+  name: string;
+  couponFor: string;
+  campaignStarts: string;
+  campaignEnds: string;
+  usageLimit: number | null;
+  usageLimitPerUser: number;
+  usedCount: number;
+  active: boolean;
+  details: Array<{
+    id: string;
+    discountType: string;
+    discountValue: string;
+    subscriptionPrice?: {
+      id: string;
+      period: string;
+      price: number | string;
+      plan?: { id: string; name: string } | null;
+    } | null;
+  }>;
 }

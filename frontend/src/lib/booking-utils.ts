@@ -1,4 +1,4 @@
-import { formatDate } from "@/lib/time-utils";
+import { formatDdMmmYyyy } from "@/lib/time-utils";
 
 export type BookingSlotLike = {
   id: string;
@@ -14,14 +14,10 @@ export type BookingSlotLike = {
 /**
  * Formats a booking/slot date. `slotDate` is a date-only column, so it is
  * parsed as UTC midnight and rendered in UTC to avoid shifting a day in
- * timezones behind UTC.
+ * timezones behind UTC. Output is `dd-MMM-yyyy`, e.g. "29-Oct-2021".
  */
 export function formatBookingDate(dateStr?: string | null): string {
-  return formatDate(dateStr, {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-  });
+  return formatDdMmmYyyy(dateStr);
 }
 
 export function bookingSlots<T extends BookingSlotLike>(

@@ -23,7 +23,7 @@ export function SearchField({ area, onArea, onReset }: Props) {
           placeholder="Search turfs, areas…"
           value={area}
           onChange={(e) => onArea(e.target.value)}
-          className="h-9 rounded-full border-border/60 bg-card pl-9 pr-8 text-[13px] font-medium tracking-tight shadow-none placeholder:text-muted-foreground/60 focus-visible:border-primary/40 focus-visible:ring-2 focus-visible:ring-primary/20"
+          className="h-8 rounded-full border-border/60 bg-card pl-9 pr-8 text-[13px] font-medium tracking-tight shadow-none placeholder:text-muted-foreground/60 focus-visible:border-primary/40 focus-visible:ring-2 focus-visible:ring-primary/20"
         />
         {area && (
           <button
@@ -40,7 +40,7 @@ export function SearchField({ area, onArea, onReset }: Props) {
         type="button"
         onClick={onReset}
         aria-label="Reset all filters"
-        className="group inline-flex h-9 shrink-0 items-center justify-center gap-1 rounded-full border border-border/60 bg-card px-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground transition-colors duration-200 hover:border-neutral-400/50 hover:bg-neutral-500/10 hover:text-foreground"
+        className="group inline-flex h-8 shrink-0 items-center justify-center gap-1 rounded-full border border-border/60 bg-card px-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground transition-colors duration-200 hover:border-neutral-400/50 hover:bg-neutral-500/10 hover:text-foreground"
       >
         <RotateCcw className="size-3 transition-transform group-hover:-rotate-45" />
         <span>Reset</span>

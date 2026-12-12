@@ -31,7 +31,8 @@ export interface OwnerLandingTurf {
     longitude: number;
     defaultSlotPrice: number;
     defaultSlotDuration: number;
-    categoryName: string | null;
+    playingFormat: string;
+    categoryName: string;
     images: Array<{ url: string; altText: string | null }>;
     facilities: Array<{ name: string }>;
     rating: { average: number; count: number };

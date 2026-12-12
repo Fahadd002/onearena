@@ -2,9 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, XCircle, Eye, LockKeyhole } from "lucide-react";
+import { CheckCircle2, Eye } from "lucide-react";
 import { Badge } from "@/components/premium/Badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -31,7 +30,7 @@ import { useCategoryOptions } from "@/hooks/useCategoryOptions";
 import { httpClient } from "@/lib/axios/httpClient";
 import { API_ENDPOINTS } from "@/lib/api/config";
 import { toast } from "sonner";
-import { getFileUrl } from "@/lib/utils";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
 
 type Status = "ACTIVE" | "INACTIVE" | "REJECTED";
@@ -60,7 +59,7 @@ const colors: Record<Status, string> = {
   REJECTED: "bg-destructive/10 text-destructive",
 };
 
-export default function TurfApprovalsPage() {
+export default function AllTurfs() {
   const queryClient = useQueryClient();
   const { registerHandler, unregisterHandler, setPlaceholder } = useSearch();
   const { options: categories } = useCategoryOptions();
@@ -112,23 +111,6 @@ export default function TurfApprovalsPage() {
   useEffect(() => {
     if (meta?.total !== undefined) pagination.setTotal(meta.total);
   }, [meta?.total, pagination]);
-  const update = useMutation({
-    mutationFn: ({
-      id,
-      nextStatus,
-    }: {
-      id: string;
-      nextStatus: "ACTIVE" | "REJECTED" | "INACTIVE";
-    }) =>
-      httpClient.patch(`${API_ENDPOINTS.marketplace.superAdminTurfs}/${id}/status`, {
-        status: nextStatus,
-      }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["super-admin-turfs"] });
-      toast.success("Turf status updated");
-    },
-    onError: () => toast.error("Could not update turf status"),
-  });
 
   return (
     <section className="dashboard-section">
@@ -136,7 +118,7 @@ export default function TurfApprovalsPage() {
         <CardHeader>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between gap-4">
             <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
-              <CardTitle>Turf approvals</CardTitle>
+              <CardTitle>All Turfs</CardTitle>
             </div>
             <div className="flex flex-wrap items-center gap-3">
               {query.isLoading ? (
@@ -258,26 +240,22 @@ export default function TurfApprovalsPage() {
                   key: "turf",
                   header: "Turf",
                   sortable: true,
-                  render: (row: Turf) => (
-                    <div className="flex items-center gap-3">
-                      <div className="relative size-10 overflow-hidden rounded-lg bg-muted">
-                        {row.images[0]?.url && (
-                          <Image
-                            src={getFileUrl(row.images[0]?.url) ?? ""}
-                            alt=""
-                            fill
-                            className="size-full object-cover"
-                            sizes="(max-width: 768px) 100vw, 80px"
-                          />
-                        )}
+render: (row: Turf) => (
+                    <TooltipProvider>
+                      <div className="flex items-center gap-3">
+                        <div>
+                          <p className="font-semibold">{row.name}</p>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <p className="max-w-52 truncate text-xs text-muted-foreground cursor-default">
+                                {row.address}
+                              </p>
+                            </TooltipTrigger>
+                            <TooltipContent className="!bg-gradient-to-br !from-primary !to-primary/70 !text-white">{row.address}</TooltipContent>
+                          </Tooltip>
+                        </div>
                       </div>
-                      <div>
-                        <p className="font-semibold">{row.name}</p>
-                        <p className="max-w-52 truncate text-xs text-muted-foreground">
-                          {row.address}
-                        </p>
-                      </div>
-                    </div>
+                    </TooltipProvider>
                   ),
                 },
                 {
@@ -329,29 +307,7 @@ export default function TurfApprovalsPage() {
                           Review
                         </Link>
                       </Button>
-                      {row.status !== "ACTIVE" && (
-                        <Button
-                          size="sm"
-                          className="h-7 px-2.5 text-xs bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 dark:text-emerald-400"
-                          onClick={() => update.mutate({ id: row.id, nextStatus: "ACTIVE" })}
-                          disabled={update.isPending}
-                        >
-                          <CheckCircle2 className="mr-1 size-3.5" />
-                          Active
-                        </Button>
-                      )}
-                      {row.status === "ACTIVE" && (
-                        <Button
-                          size="sm"
-                          className="h-7 px-2.5 text-xs bg-muted text-muted-foreground hover:bg-muted/80"
-                          onClick={() => update.mutate({ id: row.id, nextStatus: "INACTIVE" })}
-                          disabled={update.isPending}
-                        >
-                          <LockKeyhole className="mr-1 size-3.5 text-destructive" />
-                          Suspend
-                        </Button>
-                      )}
-                    </div>
+                     </div>
                   ),
                 },
               ]}

@@ -21,6 +21,7 @@ import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
 import { verifyEmailAction } from "@/app/(authRouteGroup)/verify-email/_action";
+import { resendVerificationOtp } from "@/services/auth.services";
 import { IVerifyEmailPayload, verifyEmailZodSchema } from "@/zod/auth.validation";
 
 interface VerifyEmailFormProps {
@@ -34,6 +35,9 @@ const VerifyEmailForm = ({ email }: VerifyEmailFormProps) => {
   // Mutation
   const { mutateAsync, isPending } = useMutation({
     mutationFn: (payload: IVerifyEmailPayload) => verifyEmailAction(payload),
+  });
+  const { mutateAsync: resendOtp, isPending: isResending } = useMutation({
+    mutationFn: resendVerificationOtp,
   });
 
   // TanStack Form
@@ -180,6 +184,9 @@ const VerifyEmailForm = ({ email }: VerifyEmailFormProps) => {
                         Proceed to Login
                       </Link>
                     </div>
+                    <Link href="/forgot-password" className="mt-2 inline-block text-sm text-primary hover:underline">
+                      Need to set or reset your password?
+                    </Link>
                   </div>
                 ) : (
                   <form
@@ -214,7 +221,7 @@ const VerifyEmailForm = ({ email }: VerifyEmailFormProps) => {
                           </div>
                           {field.state.meta.errors.length > 0 && (
                             <p className="text-xs text-destructive">
-                              {field.state.meta.errors.join(", ")}
+                              {field.state.meta.errors.map((err) => err?.message ?? String(err)).join(", ")}
                             </p>
                           )}
                         </div>
@@ -234,17 +241,19 @@ const VerifyEmailForm = ({ email }: VerifyEmailFormProps) => {
                             <Input
                               id={field.name}
                               type="text"
+                              inputMode="numeric"
+                              maxLength={6}
                               placeholder="Enter 6-digit OTP"
                               className="h-10 pl-10"
                               value={field.state.value}
-                              onChange={(e) => field.handleChange(e.target.value)}
+                              onChange={(e) => field.handleChange(e.target.value.replace(/\D/g, "").slice(0, 6))}
                               onBlur={field.handleBlur}
                               aria-invalid={!!field.state.meta.errors.length}
                             />
                           </div>
                           {field.state.meta.errors.length > 0 && (
                             <p className="text-xs text-destructive">
-                              {field.state.meta.errors.join(", ")}
+                              {field.state.meta.errors.map((err) => err?.message ?? String(err)).join(", ")}
                             </p>
                           )}
                         </div>
@@ -272,6 +281,31 @@ const VerifyEmailForm = ({ email }: VerifyEmailFormProps) => {
                         </Button>
                       )}
                     </form.Subscribe>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="w-full"
+                      disabled={isResending}
+                      onClick={async () => {
+                        const address = form.getFieldValue("email");
+                        if (!verifyEmailZodSchema.shape.email.safeParse(address).success) {
+                          toast.error("Enter a valid email address");
+                          return;
+                        }
+                        try {
+                          const result = await resendOtp(address);
+                          if (!result.success) {
+                            toast.error(result.message || "Failed to resend OTP");
+                            return;
+                          }
+                          toast.success("If your email needs verification, an OTP has been sent.");
+                        } catch {
+                          toast.error("Failed to resend OTP");
+                        }
+                      }}
+                    >
+                      {isResending ? "Sending OTP..." : "Resend OTP"}
+                    </Button>
                   </form>
                 )}
               </CardContent>

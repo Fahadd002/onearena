@@ -32,12 +32,34 @@ export type PaymentStatus =
   | "PARTIALLY_PAID"
   | "PAID";
 
+export interface AdminOfferApplication {
+  id: string;
+  offerName: string;
+  offerCode: string | null;
+  benefitType: string;
+  status: string;
+  discountType: string | null;
+  discountValue: string | null;
+  discountAmount: string;
+  freeSubscriptionMonths: number | null;
+  giftName: string | null;
+  giftQuantity: number | null;
+  freeSlotQuantity: number | null;
+  benefitValue: string | null;
+  redeemedAt: string | null;
+}
+
 export interface AdminInvoice {
   invoiceNumber: string;
+  subtotal: string;
+  discount: string;
   totalAmount: string;
+  gatewayCharge: string;
   paidAmount: string;
+  totalPaid: string;
   status: InvoiceStatus;
   payments?: AdminInvoicePayment[];
+  offerApplications?: AdminOfferApplication[];
 }
 
 export interface AdminInvoicePayment {
@@ -74,6 +96,7 @@ export interface AdminSubscription {
   // Flattened from backend
   latestLog: AdminLatestLog | null;
   invoice: AdminInvoice | null;
+  totalPaid: number;
   outstanding: number;
   canAcceptPayment: boolean;
 }
@@ -128,41 +151,5 @@ export async function updateSubscriptionAction(
         parsed.data,
       ),
     "Failed to update subscription"
-  );
-}
-
-export async function confirmOnlinePaymentForSubscription(
-  subscriptionId: string,
-): Promise<ApiResponse<unknown> | ApiErrorResponse> {
-  return safeApiCall(
-    () =>
-      httpClient.post<unknown>(
-        buildEndpoint(
-          API_ENDPOINTS.subscription.confirmOnlinePaymentForSubscription,
-          { subscriptionId },
-        ),
-        {},
-      ),
-    "Failed to confirm online payment"
-  );
-}
-
-// ─────────────────────────────────────────────────────────────
-// SUPER ADMIN — take cash payment (cash in hand)
-// ─────────────────────────────────────────────────────────────
-export async function takeCashPaymentForSubscription(
-  subscriptionId: string,
-  payload: { amount?: number; reference?: string; note?: string },
-): Promise<ApiResponse<unknown> | ApiErrorResponse> {
-  return safeApiCall(
-    () =>
-      httpClient.post<unknown>(
-        buildEndpoint(
-          API_ENDPOINTS.subscription.takeCashPaymentForSubscription,
-          { subscriptionId },
-        ),
-        payload,
-      ),
-    "Failed to record cash payment"
   );
 }

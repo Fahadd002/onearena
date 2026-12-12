@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { httpClient } from "@/lib/axios/httpClient";
 import { API_ENDPOINTS } from "@/lib/api/config";
-import { useAuth } from "@/lib/auth";
+import { useAuth } from '@/context/AuthContext';
 import { toast } from "sonner";
 import { Star, MessageSquare, Loader2, EyeOff, Eye } from "lucide-react";
 
@@ -31,16 +31,17 @@ type Review = {
 
 export default function ManagerReviewsPage() {
   const { session } = useAuth();
+  const canManageReviews = session?.user?.managerPermissions?.includes("REVIEW_MANAGE") ?? false;
   const queryClient = useQueryClient();
   const [replyTexts, setReplyTexts] = useState<Record<string, string>>({});
 
   const { data: reviews = [], isLoading } = useQuery<Review[]>({
     queryKey: ["manager-reviews"],
     queryFn: async () => {
-      const result = await httpClient.get<Review[]>(`${API_ENDPOINTS.marketplace.reviews}?scope=manager`);
+      const result = await httpClient.get<Review[]>(API_ENDPOINTS.marketplace.managerReviews);
       return result.data ?? [];
     },
-    enabled: !!session,
+    enabled: Boolean(session && canManageReviews),
   });
 
   const hideMutation = useMutation({
@@ -83,10 +84,11 @@ export default function ManagerReviewsPage() {
 
   return (
     <section className="dashboard-section">
-      <p className="dashboard-meta">Manager area</p>
       <h1 className="dashboard-title">Reviews</h1>
       <p className="mt-3 text-muted-foreground">Customer reviews for your assigned turfs.</p>
-      {isLoading ? (
+      {!canManageReviews ? (
+        <p className="dashboard-empty mt-8">You do not have review management permission.</p>
+      ) : isLoading ? (
         <p className="dashboard-empty mt-8">Loading reviews...</p>
       ) : (
         <div className="mt-8 space-y-4">

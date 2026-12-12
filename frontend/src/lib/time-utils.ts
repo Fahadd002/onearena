@@ -82,3 +82,40 @@ export function getDayOfWeekIndex(dateStr: string, timezone?: string): number {
     }
     return dateObj.getDay();
 }
+
+/**
+ * Formats a date as `dd-MMM-yyyy`, e.g. "02-Mar-2015" / "29-Oct-2021".
+ * Uses en-GB ordering (day-month-year) so the separators can be applied directly.
+ */
+export function formatDdMmmYyyy(
+    value: string | Date | null | undefined,
+    timeZone?: string,
+    locale = "en-GB",
+): string {
+    const formatted = formatDate(
+        value,
+        { day: "2-digit", month: "short", year: "numeric" },
+        timeZone,
+        locale,
+    );
+    return formatted.replace(/ /g, "-");
+}
+
+/**
+ * Formats a date as `dd-MMM-yyyy hh:mm:ss AM/PM`, e.g. "02-Mar-2015 02:30:05 PM".
+ */
+export function formatDdMmmYyyyHms(
+    value: string | Date | null | undefined,
+    timeZone?: string,
+    locale = "en-GB",
+): string {
+    const datePart = formatDdMmmYyyy(value, timeZone, locale);
+    if (datePart === "—") return datePart;
+    const timePart = formatDate(
+        value,
+        { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true },
+        timeZone,
+        "en-US",
+    );
+    return `${datePart} ${timePart}`;
+}

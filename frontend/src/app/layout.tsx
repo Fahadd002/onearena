@@ -9,10 +9,15 @@ const inter = Inter({ weight: ["300", "400", "500", "600", "700", "800", "900"],
 
 export const metadata: Metadata = {
   title: {
-    default: "OneArena",
-    template: "%s | OneArena",
+    default: "TrufBook",
+    template: "%s | TrufBook",
   },
   description: "Football Turf Booking Platform",
+  icons: {
+    icon: "/assets/brand-logo.png",
+    shortcut: "/assets/brand-logo.png",
+    apple: "/assets/brand-logo.png",
+  },
 };
 
 
@@ -29,14 +34,17 @@ export default function RootLayout({
             __html: `
                   (function() {
                     try {
-                      const saved = localStorage.getItem('onearena-theme');
-                      const mode = saved === 'light' || saved === 'dark'
+                      const saved = localStorage.getItem('turfbook-theme');
+                      const mode = saved === 'light' || saved === 'dark' || saved === 'system'
                         ? saved
-                        : window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+                        : 'system';
+                      const active = mode === 'system'
+                        ? window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+                        : mode;
                       const root = document.documentElement;
                       root.classList.remove('light', 'dark', 'light-theme', 'dark-theme');
-                      root.classList.add(mode, mode + '-theme');
-                      root.style.colorScheme = mode;
+                      root.classList.add(active, active + '-theme');
+                      root.style.colorScheme = active;
                     } catch (e) {}
                   })();
                 `,

@@ -4,7 +4,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, CheckCircle2, Mail } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Loader2, Mail, Send, Sparkles } from "lucide-react";
 import { useForm } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -20,9 +20,16 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { ShinyOverlay } from "@/components/ui/ShinyText";
 
 import { forgotPassword } from "@/services/auth.services";
 import { forgotPasswordZodSchema } from "@/zod/auth.validation";
+
+const highlights = [
+  "Secure OTP sent to your registered email",
+  "Reset your password in a few clicks",
+  "Get back to managing your bookings quickly",
+];
 
 export default function ForgotPasswordPage() {
   const router = useRouter();
@@ -74,6 +81,7 @@ export default function ForgotPasswordPage() {
       <div className="absolute inset-0 bg-flood opacity-70" />
       <div className="auth-glow animate-float-slow absolute left-[-8%] top-[-5%] h-72 w-72 rounded-full bg-primary/20 blur-3xl" />
       <div className="auth-glow animate-float-slow absolute bottom-[-10%] right-[-5%] h-80 w-80 rounded-full bg-accent/15 blur-3xl [animation-delay:1800ms]" />
+      <div className="auth-glow animate-float-slow absolute left-1/2 top-1/3 h-64 w-64 -translate-x-1/2 rounded-full bg-primary/10 blur-3xl [animation-delay:900ms]" />
 
       <div className="relative mx-auto flex min-h-screen max-w-6xl items-center px-4 py-8 sm:px-6 lg:px-8">
         <div className="grid w-full items-center gap-8 lg:grid-cols-[1.1fr_0.9fr]">
@@ -81,31 +89,36 @@ export default function ForgotPasswordPage() {
           <div className="animate-fade-up hidden lg:block" style={{ animationDelay: "100ms" }}>
             <Link
               href="/"
-              className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+              className="group inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
-              <ArrowLeft className="h-4 w-4" />
+              <span className="grid size-7 place-items-center rounded-full border border-border/70 bg-card/60 transition-transform group-hover:-translate-x-0.5">
+                <ArrowLeft className="h-4 w-4" />
+              </span>
               Back to home
             </Link>
 
             <div className="mt-8 max-w-md">
-              <span className="inline-flex rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.24em] text-primary">
+              <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.24em] text-primary">
+                <Sparkles className="h-3.5 w-3.5" />
                 Reset your password
               </span>
-              <h1 className="mt-5 font-display text-4xl text-foreground sm:text-5xl">
-                Don&apos;t worry, we&apos;ve got you covered.
+              <h1 className="mt-5 font-display text-4xl leading-tight text-foreground sm:text-5xl">
+                <ShinyOverlay text="Don't worry, we've got you covered.">
+                  Don&apos;t worry, we&apos;ve got you covered.
+                </ShinyOverlay>
               </h1>
               <p className="mt-5 text-lg text-muted-foreground">
                 Enter your email address and we&apos;ll send you an OTP to reset your password securely.
               </p>
 
               <div className="mt-5 space-y-4">
-                {[
-                  "Secure OTP sent to your registered email",
-                  "Reset your password in a few clicks",
-                  "Get back to managing your bookings quickly",
-                ].map((item) => (
-                  <div key={item} className="flex items-center gap-3 rounded-xl border border-border/70 bg-card/60 p-3">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/15 text-primary">
+                {highlights.map((item, index) => (
+                  <div
+                    key={item}
+                    className="group animate-fade-up flex items-center gap-3 rounded-xl border border-border/70 bg-card/60 p-3 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-glow"
+                    style={{ animationDelay: `${200 + index * 90}ms` }}
+                  >
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/15 text-primary transition-transform group-hover:scale-110">
                       <CheckCircle2 className="h-4 w-4" />
                     </span>
                     <span className="text-sm text-foreground">{item}</span>
@@ -117,10 +130,13 @@ export default function ForgotPasswordPage() {
 
           {/* Right column – Forgot Password Card */}
           <div className="animate-fade-up mx-auto w-full max-w-md" style={{ animationDelay: "200ms" }}>
-            <Card className="border-border/70 bg-card/80 shadow-elevated backdrop-blur-xl">
+            <Card className="group relative overflow-hidden border-border/70 bg-card/80 shadow-elevated backdrop-blur-xl transition-all duration-300 hover:border-primary/40 hover:shadow-glow">
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary via-primary-glow to-accent" />
               <CardHeader className="space-y-2 pb-4">
                 <div className="flex items-center justify-between">
-                  <CardTitle className="text-3xl font-bold text-foreground">Forgot Password</CardTitle>
+                  <CardTitle className="text-3xl font-bold text-foreground">
+                    <ShinyOverlay text="Forgot Password">Forgot Password</ShinyOverlay>
+                  </CardTitle>
                   <Link href="/login" className="text-sm font-medium text-primary hover:text-primary/80">
                     Back to Login
                   </Link>
@@ -150,7 +166,7 @@ export default function ForgotPasswordPage() {
                             id={field.name}
                             type="email"
                             placeholder="you@example.com"
-                            className="h-11 pl-10"
+                            className="h-11 pl-10 transition-shadow focus-visible:ring-2 focus-visible:ring-primary/40"
                             value={field.state.value}
                             onChange={(e) => field.handleChange(e.target.value)}
                             onBlur={field.handleBlur}
@@ -180,10 +196,15 @@ export default function ForgotPasswordPage() {
                       <Button
                         type="submit"
                         variant="hero"
-                        size="lg"
-                        className="w-full"
+                        size="sm"
+                        className="group/btn h-9 w-full"
                         disabled={!canSubmit || isSubmitting || isPending}
                       >
+                        {isSubmitting || isPending ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <Send className="h-4 w-4 transition-transform group-hover/btn:translate-x-0.5" />
+                        )}
                         {isSubmitting || isPending ? "Sending OTP..." : "Send OTP"}
                       </Button>
                     )}

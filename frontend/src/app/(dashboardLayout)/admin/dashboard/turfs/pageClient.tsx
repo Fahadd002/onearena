@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Eye, MapPin, Plus} from "lucide-react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Eye, MapPin, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -16,7 +16,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { DataTable } from "@/components/premium/DataTable";
-import { usePagination } from "@/hooks/usePagination";
+import { toast } from "sonner";
 import { useSearch } from "@/context/SearchContext";
 import { useSort } from "@/hooks/useSort";
 import { useCategoryOptions } from "@/hooks/useCategoryOptions";
@@ -29,6 +29,8 @@ import {
 } from "@/components/ui/select";
 import { httpClient } from "@/lib/axios/httpClient";
 import { API_ENDPOINTS } from "@/lib/api/config";
+import { DeleteConfirmDialog } from "@/components/common/DeleteConfirmDialog";
+import { usePagination } from "@/hooks";
 
 
 type Turf = {
@@ -36,7 +38,7 @@ type Turf = {
   name: string;
   address: string;
   area?: string | null;
-  status: "ACTIVE" | "REJECTED" | "INACTIVE";
+  status: "ACTIVE" | "INACTIVE";
   defaultSlotPrice: string | number;
   category: { name: string };
 };
@@ -46,23 +48,30 @@ type TurfPage = {
 };
 const labels: Record<Turf["status"], string> = {
   ACTIVE: "Live",
-  REJECTED: "Changes needed",
   INACTIVE: "Paused",
 };
 const colors: Record<Turf["status"], string> = {
   ACTIVE: "text-primary bg-primary/10",
-  REJECTED: "text-destructive bg-destructive/10",
   INACTIVE: "text-muted-foreground bg-muted",
 };
 
 export default function AdminTurfsPage() {
-  const queryClient = useQueryClient();
   const { registerHandler, unregisterHandler, setPlaceholder } = useSearch();
   const { sortField, sortDirection, handleSort, getSortParams } = useSort("createdAt", "desc");
   const { options: categories } = useCategoryOptions();
   const pagination = usePagination(10);
   const [search, setSearch] = useState("");
+  const queryClient = useQueryClient();
   const [categoryId, setCategoryId] = useState("");
+  const updateStatus = useMutation({
+    mutationFn: ({ id, status }: { id: string; status: string }) =>
+      httpClient.patch(`${API_ENDPOINTS.marketplace.ownerTurfs}/${id}/status`, { status }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["owner-turfs"] });
+      toast.success("Turf status updated");
+    },
+    onError: (err: Error) => toast.error(err.message || "Failed to update status"),
+  });
 
   useEffect(() => {
     setPlaceholder("Search your turfs...");
@@ -73,6 +82,7 @@ export default function AdminTurfsPage() {
     registerHandler(handler);
     return () => unregisterHandler();
   }, [registerHandler, unregisterHandler, setPlaceholder, pagination]);
+
 
   const query = useQuery({
     queryKey: [
@@ -107,7 +117,7 @@ export default function AdminTurfsPage() {
   useEffect(() => {
     if (meta?.total !== undefined) pagination.setTotal(meta.total);
   }, [meta?.total, pagination]);
-  
+
   return (
     <section className="dashboard-section">
       <Card className="surface-elevated">
@@ -141,12 +151,12 @@ export default function AdminTurfsPage() {
                       ))}
                     </SelectContent>
                   </Select>
-              <Button asChild size="sm" variant="hero" className="h-8 shadow-md shadow-primary/20 transition-transform hover:-translate-y-0.5">
-                <Link href="/admin/dashboard/turfs/new">
-                  <Plus className="mr-1.5 size-3.5" />
-                  Add a turf
-                </Link>
-              </Button>
+                  <Button asChild size="sm" variant="hero" className="h-8 shadow-md shadow-primary/20 transition-transform hover:-translate-y-0.5">
+                    <Link href="/admin/dashboard/turfs/new">
+                      <Plus className="mr-1.5 size-3.5" />
+                      Add a turf
+                    </Link>
+                  </Button>
                 </>
               )}
             </div>
@@ -273,7 +283,21 @@ export default function AdminTurfsPage() {
                           View
                         </Link>
                       </Button>
-                    </div>
+                       <Button
+                         size="sm"
+                         variant="outline"
+                         className="h-7 px-2.5 text-xs"
+                         onClick={() =>
+                           updateStatus.mutate({
+                             id: row.id,
+                             status: row.status === "ACTIVE" ? "INACTIVE" : "ACTIVE",
+                           })
+                         }
+                         disabled={updateStatus.isPending}
+                       >
+                         {row.status === "ACTIVE" ? "Deactivate" : "Activate"}
+                        </Button>
+                     </div>
                   ),
                 },
               ]}

@@ -27,7 +27,7 @@ import {
   CardDescription,
 } from "@/components/ui/card";
 import { ApiResponse } from "@/types/api.type";
-import { useAuth } from "@/lib/auth";
+import { useAuth } from '@/context/AuthContext';
 import { getOwnerProfile, updateOwnerProfile } from "../_action";
 import {
   OwnerProfile,
@@ -190,7 +190,7 @@ export default function ProfileStepPage() {
                   <div
                     className="h-full bg-purple-600 rounded-full transition-all duration-300"
                     style={{
-                      width: `${(completedMandatoryFields / totalMandatory) * 100}%`,
+                      width: `${totalMandatory > 0 ? (completedMandatoryFields / totalMandatory) * 100 : 0}%`,
                     }}
                   />
                 </div>

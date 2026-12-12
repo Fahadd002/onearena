@@ -7,8 +7,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/premium/Badge";
 import { httpClient } from "@/lib/axios/httpClient";
-import { API_BASE_URL, API_ENDPOINTS } from "@/lib/api/config";
+import { downloadInvoicePdf } from "../../bookings/_action";
 import { formatDate as formatDisplayDate } from "@/lib/time-utils";
+import { toast } from "sonner";
 import {
     CheckCircle,
     Calendar,
@@ -29,7 +30,7 @@ type BookingDetail = {
     status: string;
     paymentStatus: string;
     turf?: { name: string; address?: string | null; area?: string | null };
-    invoice?: { invoiceNumber: string };
+    invoice?: { id: string; invoiceNumber: string };
 };
 
 function formatTime(minutes: number): string {
@@ -66,9 +67,9 @@ function generateICS(booking: BookingDetail): string {
 
     return `BEGIN:VCALENDAR
 VERSION:2.0
-PRODID:-//OneArena//Booking//EN
+PRODID:-//TrufBook//Booking//EN
 BEGIN:VEVENT
-UID:${booking.bookingNumber}@onearena
+UID:${booking.bookingNumber}@turfbook
 DTSTART:${formatICSDate(startDateTime)}
 DTEND:${formatICSDate(endDateTime)}
 SUMMARY:Booking at ${booking.turf?.name || "Turf"}
@@ -111,18 +112,19 @@ export default function BookingConfirmationPage() {
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `onearena-${booking.bookingNumber}.ics`;
+        a.download = `turfbook-${booking.bookingNumber}.ics`;
         a.click();
         URL.revokeObjectURL(url);
     };
 
-    const downloadInvoice = () => {
-        if (!booking?.invoice?.invoiceNumber) return;
-        // The invoice download endpoint should be available
-        window.open(
-            `${API_BASE_URL}${API_ENDPOINTS.marketplace.invoices}/${booking.invoice.invoiceNumber}/download`,
-            "_blank"
-        );
+    const downloadInvoice = async () => {
+        if (!booking?.invoice?.id) return;
+        const result = await downloadInvoicePdf(booking.invoice.id);
+        if (result.success && result.data) {
+            window.open(result.data.url, "_blank");
+        } else {
+            toast.error(result.message || "Failed to load invoice preview");
+        }
     };
 
     if (loading) {
@@ -277,13 +279,8 @@ export default function BookingConfirmationPage() {
                     </Link>
                 </Button>
                 {booking.invoice?.invoiceNumber && (
-                    <Button
-                        variant="outline"
-                        size="lg"
-                        onClick={downloadInvoice}
-                    >
-                        <Download className="h-4 w-4" />
-                        Download invoice
+                    <Button variant="hero" size="sm" onClick={downloadInvoice}>
+                        <Download className="h-4 w-4 mr-1" /> Invoice
                     </Button>
                 )}
                 <Button variant="outline" size="lg" onClick={downloadICS}>

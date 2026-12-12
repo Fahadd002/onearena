@@ -46,7 +46,7 @@ export function HowItWorks() {
       >
         <div className="mx-auto text-center">
           <p className="text-xs uppercase tracking-[0.2em] text-primary mb-2">How it works</p>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-foreground">
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight whitespace-nowrap text-foreground">
             From search to <span className="text-gradient-pitch">kick-off</span> in four steps
           </h2>
         </div>

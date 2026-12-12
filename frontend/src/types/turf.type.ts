@@ -52,6 +52,7 @@ export interface Turf {
     address: string;
     area?: string | null;
     description?: string | null;
+    playingFormat?: string;
     timezone?: string;
     establishedSince?: string | null;
     defaultSlotPrice: number | string;

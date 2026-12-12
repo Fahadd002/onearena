@@ -1,9 +1,22 @@
 "use client";
 
+import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Check, Clock3, Eye, MapPin, ShieldCheck, X } from "lucide-react";
+import {
+  ArrowLeft,
+  Ban,
+  Check,
+  Clock3,
+  Eye,
+  ImageIcon,
+  Layers,
+  Mail,
+  MapPin,
+  ShieldCheck,
+  User,
+  Wallet,
+} from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
-import Image from "next/image";
 import { Badge } from "@/components/premium/Badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -31,7 +44,7 @@ type Turf = {
   defaultSlotDuration: number;
   latitude: string | number;
   longitude: string | number;
-  status: "ACTIVE" | "INACTIVE" | "REJECTED";
+  status: "ACTIVE" | "INACTIVE";
   category: { id: string; name: string };
   owner: { id: string; name: string; email: string };
   facilities: Array<{ facility: { id: string; name: string } }>;
@@ -52,6 +65,7 @@ type Turf = {
     facilities: Array<{ facility: { name: string } }>;
   }>;
 };
+
 const labels: Record<string, string> = {
   ACTIVE: "Active",
   INACTIVE: "Inactive",
@@ -64,10 +78,15 @@ const statusColors: Record<string, string> = {
 };
 const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
+const imgSrc = (url: string) => getFileUrl(url) ?? "/placeholder.svg";
+const money = (value: string | number) => `৳ ${Number(value).toLocaleString()}`;
+
 export default function SuperAdminTurfReviewPage() {
   const params = useParams<{ turfId: string }>();
   const router = useRouter();
   const queryClient = useQueryClient();
+  const [activeImage, setActiveImage] = useState<number | null>(null);
+
   const { data: turf, isLoading } = useQuery({
     queryKey: ["super-admin-turf", params.turfId],
     enabled: !!params.turfId,
@@ -75,254 +94,142 @@ export default function SuperAdminTurfReviewPage() {
       (await httpClient.get<Turf>(`${API_ENDPOINTS.marketplace.superAdminTurfs}/${params.turfId}`))
         .data,
   });
+
   const update = useMutation({
-    mutationFn: (status: "ACTIVE" | "REJECTED" | "INACTIVE") =>
-      httpClient.patch(`${API_ENDPOINTS.marketplace.superAdminTurfs}/${params.turfId}/status`, {
+    mutationFn: (status: "ACTIVE" | "INACTIVE") =>
+      httpClient.patch(API_ENDPOINTS.marketplace.superAdminTurfStatus.replace(":turfId", encodeURIComponent(params.turfId)), {
         status,
       }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["super-admin-turf", params.turfId] });
-      void queryClient.invalidateQueries({ queryKey: ["super-admin-turfs"] });
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["super-admin-turf", params.turfId] }),
+        queryClient.invalidateQueries({ queryKey: ["super-admin-turfs"] }),
+      ]);
       toast.success("Turf status updated");
     },
     onError: () => toast.error("Could not update turf status"),
   });
-  if (isLoading)
-    return (
-      <section className="dashboard-section space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Button variant="glass" className="gap-2 h-8">
-            <Skeleton className="size-4" />
-            <Skeleton className="h-4 w-20 rounded-md" />
-          </Button>
-          <div className="flex gap-2">
-            <Skeleton className="h-8 w-24 rounded-md bg-primary/10" />
-            <Skeleton className="h-8 w-24 rounded-md" />
-          </div>
-        </div>
 
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="space-y-2">
-            <Skeleton className="h-4 w-32 rounded-lg bg-muted" />
-            <Skeleton className="h-5 w-48 rounded-lg bg-muted" />
-            <Skeleton className="h-4 w-64 rounded-lg bg-muted" />
-          </div>
-          <div className="space-y-4 text-right">
-            <Skeleton className="h-8 w-20 rounded-md" />
-            <Skeleton className="h-4 w-24 rounded-lg bg-muted" />
-            <Skeleton className="h-4 w-40 rounded-lg bg-muted" />
-          </div>
-        </div>
+  /* ───────────────────────── Loading ───────────────────────── */
+  if (isLoading) return <ReviewSkeleton />;
 
-        <Card className="overflow-hidden">
-          <div className="relative grid grid-cols-2 gap-2 p-2 sm:grid-cols-4 lg:grid-cols-5 h-[300px]">
-            {[...Array(5)].map((_, i) => (
-              <div
-                key={i}
-                className="relative overflow-hidden rounded-lg bg-muted aspect-[4/3]"
-              >
-                <Skeleton className="size-full rounded-lg" />
-              </div>
-            ))}
-          </div>
-        </Card>
-
-        <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
-          <div className="space-y-6">
-            <Card className="overflow-hidden">
-              <CardHeader className="p-0">
-                <div className="flex items-center gap-2 px-4 py-3">
-                  <Skeleton className="size-4 rounded-md bg-primary/10" />
-                  <Skeleton className="h-4 w-24 rounded-lg bg-muted" />
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-4 text-sm p-4">
-                <Skeleton className="h-4 w-full rounded-lg bg-muted" />
-                <div className="grid gap-4 border-t pt-4 sm:grid-cols-3">
-                  <div>
-                    <Skeleton className="h-3 w-24 rounded-md bg-muted" />
-                    <Skeleton className="h-5 w-24 rounded-md bg-muted" />
-                  </div>
-                  <div>
-                    <Skeleton className="h-3 w-24 rounded-md bg-muted" />
-                    <Skeleton className="h-5 w-16 rounded-md bg-muted" />
-                  </div>
-                  <div>
-                    <Skeleton className="h-3 w-24 rounded-md bg-muted" />
-                    <Skeleton className="h-4 w-48 rounded-md bg-muted" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="overflow-hidden">
-              <CardHeader className="p-0">
-                <div className="flex items-center gap-2 px-4 py-3">
-                  <Skeleton className="size-4 rounded-md bg-primary/10" />
-                  <Skeleton className="h-4 w-20 rounded-lg bg-muted" />
-                </div>
-              </CardHeader>
-              <CardContent className="divide-y p-4">
-                {[...Array(3)].map((_, i) => (
-                  <div key={i} className="flex items-center justify-between gap-3 py-3 text-sm hover:bg-muted/30 rounded-lg transition-colors cursor-pointer">
-                    <span>
-                      <Skeleton className="h-4 w-32 rounded-lg bg-muted" />
-                    </span>
-                    <div className="flex items-center gap-3">
-                      <span className="font-semibold">
-                        <Skeleton className="h-4 w-16 rounded-md bg-muted" />
-                      </span>
-                      <Skeleton className="h-8 size-8 rounded-md bg-primary/10" />
-                    </div>
-                  </div>
-                ))}
-              </CardContent>
-            </Card>
-          </div>
-
-          <aside className="space-y-6">
-            <Card className="overflow-hidden">
-              <CardHeader className="p-0">
-                <div className="flex items-center gap-2 px-4 py-3">
-                  <Skeleton className="size-4 rounded-md bg-primary/10" />
-                  <Skeleton className="h-4 w-20 rounded-lg bg-muted" />
-                </div>
-              </CardHeader>
-              <CardContent className="flex flex-wrap gap-2 p-4">
-                {[...Array(3)].map((_, i) => (
-                  <span
-                    key={i}
-                    className="rounded-md border bg-muted/40 px-3 h-8 text-sm font-medium flex items-center justify-center"
-                  >
-                    <Skeleton className="h-4 w-24 rounded-md bg-muted" />
-                  </span>
-                ))}
-              </CardContent>
-            </Card>
-
-            <Card className="overflow-hidden">
-              <CardHeader className="p-0">
-                <div className="flex items-center gap-2 px-4 py-3">
-                  <Skeleton className="h-4 w-12 rounded-md bg-muted" />
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-3 p-4">
-                {[...Array(2)].map((_, i) => (
-                  <div
-                    key={i}
-                    className="rounded-lg border p-3 cursor-pointer hover:bg-muted/30 transition-colors"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-medium">
-                        <Skeleton className="h-4 w-32 rounded-md bg-muted" />
-                      </span>
-                      <Skeleton className="h-8 size-8 rounded-md bg-primary/10" />
-                    </div>
-                    <span className="mt-1 text-xs text-muted-foreground">
-                      <Skeleton className="h-4 w-24 rounded-md bg-muted" />
-                    </span>
-                  </div>
-                ))}
-              </CardContent>
-            </Card>
-          </aside>
-        </div>
-      </section>
-    );
   if (!turf)
     return (
       <section className="dashboard-section">
         <p className="dashboard-empty">Turf not found.</p>
       </section>
     );
+
+  const cover = turf.images[0];
+
   return (
-    <section className="dashboard-section space-y-6">
+    <section className="dashboard-section space-y-6 pb-10">
+      {/* ── Top bar ── */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Button
           variant="glass"
-          className="gap-2 h-8"
+          className="h-8 gap-2"
           onClick={() => router.push("/super-admin/dashboard/turfs")}
         >
           <ArrowLeft className="size-4" />
-          Back
+          Back to turfs
         </Button>
-        <div className="flex gap-2">
-          {turf.status !== "ACTIVE" && (
-            <Button
-              variant="hero"
-              size="sm"
-              className="h-8"
-              onClick={() => update.mutate("ACTIVE")}
-              disabled={update.isPending}
-            >
-              <Check className="size-4" />
-              Make Active
-            </Button>
-          )}
-          {turf.status === "ACTIVE" && (
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-8"
-              onClick={() => update.mutate("INACTIVE")}
-              disabled={update.isPending}
-            >
-              <X className="size-4" />
-              Make Inactive
-            </Button>
-          )}
-        </div>
-      </div>
-
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="dashboard-meta">
-            {turf.category.name} · {labels[turf.status]}
-          </p>
-          <h1 className="dashboard-title mt-1">{turf.name}</h1>
-          <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
-            <MapPin className="size-4 text-primary" />
-            {turf.address}
-          </p>
-        </div>
-        <div className="text-right">
-          <Badge variant="outline" size="sm" className={statusColors[turf.status]}>
+        <div className="flex items-center gap-2">
+          <Badge variant="outline" size="md" className={statusColors[turf.status]}>
             {labels[turf.status]}
           </Badge>
-          <p className="font-semibold">{turf.owner.name}</p>
-          <p className="text-sm text-muted-foreground">{turf.owner.email}</p>
+          <Button
+            variant={turf.status === "ACTIVE" ? "outline" : "hero"}
+            size="sm"
+            className="h-8"
+            onClick={() => update.mutate(turf.status === "ACTIVE" ? "INACTIVE" : "ACTIVE")}
+            disabled={update.isPending}
+          >
+            {turf.status === "ACTIVE" ? <Ban className="size-4" /> : <Check className="size-4" />}
+            {update.isPending ? "Updating..." : turf.status === "ACTIVE" ? "Make Inactive" : "Make Active"}
+          </Button>
         </div>
       </div>
 
-      <Card className="overflow-hidden">
-        <CardHeader className="p-0">
-          <div className="relative grid grid-cols-2 gap-2 p-2 sm:grid-cols-4 lg:grid-cols-5 h-[300px]">
-            {turf.images.length ? (
-              turf.images.map((image) => (
-                <div
-                  key={image.id}
-                  className="relative overflow-hidden rounded-lg bg-muted aspect-[4/3] group"
-                >
-                  <Image
-                    src={getFileUrl(image.url) ?? ""}
-                    alt={image.altText || turf.name}
-                    fill
-                    className="size-full object-cover group-hover:scale-105 transition-transform duration-200"
-                    sizes="(max-width: 768px) 100vw, 20vw"
-                  />
-                </div>
-              ))
+      {/* ── Hero ── */}
+      <Card className="overflow-hidden p-0">
+        <div className="relative">
+          {/* Cover */}
+          <div className="relative h-56 w-full overflow-hidden bg-muted sm:h-72 lg:h-80">
+            {cover ? (
+              <img
+                src={imgSrc(cover.url)}
+                alt={cover.altText || turf.name}
+                className="h-full w-full object-cover"
+              />
             ) : (
-              <div className="col-span-full flex min-h-[300px] items-center justify-center text-sm text-muted-foreground">
-                No images submitted
+              <div className="flex size-full items-center justify-center text-muted-foreground">
+                <ImageIcon className="size-10" />
               </div>
             )}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/10" />
+
+            {/* Top badges */}
+            <div className="absolute left-4 top-4 flex flex-wrap items-center gap-2 sm:left-6 sm:top-5">
+              <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
+                <Layers className="size-3" />
+                {turf.category.name}
+              </span>
+              {turf.packages.length > 0 && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
+                  {turf.packages.length} package{turf.packages.length > 1 ? "s" : ""}
+                </span>
+              )}
+            </div>
+
+            {/* Title block */}
+            <div className="absolute inset-x-0 bottom-0 p-4 sm:p-6">
+              <h1 className="text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl lg:text-4xl">
+                {turf.name}
+              </h1>
+              <p className="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-white/80 sm:text-sm">
+                <MapPin className="mt-0.5 size-3.5 shrink-0 text-primary-glow sm:size-4" />
+                <span className="line-clamp-2">{turf.address}</span>
+              </p>
+            </div>
           </div>
-        </CardHeader>
+
+          {/* Thumbnails */}
+          {turf.images.length > 1 && (
+            <div className="no-scrollbar flex gap-2 overflow-x-auto border-t border-border/60 bg-card p-2.5">
+              {turf.images.map((image, i) => (
+                <button
+                  key={image.id}
+                  type="button"
+                  onClick={() => setActiveImage(i)}
+                  className="group relative h-16 w-24 shrink-0 overflow-hidden rounded-md ring-offset-2 ring-offset-card transition hover:ring-2 hover:ring-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  aria-label={`View image ${i + 1}`}
+                >
+                  <img
+                    src={imgSrc(image.url)}
+                    alt={image.altText || `${turf.name} ${i + 1}`}
+                    className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+                  />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </Card>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
-        <div className="space-y-6">
+      {/* ── Stat strip ── */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatCard icon={<Wallet className="size-4" />} label="Starting price" value={money(turf.defaultSlotPrice)} />
+        <StatCard icon={<Clock3 className="size-4" />} label="Slot duration" value={`${turf.defaultSlotDuration} min`} />
+        <StatCard icon={<ShieldCheck className="size-4" />} label="Facilities" value={String(turf.facilities.length)} />
+        <StatCard icon={<Layers className="size-4" />} label="Packages" value={String(turf.packages.length)} />
+      </div>
+
+      {/* ── Content grid ── */}
+      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+        {/* Left column */}
+        <div className="min-w-0 space-y-6">
+          {/* Venue information */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -330,112 +237,126 @@ export default function SuperAdminTurfReviewPage() {
                 Venue information
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4 text-sm">
-              {turf.description ? (
-                <p className="leading-7 text-muted-foreground">{turf.description}</p>
+            <CardContent className="space-y-5 text-sm">
+              <p className="leading-7 text-muted-foreground">
+                {turf.description || (
+                  <span className="italic">No description provided.</span>
+                )}
+              </p>
+              <div className="grid gap-4 border-t border-border/60 pt-4 sm:grid-cols-3">
+                <InfoBlock label="Starting price" value={money(turf.defaultSlotPrice)} />
+                <InfoBlock label="Slot duration" value={`${turf.defaultSlotDuration} min`} />
+                <InfoBlock
+                  label="Coordinates"
+                  value={`${Number(turf.latitude).toFixed(5)}, ${Number(turf.longitude).toFixed(5)}`}
+                  mono
+                />
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Pricing rules */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Clock3 className="size-4 text-primary" />
+                Pricing rules
+                <span className="ml-1 rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground">
+                  {turf.priceRules.length}
+                </span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-0">
+              {turf.priceRules.length ? (
+                <ul className="divide-y divide-border/60">
+                  {turf.priceRules.map((rule) => (
+                    <Dialog key={`${rule.dayOfWeek}-${rule.startMinute}`}>
+                      <li className="flex items-center justify-between gap-3 px-4 py-3 text-sm transition-colors hover:bg-muted/40">
+                        <span className="min-w-0 truncate">
+                          {dayNames[rule.dayOfWeek]} ·{" "}
+                          {formatTimeWithPeriod(rule.startMinute)}–{formatTimeWithPeriod(rule.endMinute)}
+                        </span>
+                        <div className="flex shrink-0 items-center gap-3">
+                          <span className="font-semibold">{money(rule.price)}</span>
+                          <DialogTrigger asChild>
+                            <Button
+                              size="icon"
+                              variant="glass"
+                              className="size-8"
+                              aria-label="View pricing rule details"
+                            >
+                              <Eye className="size-4" />
+                            </Button>
+                          </DialogTrigger>
+                        </div>
+                      </li>
+                      <DialogContent className="sm:max-w-md">
+                        <DialogHeader>
+                          <DialogTitle>Pricing rule details</DialogTitle>
+                          <DialogDescription>
+                            Review the schedule and price configured for this turf.
+                          </DialogDescription>
+                        </DialogHeader>
+                        <div className="grid gap-4 rounded-lg border border-border/60 bg-muted/30 p-4 text-sm sm:grid-cols-2">
+                          <div>
+                            <p className="text-muted-foreground">Day</p>
+                            <p className="mt-1 font-semibold">{dayNames[rule.dayOfWeek]}</p>
+                          </div>
+                          <div>
+                            <p className="text-muted-foreground">Status</p>
+                            <p className="mt-1 font-semibold">{rule.active ? "Active" : "Inactive"}</p>
+                          </div>
+                          <div>
+                            <p className="text-muted-foreground">Start time</p>
+                            <p className="mt-1 font-semibold">{formatTimeWithPeriod(rule.startMinute)}</p>
+                          </div>
+                          <div>
+                            <p className="text-muted-foreground">End time</p>
+                            <p className="mt-1 font-semibold">{formatTimeWithPeriod(rule.endMinute)}</p>
+                          </div>
+                          <div className="sm:col-span-2">
+                            <p className="text-muted-foreground">Price</p>
+                            <p className="mt-1 text-xl font-semibold">{money(rule.price)}</p>
+                          </div>
+                        </div>
+                      </DialogContent>
+                    </Dialog>
+                  ))}
+                </ul>
               ) : (
-                <p className="leading-7 text-muted-foreground italic">No description provided.</p>
+                <p className="px-4 py-6 text-sm italic text-muted-foreground">No pricing rules.</p>
               )}
-              <div className="grid gap-4 border-t pt-4 sm:grid-cols-3">
-                <div>
-                  <p className="text-muted-foreground text-xs">Starting price</p>
-                  <p className="mt-1 text-lg font-semibold">
-                    ৳ {Number(turf.defaultSlotPrice).toLocaleString()}
-                  </p>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Right column */}
+        <aside className="min-w-0 space-y-6">
+          {/* Owner */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <User className="size-4 text-primary" />
+                Owner
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3 text-sm">
+              <div className="flex items-center gap-3">
+                <div className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+                  <User className="size-5" />
                 </div>
-                <div>
-                  <p className="text-muted-foreground text-xs">Slot duration</p>
-                  <p className="mt-1 text-lg font-semibold">{turf.defaultSlotDuration} min</p>
-                </div>
-                <div>
-                  <p className="text-muted-foreground text-xs">Coordinates</p>
-                  <p className="mt-1 font-mono text-xs">
-                    {Number(turf.latitude).toFixed(7)}, {Number(turf.longitude).toFixed(7)}
+                <div className="min-w-0">
+                  <p className="truncate font-semibold text-foreground">{turf.owner.name}</p>
+                  <p className="flex items-center gap-1 truncate text-xs text-muted-foreground">
+                    <Mail className="size-3 shrink-0" />
+                    <span className="truncate">{turf.owner.email}</span>
                   </p>
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Clock3 className="size-4 text-primary" />
-                Pricing rules
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="divide-y">
-              {turf.priceRules.length ? (
-                turf.priceRules.map((rule) => (
-                  <Dialog key={`${rule.dayOfWeek}-${rule.startMinute}`}>
-                    <div
-                      key={`${rule.dayOfWeek}-${rule.startMinute}`}
-                      className="flex items-center justify-between gap-3 py-3 text-sm hover:bg-muted/30 rounded-lg transition-colors cursor-pointer"
-                    >
-                      <span>
-                        {dayNames[rule.dayOfWeek]} ·{" "}
-                        {formatTimeWithPeriod(rule.startMinute)}-{formatTimeWithPeriod(rule.endMinute)}
-                      </span>
-                      <div className="flex items-center gap-3">
-                        <span className="font-semibold">
-                          ৳ {Number(rule.price).toLocaleString()}
-                        </span>
-                        <DialogTrigger asChild>
-                          <Button
-                            size="icon"
-                            variant="glass"
-                            className="size-8"
-                            aria-label="View pricing rule details"
-                          >
-                            <Eye className="size-4" />
-                          </Button>
-                        </DialogTrigger>
-                      </div>
-                    </div>
-                    <DialogContent className="sm:max-w-md">
-                      <DialogHeader>
-                        <DialogTitle>Pricing rule details</DialogTitle>
-                        <DialogDescription>
-                          Review the schedule and price configured for this turf.
-                        </DialogDescription>
-                      </DialogHeader>
-                      <div className="grid gap-4 rounded-lg border bg-muted/30 p-4 text-sm sm:grid-cols-2">
-                        <div>
-                          <p className="text-muted-foreground">Day</p>
-                          <p className="mt-1 font-semibold">{dayNames[rule.dayOfWeek]}</p>
-                        </div>
-                        <div>
-                          <p className="text-muted-foreground">Status</p>
-                          <p className="mt-1 font-semibold">
-                            {rule.active ? "Active" : "Inactive"}
-                          </p>
-                        </div>
-                        <div>
-                          <p className="text-muted-foreground">Start time</p>
-                          <p className="mt-1 font-semibold">{formatTimeWithPeriod(rule.startMinute)}</p>
-                        </div>
-                        <div>
-                          <p className="text-muted-foreground">End time</p>
-                          <p className="mt-1 font-semibold">{formatTimeWithPeriod(rule.endMinute)}</p>
-                        </div>
-                        <div className="sm:col-span-2">
-                          <p className="text-muted-foreground">Price</p>
-                          <p className="mt-1 text-xl font-semibold">
-                            ৳ {Number(rule.price).toLocaleString()}
-                          </p>
-                        </div>
-                      </div>
-                    </DialogContent>
-                  </Dialog>
-                ))
-              ) : (
-                <p className="text-sm text-muted-foreground italic">No pricing rules.</p>
-              )}
-            </CardContent>
-          </Card>
-        </div>
-
-        <aside className="space-y-6">
+          {/* Facilities */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -448,33 +369,40 @@ export default function SuperAdminTurfReviewPage() {
                 turf.facilities.map(({ facility }) => (
                   <span
                     key={facility.id}
-                    className="rounded-md border bg-muted/40 px-3 h-8 text-sm font-medium flex items-center justify-center"
+                    className="inline-flex h-8 items-center justify-center rounded-md border border-border/60 bg-muted/40 px-3 text-sm font-medium"
                   >
                     {facility.name}
                   </span>
                 ))
               ) : (
-                <p className="text-sm text-muted-foreground italic">No facilities.</p>
+                <p className="text-sm italic text-muted-foreground">No facilities.</p>
               )}
             </CardContent>
           </Card>
 
+          {/* Packages */}
           <Card>
             <CardHeader>
-              <CardTitle>Packages</CardTitle>
+              <CardTitle className="flex items-center gap-2">
+                <Layers className="size-4 text-primary" />
+                Packages
+                <span className="ml-1 rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground">
+                  {turf.packages.length}
+                </span>
+              </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               {turf.packages.length ? (
                 turf.packages.map((pkg) => (
                   <Dialog key={pkg.id}>
-                    <div className="rounded-lg border p-3 cursor-pointer hover:bg-muted/30 transition-colors">
+                    <div className="cursor-pointer rounded-lg border border-border/60 p-3 transition-colors hover:bg-muted/40">
                       <div className="flex items-center justify-between gap-2">
-                        <p className="font-medium">{pkg.name}</p>
+                        <p className="min-w-0 truncate font-medium">{pkg.name}</p>
                         <DialogTrigger asChild>
                           <Button
                             size="icon"
                             variant="glass"
-                            className="size-8"
+                            className="size-8 shrink-0"
                             aria-label={`View ${pkg.name} details`}
                           >
                             <Eye className="size-4" />
@@ -482,8 +410,7 @@ export default function SuperAdminTurfReviewPage() {
                         </DialogTrigger>
                       </div>
                       <p className="mt-1 text-xs text-muted-foreground">
-                        ৳ {Number(pkg.price).toLocaleString()} ·{" "}
-                        {pkg.active ? "Active" : "Inactive"}
+                        {money(pkg.price)} · {pkg.active ? "Active" : "Inactive"}
                       </p>
                     </div>
                     <DialogContent className="sm:max-w-md">
@@ -494,18 +421,14 @@ export default function SuperAdminTurfReviewPage() {
                         </DialogDescription>
                       </DialogHeader>
                       <div className="space-y-4 text-sm">
-                        <div className="grid grid-cols-2 gap-4 rounded-lg border bg-muted/30 p-4">
+                        <div className="grid grid-cols-2 gap-4 rounded-lg border border-border/60 bg-muted/30 p-4">
                           <div>
                             <p className="text-muted-foreground">Price</p>
-                            <p className="mt-1 text-xl font-semibold">
-                              ৳ {Number(pkg.price).toLocaleString()}
-                            </p>
+                            <p className="mt-1 text-xl font-semibold">{money(pkg.price)}</p>
                           </div>
                           <div>
                             <p className="text-muted-foreground">Status</p>
-                            <p className="mt-1 font-semibold">
-                              {pkg.active ? "Active" : "Inactive"}
-                            </p>
+                            <p className="mt-1 font-semibold">{pkg.active ? "Active" : "Inactive"}</p>
                           </div>
                         </div>
                         <div>
@@ -521,7 +444,7 @@ export default function SuperAdminTurfReviewPage() {
                               pkg.facilities.map(({ facility }) => (
                                 <span
                                   key={facility.name}
-                                  className="rounded-md border bg-muted/40 px-3 h-8 text-xs font-medium flex items-center justify-center"
+                                  className="inline-flex h-8 items-center justify-center rounded-md border border-border/60 bg-muted/40 px-3 text-xs font-medium"
                                 >
                                   {facility.name}
                                 </span>
@@ -536,10 +459,110 @@ export default function SuperAdminTurfReviewPage() {
                   </Dialog>
                 ))
               ) : (
-                <p className="text-sm text-muted-foreground italic">No packages.</p>
+                <p className="text-sm italic text-muted-foreground">No packages.</p>
               )}
             </CardContent>
           </Card>
+        </aside>
+      </div>
+
+      {/* Image viewer — fixed-height modal, full image fitted inside */}
+      {activeImage !== null && turf.images[activeImage] && (
+        <Dialog open onOpenChange={(open) => !open && setActiveImage(null)}>
+          <DialogContent className="h-[80vh] max-h-[90vh] w-[calc(100%-2rem)] max-w-4xl gap-0 overflow-hidden border-white/10 bg-neutral-950 p-0 text-white sm:rounded-xl [&>button]:right-3 [&>button]:top-3 [&>button]:z-10 [&>button]:text-white [&>button]:opacity-80 [&>button]:hover:opacity-100">
+            <DialogTitle className="sr-only">Image preview</DialogTitle>
+            <div className="relative size-full bg-black">
+              <img
+                src={imgSrc(turf.images[activeImage].url)}
+                alt={turf.images[activeImage].altText || turf.name}
+                className="h-full w-full object-contain p-3 sm:p-4"
+              />
+              <span className="absolute left-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-sm">
+                {activeImage + 1} / {turf.images.length}
+              </span>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
+    </section>
+  );
+}
+
+/* ───────────────────────── Small pieces ───────────────────────── */
+function StatCard({
+  icon,
+  label,
+  value,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value: string;
+}) {
+  return (
+    <div className="flex items-center gap-3 rounded-xl border border-border/60 bg-card p-3.5 shadow-xs">
+      <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+        {icon}
+      </div>
+      <div className="min-w-0">
+        <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+          {label}
+        </p>
+        <p className="truncate text-base font-bold text-foreground">{value}</p>
+      </div>
+    </div>
+  );
+}
+
+function InfoBlock({
+  label,
+  value,
+  mono,
+}: {
+  label: string;
+  value: string;
+  mono?: boolean;
+}) {
+  return (
+    <div className="min-w-0">
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className={`mt-1 truncate font-semibold ${mono ? "font-mono text-xs" : "text-lg"}`}>
+        {value}
+      </p>
+    </div>
+  );
+}
+
+/* ───────────────────────── Skeleton ───────────────────────── */
+function ReviewSkeleton() {
+  return (
+    <section className="dashboard-section space-y-6 pb-10">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Skeleton className="h-8 w-32 rounded-md" />
+        <div className="flex gap-2">
+          <Skeleton className="h-7 w-20 rounded-md" />
+          <Skeleton className="h-8 w-28 rounded-md" />
+        </div>
+      </div>
+
+      <div className="overflow-hidden rounded-xl border border-border/60 bg-card">
+        <Skeleton className="h-56 w-full rounded-none sm:h-72 lg:h-80" />
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {[...Array(4)].map((_, i) => (
+          <Skeleton key={i} className="h-[68px] rounded-xl" />
+        ))}
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+        <div className="space-y-6">
+          <Skeleton className="h-56 rounded-xl" />
+          <Skeleton className="h-64 rounded-xl" />
+        </div>
+        <aside className="space-y-6">
+          <Skeleton className="h-32 rounded-xl" />
+          <Skeleton className="h-40 rounded-xl" />
+          <Skeleton className="h-52 rounded-xl" />
         </aside>
       </div>
     </section>

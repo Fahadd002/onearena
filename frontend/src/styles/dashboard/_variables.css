@@ -1,6 +1,6 @@
 @import "../../styles.css";
 
-/* Dashboard-specific design tokens extending the global OneArena system. */
+/* Dashboard-specific design tokens extending the global TrufBook system. */
 @layer theme {
   :root {
     --dashboard-gap: 1.5rem;

@@ -8,6 +8,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/premium/Badge";
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
   Table,
   TableHeader,
   TableBody,
@@ -32,20 +39,21 @@ import { useSort } from "@/hooks/useSort";
 import { usePagination } from "@/hooks/usePagination";
 import { useSearch } from "@/context/SearchContext";
 import { toast } from "sonner";
-import { Eye, ArrowRight, Plus } from "lucide-react";
+import { ArrowRight, Plus, Info } from "lucide-react";
+import { formatDdMmmYyyy } from "@/lib/time-utils";
 import { httpClient } from "@/lib/axios/httpClient";
 import { API_ENDPOINTS } from "@/lib/api/config";
+import { getPaymentReceiptPreviewUrl } from "@/services/invoice.services";
 import {
   confirmBookingAction,
   confirmBookingWithPaymentAction,
   addManualPaymentAction,
-  verifyAdvancePaymentAction,
   type StoredBooking,
+  type StoredPayment,
   type BookingStatusValue,
   type PaymentStatusValue,
 } from "./_actions";
 import BookingCofirmationDrawer from "./_components/BookingCofirmationDrawer";
-import { AdminBookingDrawer } from "./_components/AdminBookingDrawer";
 
 const ALL = "ALL";
 
@@ -112,6 +120,7 @@ export default function AdminBookingsPage() {
   const [turfDrawerOpen, setTurfDrawerOpen] = useState(false);
 
   const [selectedBookingId, setSelectedBookingId] = useState<string | null>(null);
+  const [offerDetailsBooking, setOfferDetailsBooking] = useState<StoredBooking | null>(null);
   const [paymentOption, setPaymentOption] = useState<"none" | "partial" | "full">("none");
   const [paymentAmount, setPaymentAmount] = useState<string>("");
   const [paymentReference, setPaymentReference] = useState<string>("");
@@ -232,21 +241,10 @@ export default function AdminBookingsPage() {
     onError: (e) => toast.error(e instanceof Error ? e.message : "Failed"),
   });
 
-  const verifyAdvancePaymentMutation = useMutation({
-    mutationFn: (bookingId: string) => verifyAdvancePaymentAction(bookingId),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["admin-bookings"] });
-      void queryClient.invalidateQueries({ queryKey: ["booking-details"] });
-      toast.success("Advance payment verified and marked as received");
-    },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Failed to verify advance payment"),
-  });
-
   const isMutating =
     confirmWithPaymentMutation.isPending ||
     confirmWithoutPaymentMutation.isPending ||
-    addPaymentMutation.isPending ||
-    verifyAdvancePaymentMutation.isPending;
+    addPaymentMutation.isPending;
 
   const bookings: StoredBooking[] = bookingsData?.data ?? [];
   const meta = bookingsData?.meta;
@@ -299,6 +297,19 @@ export default function AdminBookingsPage() {
     if (isMutating) return;
     const bookingId = selectedBooking.id;
 
+    const openReceipt80mm = async (paymentId: string) => {
+      try {
+        const receipt = await getPaymentReceiptPreviewUrl(paymentId, "80mm");
+        if (receipt.success && receipt.data) {
+          window.open(receipt.data.url, "_blank");
+        } else {
+          toast.error(receipt.message || "Failed to load receipt");
+        }
+      } catch {
+        toast.error("Failed to open receipt");
+      }
+    };
+
     try {
       if (!isPrebooked) {
         if (paymentOption === "none") return;
@@ -308,17 +319,22 @@ export default function AdminBookingsPage() {
           return toast.error(
             `Payment amount cannot exceed the outstanding balance of ৳${paymentDue.toLocaleString()}`
           );
-        await addPaymentMutation.mutateAsync({
+        const result = await addPaymentMutation.mutateAsync({
           bookingId,
           amount,
           reference: paymentReference,
           note: paymentNote,
         });
+        if (result.success && result.data) {
+          const payment = result.data as StoredPayment;
+          await openReceipt80mm(payment.id);
+        }
         return;
       }
 
       if (paymentOption === "none") {
         await confirmWithoutPaymentMutation.mutateAsync(bookingId);
+        return;
       } else {
         const amount = paymentOption === "full" ? totalAmount : Number(paymentAmount) || 0;
         if (amount <= 0) return toast.error("Payment amount must be greater than 0");
@@ -335,65 +351,29 @@ export default function AdminBookingsPage() {
             note: paymentNote,
           },
         });
+        const bookingResult = await httpClient.get<StoredBooking>(
+          `${API_ENDPOINTS.marketplace.bookings}/${bookingId}`
+        );
+        const payments = bookingResult.data?.invoice?.payments ?? [];
+        const latestPayment = payments[payments.length - 1];
+        if (latestPayment?.id) {
+          await openReceipt80mm(latestPayment.id);
+        }
       }
     } catch {
       /* handled by onError */
     }
   };
 
-  const handleVerifyAdvance = () => {
-    if (!selectedBooking) return;
-    verifyAdvancePaymentMutation.mutate(selectedBooking.id);
-  };
-
   return (
     <section className="dashboard-section">
       <Card className="surface-elevated">
         <CardHeader>
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <CardTitle>All Bookings</CardTitle>
-            <div className="flex flex-wrap items-center gap-3">
-              <Button variant="outline" className="h-8" onClick={() => setTurfDrawerOpen(true)} disabled={isLoadingBookings}>
-                <Plus className="mr-1.5 h-4 w-4" />
-                Book Slot
-              </Button>
-              {isLoadingBookings ? (
-                <div className="flex gap-2">
-                  <Skeleton className="h-8 w-44 rounded-lg bg-muted" />
-                  <Skeleton className="h-8 w-44 rounded-lg bg-muted" />
-                </div>
-              ) : (
-                <>
-                  <Select value={bookingStatusFilter} onValueChange={setBookingStatusFilter}>
-                    <SelectTrigger className="w-44 text-sm h-8">
-                      <SelectValue placeholder="Booking status" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value={ALL}>All booking status</SelectItem>
-                      {BOOKING_STATUS_OPTIONS.map((o) => (
-                        <SelectItem key={o.value} value={o.value}>
-                          {o.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-
-                  <Select value={paymentStatusFilter} onValueChange={setPaymentStatusFilter}>
-                    <SelectTrigger className="w-44 text-sm h-8">
-                      <SelectValue placeholder="Payment status" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value={ALL}>All payment status</SelectItem>
-                      {PAYMENT_STATUS_OPTIONS.map((o) => (
-                        <SelectItem key={o.value} value={o.value}>
-                          {o.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </>
-              )}
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-3">
+              <CardTitle className="text-sm">All Bookings</CardTitle>
             </div>
+      
           </div>
         </CardHeader>
 
@@ -454,7 +434,7 @@ export default function AdminBookingsPage() {
               columns={[
                 {
                   key: "bookingNumber",
-                  header: "Booking",
+                  header: "Booking No.",
                   sortable: true,
                   render: (row) => {
                     return (
@@ -489,7 +469,7 @@ export default function AdminBookingsPage() {
                 },
                 {
                   key: "customerName",
-                  header: "Customer Name",
+                  header: "Customer",
                   render: (row) => {
                     const name = row.customerName?.trim();
                     return name ? (
@@ -517,7 +497,7 @@ export default function AdminBookingsPage() {
                 },
                 {
                   key: "status",
-                  header: "Booking Status",
+                  header: "Status",
                   sortable: true,
                   render: (row) => (
                     <Badge variant={row.status ? bookingStatusVariant[row.status as BookingStatusValue] : "outline"}
@@ -534,6 +514,29 @@ export default function AdminBookingsPage() {
                   render: (row) => (
                     <p className="font-medium">৳ {Number(row.totalAmount).toLocaleString()}</p>
                   ),
+                },
+                {
+                  key: "offer",
+                  header: "Offer",
+                  render: (row) => {
+                    const applied =
+                      Boolean(row.offer) ||
+                      (row.offerRewards?.length ?? 0) > 0;
+                    if (!applied) return <span className="text-muted-foreground">—</span>;
+                    return (
+                      <button
+                        type="button"
+                        onClick={() => setOfferDetailsBooking(row)}
+                        className="inline-flex items-center gap-1.5 rounded-md text-sm text-emerald-700 transition-colors hover:text-emerald-800"
+                        aria-label="View applied offer details"
+                      >
+                        <Badge variant="outline" size="sm" className="border-emerald-200 bg-emerald-50 text-emerald-700">
+                          Applied
+                        </Badge>
+                        <Info className="size-4" />
+                      </button>
+                    );
+                  },
                 },
                 {
                   key: "paymentStatus",
@@ -555,13 +558,19 @@ export default function AdminBookingsPage() {
                   header: "Actions",
                   render: (row) => {
                     if (row.status === "CANCELLED") return null;
+                    const isFullyPaid =
+                      row.invoice?.isFullPaid ||
+                      row.paymentStatus === "PAID" ||
+                      row.paymentStatus === "SUCCEEDED" ||
+                      (Number(row.totalAmount) - Number(row.invoice?.paidAmount ?? 0)) <= 0;
+                    if (isFullyPaid) return null;
                     if (row.status === "PREBOOKED") {
                       return (
                         <Button
                           size="sm"
                           variant="default"
                           onClick={() => openDrawer(row)}
-                          className="whitespace-nowrap"
+                          className="h-8 whitespace-nowrap rounded-lg bg-gradient-to-r from-primary to-primary-glow text-xs font-semibold text-primary-foreground shadow-none hover:brightness-110"
                         >
                           <ArrowRight className="mr-1.5 size-3.5" />
                           Confirm
@@ -573,11 +582,11 @@ export default function AdminBookingsPage() {
                         size="sm"
                         variant="outline"
                         onClick={() => openDrawer(row)}
-                        className="whitespace-nowrap border-primary/40 text-primary hover:border-primary hover:bg-primary/10"
-                        title="View details"
+                        className="h-8 whitespace-nowrap rounded-lg border-primary/40 text-xs font-semibold text-primary hover:border-primary hover:bg-primary/10"
+                        title="Collect Payment"
                       >
-                        <Eye className="mr-1.5 size-3.5" />
-                        View Details
+                        <ArrowRight className="mr-1.5 size-3.5" />
+                        Collect Payment
                       </Button>
                     );
                   },
@@ -632,11 +641,134 @@ export default function AdminBookingsPage() {
         isFullyPaid={isFullyPaid}
         hasInvoice={hasInvoice}
         onConfirm={handleConfirm}
-        onVerifyAdvance={handleVerifyAdvance}
-        verifyAdvancePending={verifyAdvancePaymentMutation.isPending}
       />
 
-      <AdminBookingDrawer isOpen={turfDrawerOpen} onClose={() => setTurfDrawerOpen(false)} turfs={turfs} />
+      <Dialog open={!!offerDetailsBooking} onOpenChange={(open) => !open && setOfferDetailsBooking(null)}>
+        <DialogContent className="max-h-[85vh] overflow-y-auto max-w-xl">
+          <DialogHeader>
+            <DialogTitle className="text-lg">Applied Offer Details</DialogTitle>
+            <DialogDescription>
+              {offerDetailsBooking
+                ? `Booking ${offerDetailsBooking.bookingNumber}`
+                : "Applied offer information"}
+            </DialogDescription>
+          </DialogHeader>
+
+          {offerDetailsBooking && (
+            <div className="space-y-3">
+              {offerDetailsBooking.offer && (
+                (() => {
+                  const offer = offerDetailsBooking.offer;
+                  return (
+                    <div className="overflow-hidden rounded-xl border border-border bg-card">
+                      <div className="flex items-center justify-between border-b border-border bg-muted/40 px-4 py-3">
+                        <div>
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Coupon Offer</p>
+                          <p className="mt-0.5 font-semibold text-foreground">{offer.name}</p>
+                        </div>
+                        <Badge size="sm" variant="success">Applied</Badge>
+                      </div>
+                      <div className="p-4">
+                        {offer.description && (
+                          <p className="mb-3 text-xs leading-relaxed text-muted-foreground">{offer.description}</p>
+                        )}
+                        <div className="grid grid-cols-2 gap-x-4 gap-y-3 text-xs">
+                          <div><span className="text-muted-foreground">Offer code</span><p className="font-mono font-semibold">{offer.code ?? "No code"}</p></div>
+                          <div><span className="text-muted-foreground">Benefit</span><p className="font-semibold">{offer.benefitType}</p></div>
+                          <div>
+                            <span className="text-muted-foreground">Declared by</span>
+                            <p className="font-semibold">{offer.declaredBy === "SUPER_ADMIN" ? "System Administrator" : "Turf Owner"}</p>
+                          </div>
+                          {offer.discountType && (
+                            <div>
+                              <span className="text-muted-foreground">Discount value</span>
+                              <p className="font-semibold text-emerald-700">
+                                {offer.discountType === "PERCENTAGE"
+                                  ? `${Number(offer.discountValue)}%`
+                                  : `৳${Number(offer.discountValue)}`}
+                              </p>
+                            </div>
+                          )}
+                          {offer.eligibilityType && <div><span className="text-muted-foreground">Eligibility</span><p className="font-semibold">{offer.eligibilityType.replaceAll("_", " ")}</p></div>}
+                          {offer.minimumBookings && <div><span className="text-muted-foreground">Minimum slots</span><p className="font-semibold">{offer.minimumBookings}</p></div>}
+                          {offer.campaignStarts && <div><span className="text-muted-foreground">Campaign starts</span><p className="font-semibold">{formatDdMmmYyyy(offer.campaignStarts)}</p></div>}
+                          {offer.campaignEnds && <div><span className="text-muted-foreground">Campaign ends</span><p className="font-semibold">{formatDdMmmYyyy(offer.campaignEnds)}</p></div>}
+                          {offer.couponApplicableDateFrom && <div><span className="text-muted-foreground">Applicable from</span><p className="font-semibold">{formatDdMmmYyyy(offer.couponApplicableDateFrom)}</p></div>}
+                          {offer.couponApplicableDateTo && <div><span className="text-muted-foreground">Applicable to</span><p className="font-semibold">{formatDdMmmYyyy(offer.couponApplicableDateTo)}</p></div>}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })()
+              )}
+
+              {offerDetailsBooking.offerRewards?.map((reward) => (
+                <div key={reward.id} className="overflow-hidden rounded-xl border border-border bg-card">
+                  <div className="flex items-center justify-between border-b border-border bg-emerald-50/60 px-4 py-3">
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">
+                        {reward.benefitType === "GIFT" ? "Gift Reward" : "Free Slot Reward"}
+                      </p>
+                      <p className="mt-0.5 font-semibold text-foreground">{reward.offer.name}</p>
+                    </div>
+                    <Badge
+                      size="sm"
+                      variant={reward.status === "CANCELLED" ? "destructive" : reward.status === "FULFILLED" ? "success" : "warning"}
+                    >
+                      {reward.status}
+                    </Badge>
+                  </div>
+                  <div className="p-4">
+                    {reward.offer.description && (
+                      <p className="mb-3 text-xs leading-relaxed text-muted-foreground">{reward.offer.description}</p>
+                    )}
+                    <div className="grid grid-cols-2 gap-x-4 gap-y-3 text-xs">
+                      <div>
+                        <span className="text-muted-foreground">Declared by</span>
+                        <p className="font-semibold">
+                          {reward.offer.declaredBy === "SUPER_ADMIN"
+                            ? "System Administrator"
+                            : reward.offer.declaredBy === "OWNER"
+                              ? "Turf Owner"
+                              : "—"}
+                        </p>
+                      </div>
+                      {reward.benefitType === "GIFT" ? (
+                        <>
+                          <div><span className="text-muted-foreground">Gift item</span><p className="font-semibold">{reward.giftName ?? "—"}</p></div>
+                          <div><span className="text-muted-foreground">Quantity</span><p className="font-semibold">{reward.giftQuantity ?? reward.quantity}</p></div>
+                        </>
+                      ) : (
+                        <>
+                          <div><span className="text-muted-foreground">Free slots earned</span><p className="font-semibold">{reward.quantity}</p></div>
+                          <div><span className="text-muted-foreground">Month</span><p className="font-semibold">{reward.monthKey}</p></div>
+                        </>
+                      )}
+                      {reward.offer.minimumBookings && (
+                        <div><span className="text-muted-foreground">Minimum slots</span><p className="font-semibold">{reward.offer.minimumBookings}</p></div>
+                      )}
+                      {reward.offer.campaignStarts && (
+                        <div><span className="text-muted-foreground">Campaign starts</span><p className="font-semibold">{formatDdMmmYyyy(reward.offer.campaignStarts)}</p></div>
+                      )}
+                      {reward.offer.campaignEnds && (
+                        <div><span className="text-muted-foreground">Campaign ends</span><p className="font-semibold">{formatDdMmmYyyy(reward.offer.campaignEnds)}</p></div>
+                      )}
+                      {reward.offer.couponApplicableDateFrom && (
+                        <div><span className="text-muted-foreground">Applicable from</span><p className="font-semibold">{formatDdMmmYyyy(reward.offer.couponApplicableDateFrom)}</p></div>
+                      )}
+                      {reward.offer.couponApplicableDateTo && (
+                        <div><span className="text-muted-foreground">Applicable to</span><p className="font-semibold">{formatDdMmmYyyy(reward.offer.couponApplicableDateTo)}</p></div>
+                      )}
+                      <div><span className="text-muted-foreground">Reward status</span><p className="font-semibold">{reward.status}</p></div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
     </section>
   );
 }

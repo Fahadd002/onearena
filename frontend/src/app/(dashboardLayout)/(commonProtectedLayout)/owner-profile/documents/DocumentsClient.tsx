@@ -302,7 +302,7 @@ export default function DocumentsStepPage() {
                   <div
                     className="h-full bg-emerald-600 rounded-full transition-all duration-300"
                     style={{
-                      width: `${(uploadedMandatoryCount / totalMandatoryDocs) * 100}%`,
+                      width: `${totalMandatoryDocs > 0 ? (uploadedMandatoryCount / totalMandatoryDocs) * 100 : 0}%`,
                     }}
                   />
                 </div>

@@ -27,16 +27,29 @@ import {
   ArrowLeft,
   Home,
   Shield,
+  MapPin,
+  CalendarDays,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { DatePicker } from "@/components/ui/date-picker";
 import { toast } from "sonner";
 import { httpClient } from "@/lib/axios/httpClient";
 import { API_ENDPOINTS } from "@/lib/api/config";
 import { getFileUrl } from "@/lib/utils"; // Import your helper
 import { validateBangladeshiMobile } from "@/lib/validators";
+
+export type Gender = "MALE" | "FEMALE" | "OTHER";
 
 export interface IAuthUserMe {
   id: string;
@@ -44,12 +57,23 @@ export interface IAuthUserMe {
   email: string;
   image: string | null;
   phoneNumber: string | null;
+  address: string | null;
+  dateOfBirth: string | null;
+  gender: Gender | null;
   role: string;
   status: string;
   emailVerified: boolean;
   profileVerified: boolean;
   createdAt: string;
 }
+
+type ProfileForm = {
+  name: string;
+  phoneNumber: string;
+  address: string;
+  dateOfBirth: string;
+  gender: string;
+};
 
 export default function MyProfileClient({ initialUser: user }: { initialUser: IAuthUserMe }) {
   const router = useRouter();
@@ -62,9 +86,12 @@ export default function MyProfileClient({ initialUser: user }: { initialUser: IA
     if (redirect) setRedirectTo(redirect);
   }, []);
 
-  const [profileForm, setProfileForm] = useState({
+  const [profileForm, setProfileForm] = useState<ProfileForm>({
     name: user?.name || "",
     phoneNumber: user?.phoneNumber || "",
+    address: user?.address || "",
+    dateOfBirth: user?.dateOfBirth ? user.dateOfBirth.slice(0, 10) : "",
+    gender: user?.gender || "",
   });
   const [phoneError, setPhoneError] = useState<string | null>(null);
 
@@ -89,6 +116,9 @@ export default function MyProfileClient({ initialUser: user }: { initialUser: IA
       setProfileForm({
         name: user.name || "",
         phoneNumber: user.phoneNumber || "",
+        address: user.address || "",
+        dateOfBirth: user.dateOfBirth ? user.dateOfBirth.slice(0, 10) : "",
+        gender: user.gender || "",
       });
       setAvatarPreview((current) =>
         current ?? (user.image ? getFileUrl(user.image) : null)
@@ -133,30 +163,42 @@ export default function MyProfileClient({ initialUser: user }: { initialUser: IA
 
   const updateProfileMutation = useMutation({
     mutationFn: async () => {
-      const res = await httpClient.put<{ data: { name: string; phoneNumber: string | null } }>(
-        API_ENDPOINTS.auth.userProfile,
-        {
-          name: profileForm.name,
-          phoneNumber: profileForm.phoneNumber,
-        }
-      );
+      const res = await httpClient.put<{
+        data: {
+          name: string;
+          phoneNumber: string | null;
+          address: string | null;
+          dateOfBirth: string | null;
+          gender: Gender | null;
+        };
+      }>(API_ENDPOINTS.auth.userProfile, {
+        name: profileForm.name,
+        phoneNumber: profileForm.phoneNumber || null,
+        address: profileForm.address || null,
+        dateOfBirth: profileForm.dateOfBirth || null,
+        gender: profileForm.gender || null,
+      });
       return res.data.data;
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["user-info"] });
       toast.success("Profile updated successfully");
-      if (data?.name) {
-        setProfileForm((f) => ({ ...f, name: data.name }));
-      }
-      if (data?.phoneNumber !== undefined) {
-        setProfileForm((f) => ({ ...f, phoneNumber: data.phoneNumber || "" }));
-      }
+      setProfileForm((f) => ({
+        ...f,
+        name: data?.name ?? f.name,
+        phoneNumber: data?.phoneNumber ?? "",
+        address: data?.address ?? "",
+        dateOfBirth: data?.dateOfBirth ? data.dateOfBirth.slice(0, 10) : "",
+        gender: data?.gender ?? "",
+      }));
       if (redirectTo) {
         router.push(redirectTo);
       }
     },
-    onError: (err: Error) =>
-      toast.error(err.message || "Failed to update profile"),
+    onError: (err: unknown) => {
+      const e = err as { response?: { data?: { message?: string } }; message?: string };
+      toast.error(e?.response?.data?.message || e?.message || "Failed to update profile");
+    },
   });
 
   const uploadAvatarMutation = useMutation({
@@ -224,10 +266,10 @@ export default function MyProfileClient({ initialUser: user }: { initialUser: IA
   return (
     <main className="min-h-screen bg-background/50 px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-5xl space-y-8">
-        
+
         {/* Profile Card Header */}
         <div className="relative overflow-hidden rounded-2xl border border-border/60 bg-gradient-to-b from-card via-card to-card/80 p-6 sm:p-8 shadow-sm">
-          
+
           <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-primary/5 blur-3xl" />
           <div className="pointer-events-none absolute -left-16 -bottom-16 h-48 w-48 rounded-full bg-primary/5 blur-3xl" />
 
@@ -257,7 +299,7 @@ export default function MyProfileClient({ initialUser: user }: { initialUser: IA
           </div>
 
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 relative z-0">
-            
+
             {/* Avatar Upload */}
             <div className="relative group shrink-0">
               <div className="h-28 w-28 sm:h-32 sm:w-32 overflow-hidden rounded-full border-4 border-background shadow-lg bg-muted flex items-center justify-center relative ring-2 ring-border/50">
@@ -291,6 +333,7 @@ export default function MyProfileClient({ initialUser: user }: { initialUser: IA
 
             {/* User Meta Information */}
             <div className="flex-1 text-center sm:text-left space-y-3 pt-1">
+
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
                   <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
@@ -351,22 +394,32 @@ export default function MyProfileClient({ initialUser: user }: { initialUser: IA
           </div>
         </div>
 
-        {/*  Update User Profile & Security Sections */}
-        <div className="grid gap-8 lg:grid-cols-2">
-          
-          {/*  Update User Profile */}
-          <div className="rounded-2xl border border-border/60 bg-card p-6 shadow-sm space-y-6 flex flex-col justify-between">
-            <div className="space-y-6">
+        {/* Tabs: Profile details & Security */}
+        <Tabs defaultValue="profile" className="w-full">
+          <TabsList className="grid w-full max-w-sm grid-cols-2 h-11">
+            <TabsTrigger value="profile" className="gap-2">
+              <Edit3 className="h-4 w-4" />
+              Profile
+            </TabsTrigger>
+            <TabsTrigger value="security" className="gap-2">
+              <Lock className="h-4 w-4" />
+              Security
+            </TabsTrigger>
+          </TabsList>
+
+          {/* ───────────────────────── Profile Tab ───────────────────────── */}
+          <TabsContent value="profile" className="mt-6">
+            <div className="rounded-2xl border border-border/60 bg-card p-6 shadow-sm space-y-6">
               <div className="border-b border-border/40 pb-4">
                 <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
                   <Edit3 className="h-5 w-5 text-primary" /> Update User Profile
                 </h3>
                 <p className="text-xs text-muted-foreground">
-                  Update your display details below.
+                  Manage your personal details below.
                 </p>
               </div>
 
-              <div className="space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <Label htmlFor="name" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                     Full Name <span className="text-destructive">*</span>
@@ -393,13 +446,14 @@ export default function MyProfileClient({ initialUser: user }: { initialUser: IA
                     <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                     <Input
                       id="phoneNumber"
+                      type="tel"
                       value={profileForm.phoneNumber}
                       onChange={(e) => {
                         setProfileForm((f) => ({ ...f, phoneNumber: e.target.value }));
                         setPhoneError(validateBangladeshiMobile(e.target.value));
                       }}
                       className="pl-9 h-11"
-                      placeholder="Enter phone number"
+                      placeholder="01XXXXXXXXX"
                     />
                   </div>
                   {phoneError && <p className="mt-1 text-xs text-destructive">{phoneError}</p>}
@@ -418,29 +472,87 @@ export default function MyProfileClient({ initialUser: user }: { initialUser: IA
                     />
                   </div>
                 </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="gender" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    Gender
+                  </Label>
+                  <Select
+                    value={profileForm.gender || undefined}
+                    onValueChange={(value) =>
+                      setProfileForm((f) => ({ ...f, gender: value }))
+                    }
+                  >
+                    <SelectTrigger id="gender" className="h-11">
+                      <SelectValue placeholder="Select gender" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="MALE">Male</SelectItem>
+                      <SelectItem value="FEMALE">Female</SelectItem>
+                      <SelectItem value="OTHER">Other</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="dateOfBirth" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    Date of Birth
+                  </Label>
+                  <div className="relative">
+                    <CalendarDays className="pointer-events-none absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                    <DatePicker
+                      id="dateOfBirth"
+                      value={profileForm.dateOfBirth}
+                      onChange={(value) =>
+                        setProfileForm((f) => ({ ...f, dateOfBirth: value }))
+                      }
+                      placeholder="Select date of birth"
+                      showIcon={false}
+                      className="pl-9 h-11 w-full"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1.5 sm:col-span-2">
+                  <Label htmlFor="address" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    Address
+                  </Label>
+                  <div className="relative">
+                    <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                      id="address"
+                      value={profileForm.address}
+                      onChange={(e) =>
+                        setProfileForm((f) => ({ ...f, address: e.target.value }))
+                      }
+                      className="pl-9 h-11"
+                      placeholder="Enter your address"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex justify-end pt-4 border-t border-border/40">
+                <Button
+                  onClick={() => updateProfileMutation.mutate()}
+                  disabled={updateProfileMutation.isPending || !profileForm.name.trim() || !!phoneError}
+                  variant="hero"
+                  className="gap-2 px-6 w-full sm:w-auto shadow-md shadow-primary/20 transition-transform hover:-translate-y-0.5"
+                >
+                  {updateProfileMutation.isPending ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Save className="h-4 w-4" />
+                  )}
+                  Save Changes
+                </Button>
               </div>
             </div>
+          </TabsContent>
 
-            <div className="flex justify-end pt-4 border-t border-border/40">
-              <Button
-                onClick={() => updateProfileMutation.mutate()}
-                disabled={updateProfileMutation.isPending || !profileForm.name.trim() || !!phoneError}
-                variant="hero"
-                className="gap-2 px-6 w-full sm:w-auto shadow-md shadow-primary/20 transition-transform hover:-translate-y-0.5"
-              >
-                {updateProfileMutation.isPending ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Save className="h-4 w-4" />
-                )}
-                Save Changes
-              </Button>
-            </div>
-          </div>
-
-          {/* Reset Password */}
-          <div className="rounded-2xl border border-border/60 bg-card p-6 shadow-sm space-y-6 flex flex-col justify-between">
-            <div className="space-y-6">
+          {/* ───────────────────────── Security Tab ───────────────────────── */}
+          <TabsContent value="security" className="mt-6">
+            <div className="rounded-2xl border border-border/60 bg-card p-6 shadow-sm space-y-6">
               <div className="border-b border-border/40 pb-4">
                 <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
                   <Lock className="h-5 w-5 text-primary" /> Reset Password
@@ -477,7 +589,7 @@ export default function MyProfileClient({ initialUser: user }: { initialUser: IA
                   <div className="space-y-0.5">
                     <p className="text-xs font-semibold uppercase tracking-wider text-primary">Step 1: Request OTP</p>
                     <p className="text-xs font-medium text-foreground">
-                      We'll send a 6-digit code to <span className="font-semibold">{user?.email}</span>
+                      We&apos;ll send a 6-digit code to <span className="font-semibold">{user?.email}</span>
                     </p>
                   </div>
                 </div>
@@ -489,7 +601,7 @@ export default function MyProfileClient({ initialUser: user }: { initialUser: IA
                       <CheckCircle2 className="h-3.5 w-3.5" /> OTP sent successfully
                     </p>
                   </div>
-                  
+
                   <div className="space-y-1.5">
                     <Label htmlFor="otp" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                       OTP Code <span className="text-destructive">*</span>
@@ -572,66 +684,65 @@ export default function MyProfileClient({ initialUser: user }: { initialUser: IA
                   </div>
                 </div>
               )}
-            </div>
 
-            <div className="flex items-center justify-between pt-4 border-t border-border/40">
-              <div className="text-xs text-muted-foreground">
-                {passwordsMatch ? (
-                  <span className="text-emerald-500 flex items-center gap-1 font-medium">
-                    <CheckCircle2 className="h-3.5 w-3.5" /> Passwords match
-                  </span>
-                ) : (
-                  <span className="flex items-center gap-1">
-                    <XCircle className="h-3.5 w-3.5 text-muted-foreground" /> Passwords must match
-                  </span>
+              <div className="flex items-center justify-between pt-4 border-t border-border/40">
+                <div className="text-xs text-muted-foreground">
+                  {passwordsMatch ? (
+                    <span className="text-emerald-500 flex items-center gap-1 font-medium">
+                      <CheckCircle2 className="h-3.5 w-3.5" /> Passwords match
+                    </span>
+                  ) : (
+                    <span className="flex items-center gap-1">
+                      <XCircle className="h-3.5 w-3.5 text-muted-foreground" /> Passwords must match
+                    </span>
+                  )}
+                </div>
+
+                {codeSent && (
+                  <Button
+                    onClick={() => setCodeSent(false)}
+                    variant="ghost"
+                    size="sm"
+                    className="gap-1.5"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5" />
+                    Back
+                  </Button>
                 )}
-              </div>
 
-              {codeSent && (
                 <Button
-                  onClick={() => setCodeSent(false)}
-                  variant="ghost"
-                  size="sm"
-                  className="gap-1.5"
+                  onClick={() => codeSent ? resetPasswordMutation.mutate() : sendCodeMutation.mutate()}
+                  disabled={
+                    !codeSent
+                      ? sendCodeMutation.isPending
+                      : resetPasswordMutation.isPending ||
+                        !passwordForm.otp ||
+                        !passwordForm.newPassword ||
+                        !passwordsMatch ||
+                        passwordForm.newPassword.length < 6
+                  }
+                  className="gap-2 px-6"
+                  variant="hero"
                 >
-                  <ArrowLeft className="h-3.5 w-3.5" />
-                  Back
+                  {codeSent ? (
+                    resetPasswordMutation.isPending ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <ShieldCheck className="h-4 w-4" />
+                    )
+                  ) : (
+                    sendCodeMutation.isPending ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Send className="h-4 w-4 text-black" />
+                    )
+                  )}
+                  {codeSent ? "Update Password" : "Send OTP"}
                 </Button>
-              )}
-
-              <Button
-                onClick={() => codeSent ? resetPasswordMutation.mutate() : sendCodeMutation.mutate()}
-                disabled={
-                  !codeSent
-                    ? sendCodeMutation.isPending
-                    : resetPasswordMutation.isPending ||
-                      !passwordForm.otp ||
-                      !passwordForm.newPassword ||
-                      !passwordsMatch ||
-                      passwordForm.newPassword.length < 6
-                }
-                className="gap-2 px-6"
-                variant="hero"
-              >
-                {codeSent ? (
-                  resetPasswordMutation.isPending ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <ShieldCheck className="h-4 w-4" />
-                  )
-                ) : (
-                  sendCodeMutation.isPending ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <Send className="h-4 w-4 text-black" />
-                  )
-                )}
-                {codeSent ? "Update Password" : "Send OTP"}
-              </Button>
+              </div>
             </div>
-          </div>
-
-        </div>
+          </TabsContent>
+        </Tabs>
 
       </div>
     </main>

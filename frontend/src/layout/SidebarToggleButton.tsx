@@ -1,6 +1,7 @@
 "use client";
 
 import { useSidebar } from "@/context/SidebarContext";
+import { StarButton } from "@/components/ui/star-button";
 
 interface SidebarToggleButtonProps {
   className?: string;
@@ -21,11 +22,11 @@ const SidebarToggleButton: React.FC<SidebarToggleButtonProps> = ({
   };
 
   return (
-    <button
+    <StarButton
       type="button"
       onClick={handleToggle}
       aria-label={isMobileOpen ? "Close sidebar" : "Open sidebar"}
-      className={`z-99999 flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-theme-md transition-colors hover:bg-primary/10 lg:h-11 lg:w-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${className}`}
+      className={`z-99999 flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-theme-md transition-colors hover:bg-primary/10 lg:h-11 lg:w-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${className}`}
     >
       {isMobileOpen ? (
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -46,7 +47,7 @@ const SidebarToggleButton: React.FC<SidebarToggleButtonProps> = ({
           />
         </svg>
       )}
-    </button>
+    </StarButton>
   );
 };
 

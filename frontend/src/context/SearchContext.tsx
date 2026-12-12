@@ -8,6 +8,7 @@ type SearchContextType = {
   setQuery: (q: string) => void;
   placeholder: string;
   setPlaceholder: (p: string) => void;
+  hasSearchHandler: boolean;
   registerHandler: (handler: SearchHandler) => void;
   unregisterHandler: () => void;
 };
@@ -27,14 +28,17 @@ export const SearchProvider: React.FC<{ children: React.ReactNode }> = ({
 }) => {
   const [query, setQuery] = useState("");
   const [placeholder, setPlaceholder] = useState("Search or type command...");
+  const [hasSearchHandler, setHasSearchHandler] = useState(false);
   const handlerRef = useRef<SearchHandler | null>(null);
 
   const registerHandler = useCallback((handler: SearchHandler) => {
     handlerRef.current = handler;
+    setHasSearchHandler(true);
   }, []);
 
   const unregisterHandler = useCallback(() => {
     handlerRef.current = null;
+    setHasSearchHandler(false);
   }, []);
 
   const handleSetQuery = useCallback((q: string) => {
@@ -46,7 +50,7 @@ export const SearchProvider: React.FC<{ children: React.ReactNode }> = ({
 
   return (
     <SearchContext.Provider
-      value={{ query, setQuery: handleSetQuery, placeholder, setPlaceholder, registerHandler, unregisterHandler }}
+      value={{ query, setQuery: handleSetQuery, placeholder, setPlaceholder, hasSearchHandler, registerHandler, unregisterHandler }}
     >
       {children}
     </SearchContext.Provider>

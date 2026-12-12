@@ -7,6 +7,8 @@ interface Props {
   value: Bucket;
   onChange: (b: Bucket) => void;
   className?: string;
+  /** Tighter chips (no min-width, no vertical padding) for dense toolbars. */
+  compact?: boolean;
 }
 
 const BUCKET_META: Record<Bucket, { Icon: typeof Sun; activeClass: string }> = {
@@ -18,7 +20,7 @@ const BUCKET_META: Record<Bucket, { Icon: typeof Sun; activeClass: string }> = {
   night: { Icon: Moon, activeClass: "bg-indigo-500 text-white border-indigo-500" },
 };
 
-export function TimeBuckets({ value, onChange, className = "" }: Props) {
+export function TimeBuckets({ value, onChange, className = "", compact = false }: Props) {
   return (
     <div
       role="tablist"
@@ -37,7 +39,9 @@ export function TimeBuckets({ value, onChange, className = "" }: Props) {
             type="button"
             onClick={() => onChange(b.key)}
             style={{ animationDelay: `${idx * 25}ms` }}
-            className={`group inline-flex min-w-[4.25rem] shrink-0 items-center justify-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold tracking-tight whitespace-nowrap transition-colors duration-200 animate-in fade-in slide-in-from-bottom-1 ${
+            className={`group inline-flex shrink-0 items-center justify-center gap-1 rounded-full border text-[10px] font-bold tracking-tight whitespace-nowrap transition-colors duration-200 animate-in fade-in slide-in-from-bottom-1 ${
+              compact ? "min-w-0 px-2 py-0" : "min-w-[4.25rem] px-2 py-0.5"
+            } ${
               active
                 ? activeClass
                 : "border-border/60 bg-card text-muted-foreground hover:border-neutral-400/50 hover:bg-neutral-500/10 hover:text-foreground"

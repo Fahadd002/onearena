@@ -3,7 +3,26 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   reactStrictMode: true,
 
+  async rewrites() {
+    const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
+    if (!apiBaseUrl || apiBaseUrl.startsWith("/")) return [];
+
+    const apiUrl = new URL(apiBaseUrl);
+    if (apiUrl.protocol !== "https:" || apiUrl.port || !apiUrl.hostname.startsWith("www.") || apiUrl.pathname === "/") {
+      return [];
+    }
+
+    const apexHost = apiUrl.hostname.slice(4).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const apiPath = apiUrl.pathname.replace(/\/$/, "");
+    return [{
+      source: `${apiPath}/:path*`,
+      has: [{ type: "host", value: apexHost }],
+      destination: `${apiUrl.origin}${apiPath}/:path*`,
+    }];
+  },
+
   experimental: {
+    agentUpgrade: "security",
     serverActions: {
       bodySizeLimit: "50mb",
     },
@@ -28,16 +47,16 @@ const nextConfig: NextConfig = {
       },
       // Production Server Rule
       {
-        protocol: "http",
-        hostname: "www.turf.onersystems.com",
+        protocol: "https",
+        hostname: "https://www.turfbook.com.bd",
         port: "8601",
-        pathname: "/API/uploads/**",
+        pathname: "/api/uploads/**",
       },
       {
-        protocol: "http",
-        hostname: "turf.onersystems.com",
+        protocol: "https",
+        hostname: "https://turfbook.com.bd",
         port: "8601",
-        pathname: "/API/uploads/**",
+        pathname: "/api/uploads/**",
       },
     ],
   },

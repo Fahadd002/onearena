@@ -3,7 +3,7 @@ import { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Login",
-  description: "Login to your OneArena account",
+  description: "Login to your TrufBook account",
 };
 
 interface LoginParams {

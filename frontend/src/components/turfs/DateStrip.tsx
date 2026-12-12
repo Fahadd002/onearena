@@ -1,15 +1,15 @@
 "use client";
 
 import { DAY, MONTH, ymd } from "@/lib/slotsUtils";
-import { WEEKEND_DAY, daysInRange, type DateRange } from "./dateRanges";
+import { WEEKEND_DAY, daysInRange, type DateRange } from "@/lib/turfs/dateRanges";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 interface Props {
   /** Days to offer. The parent derives this from the selected tab. */
   range: DateRange;
-  /** Anchors the strip; also the day sent to the API. */
-  value: Date;
+  /** Anchors the strip; also the day sent to the API. `null` highlights nothing. */
+  value: Date | null;
   onChange: (d: Date) => void;
   today: Date;
   className?: string;
@@ -71,7 +71,7 @@ export function DateStrip({ range, value, onChange, today, className = "" }: Pro
         className="no-scrollbar flex min-w-0 flex-1 gap-1 overflow-x-auto scroll-smooth px-0.5 py-0.5"
       >
         {dates.map((d, idx) => {
-          const active = ymd(d) === ymd(value);
+          const active = value ? ymd(d) === ymd(value) : false;
           const todayCell = isToday(d);
           // Friday is the weekend, so it always carries the weekend tint.
           const friday = d.getDay() === WEEKEND_DAY;
@@ -85,7 +85,7 @@ export function DateStrip({ range, value, onChange, today, className = "" }: Pro
               aria-pressed={active}
               aria-label={`${DAY[d.getDay()]} ${d.getDate()} ${MONTH[d.getMonth()]}${todayCell ? ", today" : ""}${friday ? ", weekend" : ""}`}
               style={{ animationDelay: `${Math.min(idx, 10) * 20}ms` }}
-              className={`group relative flex min-w-[2.75rem] shrink-0 flex-col items-center justify-center -space-y-0.5 rounded-lg border py-1 transition-all duration-200 animate-in fade-in slide-in-from-bottom-1 ${active
+              className={`group relative flex min-w-[2.75rem] shrink-0 flex-col items-center justify-center -space-y-0.5 rounded-lg border py-1 transition-all duration-200 animate-in fade-in zoom-in-75 ${active
                   ? "border-primary bg-gradient-to-r from-primary to-primary-glow text-primary-foreground"
                   : friday
                     ? "border-amber-400/40 bg-amber-400/5 text-foreground hover:-translate-y-0.5 hover:border-amber-400/80 hover:bg-amber-400/15"

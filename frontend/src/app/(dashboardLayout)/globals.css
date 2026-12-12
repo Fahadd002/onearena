@@ -93,6 +93,7 @@
   --color-card: #ffffff;
   --color-card-foreground: #101828;
   --color-primary: #465fff;
+  --color-primary-glow: #7592ff;
   --color-primary-foreground: #ffffff;
   --color-secondary: #f2f4f7;
   --color-secondary-foreground: #101828;
@@ -204,6 +205,7 @@
   --color-card: #101828;
   --color-card-foreground: #f9fafb;
   --color-primary: #7592ff;
+  --color-primary-glow: #9cb9ff;
   --color-primary-foreground: #101828;
   --color-secondary: #1d2939;
   --color-secondary-foreground: #f9fafb;

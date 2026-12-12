@@ -2,6 +2,7 @@
 
 import { SidebarProvider, useSidebar } from "@/context/SidebarContext";
 import { SearchProvider } from "@/context/SearchContext";
+import { SearchVisibilityProvider } from "@/context/SearchVisibilityContext";
 import AppHeader from "@/layout/AppHeader";
 import AppSidebar from "@/layout/AppSidebar";
 import Backdrop from "@/layout/Backdrop";
@@ -38,7 +39,9 @@ export default function ManagerLayout({
   return (
     <SidebarProvider>
       <SearchProvider>
-        <ManagerDashboardContent>{children}</ManagerDashboardContent>
+        <SearchVisibilityProvider>
+          <ManagerDashboardContent>{children}</ManagerDashboardContent>
+        </SearchVisibilityProvider>
       </SearchProvider>
     </SidebarProvider>
   );
